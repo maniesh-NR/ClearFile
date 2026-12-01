@@ -388,6 +388,23 @@ STATE.md sync → PROJECT_MEMORY.md zero-noise update →
 ## Recent Progress & Git Activity
 
 ```diff
+### Commit: bd34660 - THE STAGE-2 EXIT GATE PASSED (4 x PWC unanimous, no BLOCK) + the close: the gate reviewed the delta 1ccfa43..02d7289 with the named surfaces; ENG and SEC each RE-RAN the bench scripts and reproduced the byte-exact closures independently (the hand-walked record tables predicted the MSI payload offsets exactly — 0x133bf90 USA / 0x74ec922 CAN, zero unexplained bytes); LEGAL's independent key-material scan found the specs clean of the write-up's published key values; PROD cross-checked the falsification's numbers against the independently recorded T2 values. The condition ledger DISCHARGED AT THE CLOSE: SEC-3 the harness_check confinement guard hardened (comment/trailing-space-tolerant, dotted-name-capable job headers — the fail-closed direction preserved, 6 inside / 0 outside re-verified); LEGAL-1 the D45 enforcement landed FAIL-CLOSED (LICENSES-web.md tracked — the three rows + the GPL s6 same-tag --locked discipline — and the release job refuses without it and ships it as an asset); LEGAL-2/PROD-1/PROD-2 the records truth (DEBT D42's keystream item CLOSED as falsified with the residues re-ridden; ROADMAP's slip block rewritten with the verbatim historical record preserved — the falsification supersedes the premise, not the honesty); ENG-2 the closure evidence pinned beyond the recycle (docs/re-research/bench-evidence-2026-11-28.md — the two runs' verbatim stdout + the bench scripts' sha256 digests; the lint's known-hash exemption set extended, the docstring updated); PROD-5 the hygiene RE-tools job runs lint --scope all (the T3-era extension wired into CI); PROD-3 this CONSENSUS entry records the gate outcome + the full ledger. THE GATE OUTCOME: Stage 2: EXIT PASSED — Stage 2 CLOSED (2026-11-28): the DoD complete exactly as fixed at the 2026-11-17 entry gate (the four named specs published and clean, the two-session box respected, refusal/cap + blob green); the THIRTEEN-gate slip disposed (the owner ruled option (a), the funded chase closed the question, the spec landed, the gate verified the whole). Records: SESSION_LOG's 2026-11-28 entry; STATE's snapshot + Immediately-next (T4's entry gate next); DECISIONS/ROADMAP/DEBT consistent; README's standing-items updated; PROJECT_MEMORY's snapshot bullet. Post-gate: D30 stands; D42's residues ride T3/T4; T4 funded with its entry gate pending; the epilogue posture unchanged (Z User, 2026-11-28)
+ .github/workflows/hygiene.yml                 |   7 +-
+ .github/workflows/release.yml                 |  15 +++
+ LICENSES-web.md                               |  37 ++++++
+ PROJECT_MEMORY.md                             |  69 +++++++---
+ README.md                                     |  17 ++-
+ docs/re-research/bench-evidence-2026-11-28.md |  67 ++++++++++
+ harness/adversarial/CONSENSUS.md              | 119 +++++++++++++++++
+ harness/memory/DEBT.md                        |   4 +-
+ harness/memory/DECISIONS.md                   |  39 ++++++
+ harness/memory/ROADMAP.md                     |  74 +++++++----
+ harness/memory/SESSION_LOG.md                 |  84 ++++++++++++
+ harness/memory/STATE.md                       | 179 +++++++++++---------------
+ scripts/harness_check.sh                      |  10 +-
+ scripts/lint_format_specs.py                  |  25 +++-
+ 14 files changed, 587 insertions(+), 159 deletions(-)
+
 ### Commit: 02d7289 - T3 session 2 (FUNDED, owner option (a) 2026-11-28): the 0x24000 MSI-record keystream chase RUN TO CLOSURE — the divergence FALSIFIED. The bench rebuilt from the recorded layer path (tools/re/: tt3_chase2/tt3_stream/tt3_can): the ISSetupStream v8 header validates at the recorded 0x198c00; the v4 record-table field offsets byte-derived and CORRECTED (dsize @+0x0A, u16=1 @+0x16 — the T2-s3 prose's field boundaries were ambiguous; the entry-table fields are VARIABLE-OFFSET after the name, the T2-s1 table's +0x10/+0x18/+0x1c were the namelen-9 case); all 8 records byte-match the recorded inventory; the variant-A cipher decodes TurboTax 2026.msi END-TO-END: Z_STREAM_END at input exactly dsize 383,877,541 -> 390,117,376 B out (= the T2-s3 recorded size); the CAN-Personal v7 target likewise: TurboTax 2025.msi dsize 246,582,748 consumed exactly -> 251,319,296 B. NO divergence exists on either target — the recorded 'clean to 0x24000 then dies' premise (12+ gates' slip) was a bench artifact of the wiped session's pipeline (the field-offset trap class this session's own first walk hit); the decompile chase is MOOTED. spec 4 of 4 PUBLISHED: docs/formats/tax-modern.md (the 2017+ Intuit return container at shape level per the linked public write-up — 2-entry ZIP, encrypted manifest.xml + tax:UUID entry, AES-CBC 16-byte per-year keys BY EXISTENCE ONLY, no key values; the engine-module existence anchors incl. the no-ole32 cross-check; the no-owned-sample honest limit; the namespace note) — lint-clean (default + scope-all). The lint's SEC-6 scope-all extension FLIPPED ON (T3's deliverables exist): the six re-research notes normalized with the Provenance heading (formatting only, add_provenance_headings.py kept). DoD checklist green: 4/4 named specs present + §7.5-clean, exactly 2 Stage-2 execution sessions, blob assertion clean, oracle 17/17. The Stage-2 EXIT gate convenes (the slip's own recorded trigger) (Z User, 2026-11-28)
  docs/formats/tax-modern.md                       | 175 +++++++++++++++++++++++
  docs/re-research/2026-11-22-tt-t2-reader.md      |   3 +
@@ -405,20 +422,5 @@ STATE.md sync → PROJECT_MEMORY.md zero-noise update →
  harness/memory/DEBT.md        |  2 +-
  scripts/harness_check.sh      | 19 +++++++++++-----
  4 files changed, 66 insertions(+), 7 deletions(-)
-
-### Commit: 1ccfa43 - backup(sandbox): THE TERMINAL CLOSE - N6: CLOSED (exit PASSED) + THE EPILOGUE PROGRAM CLOSED + THE TERMINAL FREEZE DECLARED. The N6 exit gate: 4 reviewers, unanimous PROCEED-family - SEC PWC (6 close riders) / LEGAL PWC (5) / ENG PWC (5) / PROD EXIT-PASS (9), no BLOCK. Every rider discharged AT the close: the trap assertion's shape bug FIXED (it had silently skipped - now really running + passing); the bridge fixture via the adapter's own exportTaxContainer; the poisoned-dealloc guards; the rustc guard before the wasm build; the store.ts type rehome; the run-ID dated correction (the hygiene run is 45991786766); D45 (the LICENSES-at-next-tag trigger) + D46 (the stale-by-design nextjs-web job - GREEN-THROUGH-BROKEN, the no-tag constraint) opened; the README honest surface; the checker N-outcomes 11; a form-only orchestrator note on the n6exit-product report (the raw-hex guard class). THE TERMINAL FREEZE (the full text in CONSENSUS + README + STATE): the epilogue COMPLETE (N1-N6 all gated/executed/closed); the core serves every platform; the TS engine + codecs retired byte-frozen; v2.0.0 stays GA-gated; the post-epilogue maintenance posture; the standing owner items parked explicitly (Stage-2 slipped; D42; D30) - never a silent drop. All suites green: parity 17/17 + bridge 11/11 + AI 5/5+4/4 + tsc + battery 12/12 + harness_check 0. 0 failures @ 2026-11-27 @ 2026-11-27T12:06:43Z (Z User, 2026-11-27)
- .github/workflows/hygiene.yml    |  14 +++++
- README.md                        |  31 +++++++---
- harness/adversarial/CONSENSUS.md | 126 +++++++++++++++++++++++++++++++++++++++
- harness/memory/DEBT.md           |   2 +
- harness/memory/ROADMAP.md        |   2 +-
- harness/memory/SESSION_LOG.md    |  60 +++++++++++++++++++
- harness/memory/STATE.md          |  63 ++++++++++----------
- scripts/harness_check.sh         |   6 +-
- scripts/txf_taxfile_test.mjs     |  10 ++--
- scripts/wasm_parity_test.mjs     |  33 ++++++----
- src/lib/store.ts                 |   2 +-
- src/lib/wasm/core.ts             |  10 +++-
- 12 files changed, 295 insertions(+), 64 deletions(-)
 ```
 

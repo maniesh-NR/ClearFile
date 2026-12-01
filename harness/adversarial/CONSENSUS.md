@@ -2561,3 +2561,211 @@ with fail-closed enforcement (its remaining duty is only the first
 actual tag); D42's remaining residues ride T3/T4 lanes; T4 is FUNDED
 with its entry gate pending (no T4 code exists); the epilogue program
 remains closed and frozen (the terminal posture unchanged).
+
+---
+
+## 2026-12-01 · THE T4 ENTRY GATE (4 × PROCEED-WITH-CONDITIONS unanimous, no BLOCK)
+
+**The convening.** The owner's "Start the next session now" opened the
+funded T4 lane; per the funding ruling ("the entry gate convenes at T4's
+session start before any T4 code exists") the session's first act was
+this gate. Four reviewers in parallel isolation examined the repo state
+at tip `bd34660` (the delta since the Stage-2 exit gate = the close
+records only; zero code delta) and the proposed two-session plan —
+session 1 = the password layer's clean-room derivation (bench rebuild,
+the chase, the container-host question, the spec, the UI functional-
+layout study); session 2 = the bridge (a key-agnostic Dart codec + the
+ONE quarantined provenance-labeled key module + ADR-020's boundary
+conditions as tests + the save-fidelity round-trip + the disclosure
+replacement + the full verification re-run) — plus the design decision
+ADR-020's orchestrator annotation reserves for T4 design time
+(possession-as-authorization for the user's own unprotected files).
+
+**The reviewers** (4, parallel isolation, independent):
+`adversarial/reports/2026-12-01-t4-{security,legal,engineering,product}.md`.
+
+| Reviewer | Verdict | BLOCK? |
+| --- | --- | --- |
+| ADV-SEC | PROCEED-WITH-CONDITIONS (7) | no |
+| ADV-LEGAL | PROCEED-WITH-CONDITIONS (7) | no |
+| ADV-ENG | PROCEED-WITH-CONDITIONS (6) | no |
+| ADV-PROD | PROCEED-WITH-CONDITIONS (6) | no |
+
+**The substance independently verified by the reviewers:** ADV-SEC
+found a REAL DEFECT — the Stage-2 exit close extended the lint's
+known-hash exemption (`bench-evidence-2026-11-28.md`) but NOT the backup
+guard's exclude lists: the guard's own command returns the file as the
+sole index hit, so the next staged backup would have REFUSED (exit 2) —
+fail-closed, no leak, but the WORKFLOW §1 auto-publish path stalled (the
+two-allow-list drift hazard SEC-2 must never repeat); otherwise its
+entire-history token scan is clean over all 99 commits, the PAT confined
+to `.git/config`, the corpus fetcher's sha256 mechanism walked. ADV-LEGAL
+mapped ADR-020's boundary conditions onto the plan (two carrier gaps:
+the "nothing logged" half and the SEC-2 allow-list backstop), enumerated
+the FULL "does not decrypt" disclosure inventory (README + the runtime
+strings in three codebases, each pinned by tests, + the release body +
+SECURITY.md), and verified the app carries zero crypto dependencies
+today. ADV-ENG found the entry-map gap — `IData::` was never in the
+scanned keyword census and the save-dialog string lives in .rsrc
+(unreachable by the lea-rip scan): session 1's first step must EXTEND
+the scan; strategy (a)'s single 600-s window is arithmetically dead
+(~10.5× the recorded 112 s import datum) so (b) .pdata-bounded slice
+imports + an E8/E9 call-edge scan is the ruled path; the verification
+contract is stale (115/115 vs 126/126; missing cargo/wasm-parity/AI
+items); the save-fidelity bar must be pinned BEFORE the codec is
+written. ADV-PROD ruled the plan's central ambiguity (bridge = round-trip
+write-back, never from-scratch authoring), found the Flutter-web target
+silently rides `clearfile/lib/io/` code into the PUBLIC Pages demo
+(pages.yml builds `flutter build web`), and named the fixed-key-only
+degradation ship the *321 Studios* worst posture ADR-020 itself records.
+
+**The gate's rulings (binding T4):**
+
+1. **The box: TWO sessions** (session 1 the research closure, session 2
+   the implementation) with the **carry rule** (ENG-C1/PROD-2): session 2
+   implements ONLY what session 1 closed — session 2 convenes ONLY with
+   the clean-room password-layer spec in hand or a recorded owner
+   degradation ruling, never a silent fixed-key-only ship; anything
+   unclosed rides a D42-style debt row and the disclosure names exactly
+   what ships.
+2. **The write path (PROD-4):** round-trip write-back of an imported
+   `.tax` file ONLY — no from-scratch `.tax` authoring; the unmodeled
+   payload rides ClearFile's own envelope on autosave (never silently
+   dropped on re-export); re-saving preserves the protection state
+   (never silently downgrades); the write path gets its own refusal
+   tests (it is part of ADR-020's password-gated surface).
+3. **The Flutter-web posture (PROD-4):** the bridge is COMPILE-TIME-
+   EXCLUDED from the Flutter web target — the public Pages demo never
+   carries the codec or the key table; the shipped desktop/mobile
+   Flutter apps are the bridge's product surfaces, with the disclosure.
+   A conservative distribution narrowing, not a revocation of ADR-020's
+   acceptance; the owner may later rule the web target in (with the
+   disclosure + a Pages prominence check). The web TS surface's own
+   statement (`taxfile.ts:359`) stays TRUE per-surface until the
+   ADR-017 WASM path ever carries TT support — never falsified either
+   way.
+4. **The port-time key-carrier policy (ENG-C6, pre-ruled):** the Rust
+   core stays KEY-AGNOSTIC — keys are injected across the FFI seam at
+   the platform layer; the Dart quarantined module remains the ONE
+   key-value carrier (SEC-2's exactly-one allow-list entry is never
+   amended by porting convenience).
+5. **The design frame (ADR-020's orchestrator annotation; the DECISIONS
+   entry lands at session 2 with the annotation's boundary reading
+   verbatim — LEGAL-4):** possession-as-authorization for the user's
+   own UNPROTECTED `.tax` files (the TXF-import analog); "no
+   open-without-password mode" reads on files that CARRY a user
+   password; the protection-state determination is FAIL-CLOSED
+   (ambiguous/mixed containers → the password gate or a clean refusal,
+   never "open anyway").
+6. **Year handling (PROD-8/9):** non-TY2025 files import
+   figures-as-stored (no recompute) with a user-visible note (the TXF
+   precedent); the edit/recompute surface is bounded to TY2025; the
+   supported-years absence is a first-class refusal outcome naming the
+   year and the supported list.
+
+**The condition ledger — dispositions.**
+
+*Applied AT the gate (this commit):*
+
+1. **SEC-1 (the real defect)** — `bench-evidence-2026-11-28.md` added to
+   the guard's exclude lists, and the drift class ended structurally:
+   the patterns + excludes extracted to `scripts/scan_hex_guard.sh` as
+   the single source of truth (sourced by `sandbox_backup.sh`, executed
+   directly by CI's new hygiene mirror step). Verified: the guard's
+   exact commands return zero index hits; the canary (a staged 32-hex
+   file under docs/re-research/) still REFUSES.
+2. **SEC-3 (applied early, ahead of its named session-2 event — the
+   verification still rides ENG-8's CI run id)** — the 32-hex scan
+   widened to the FULL TREE (README/PROJECT_MEMORY/.github no longer
+   paste-target blind spots; measured cost = exactly the action-pin
+   class, now excluded as `.github/workflows/*.yml`); the hygiene
+   workflow gains the mirrored scan step; `harness_check.sh` gains the
+   guard-superset-of-lint exemption-sync assertion (the drift class of
+   the found defect).
+3. **SEC-8's mechanical note** — harness_check's TT outcome counter
+   legitimately advanced 1→2 for T4's ENTERED outcome.
+4. **ENG-1 (the tree rider)** — PROJECT_MEMORY.md's auto-sync diff
+   lands with the gate records.
+5. **The rulings above** — the carry rule, the write path, the web
+   posture, the port policy, the design frame, the year rules: recorded
+   here + ROADMAP.
+
+*Assigned with named verification events:*
+
+- **Session 1 (this session's close):** SEC-6's constant-classification
+  rule in the password-layer spec (knowledge-alone-decrypts-user-data =
+  key material → the quarantined module only; the gray zone defaults to
+  by-existence); SEC-7's bench-rebuild digest discipline (sha256 for
+  Ghidra 12.2 + Temurin 25.0.5.1 + REA 6.10.1 recorded in the note;
+  corpus 4/4 via the tracked fetcher); LEGAL-7's spec discipline (the
+  construction by existence with RVA/function citations; salt/IV-class
+  and iteration constants = §7.3 derived material — values only in the
+  quarantined module; the installer-transport constant precedent NOT
+  extended by analogy to the `.tax` crypto layer); ENG-C2's chase
+  mechanics (the scan EXTENDED to the IData::/ztfFileIO clusters + a
+  resource-call-site strategy for the save-dialog string BEFORE any
+  decode; targeted decode = .pdata-bounded slice imports with the E8/E9
+  call-neighborhood scan; strategy (a) only as a measured multi-call
+  resumable checkpoint import, never a single 600-s window); ENG-C5's
+  save-fidelity bar pinned in the session-1 spec (no-edit byte-identical
+  decrypted entries; edits confined to the edited subtree; no silent
+  recomputation; the DOM-vs-overlay strategy named); PROD-6's UI-parity
+  scope recorded (what the session-1 study informs; broader parity
+  explicitly deferred, never silently dropped).
+- **Session 2 (the implementation; verified at the T4 merge/exit
+  gate):** SEC-2's enforcement shape (the quarantined module = exactly
+  one exclude entry + the NEW representation-agnostic positive scan:
+  key values derived from the module at scan time, rendered across the
+  documented transformation set — hex lower/upper/spaced, 0x byte
+  array, decimal array, base64/base64url, split halves/quarters,
+  byte-reversed — asserting zero matches in the tracked tree and the
+  full git history outside the module); SEC-4's test-plan additions as
+  NAMED tests (padding-oracle differential uniformity; declared-size
+  caps + a streaming inflate budget + the 2-entry-shape refusal;
+  hostile-XML caps — no DTD/entities, depth/size; the
+  adversarial-container crash battery as a named corpus; the statistical
+  timing-overlap test; the import-closure no-network test; no
+  password/derived-key persistence; no bulk-try API); SEC-5's
+  unprotected-gate semantics (fail-closed protection-state
+  determination; mixed containers; a password-carrying file never opens
+  via the unprotected path); LEGAL-1's full disclosure inventory
+  (README.md:201-204 rewritten; the runtime strings tax_inspect.dart /
+  app_state.dart / welcome.dart made accurate; the test pins
+  tax_inspect_test.dart + txf_taxfile_test.mjs updated in the same
+  commit; SECURITY.md's disclosed-posture entry; the release body's TT
+  pointer; the Intuit non-affiliation line in README (the apps/
+  precedent form); tax-modern.md's record-currency update); LEGAL-2's
+  both halves of the wrong-password condition (clean failure AND
+  nothing logged); LEGAL-5's GPL/notices duty (a crypto dependency's
+  THIRD-PARTY-NOTICES row, or hand-rolled AES with known-answer pins);
+  LEGAL-6's Canadian-posture review of the disclosure copy (no
+  user-facing legality claim; the identical pause-and-reopen plan);
+  ENG-C3's AES discipline (hand-rolled pure-Dart AES-CBC + the KDF's
+  SHA-256 family, pinned by NIST SP 800-38A / FIPS-197 KAT fixtures in
+  a recorded public-test-vector exemption class of the BUILT ENG-8
+  key-shape guard); ENG-C4's union verification battery (the refreshed
+  verification contract + `fetch_flutter_sdk.sh` +
+  `fetch_rust_toolchain.sh` + the CI run id); PROD-5's import-flow UI
+  as a named work item (the sealed-outcome treatment; the password
+  prompt only for protected files; the year-absence refusal outcome —
+  widget tests pin the dialogs and copy); PROD-3's disclosure
+  enumerating ALL surfaces.
+
+**Gate outcome:**
+
+**T4: ENTERED** (2026-12-01) — the two-session box opened, session 1 in
+execution. The plan's architecture (a key-agnostic codec + the ONE
+quarantined key module), its boundary mapping (ADR-020 → tests), and
+its sequencing (research → implementation) are ruled sound by all four
+reviewers; the found defect (the guard drift) is fixed AT the gate; the
+write path, the web posture, the port policy, the carry rule, and the
+year rules are pre-ruled. No BLOCK anywhere.
+
+**Post-gate standing items:** unchanged — D30 (the owner-side
+hardening: Dependabot, branch protection on main, PAT rotation) stands;
+D45's manifest is in the tree with fail-closed enforcement (its only
+remaining duty is the first actual tag); D42's residues (a)–(d) ride
+THIS session ((a) the password-layer construction, (b) the
+container-host question, (c) the 26 MB module import strategy — now
+ruled (b)-first by ADV-ENG, (d) the export-table glitch); the epilogue
+program remains closed and frozen; Stage 2 remains closed.

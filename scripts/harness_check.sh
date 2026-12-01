@@ -77,11 +77,35 @@ ENTERED_CS=$(grep -cE '\*\*Stage [456]: CLOSED\*\*' "$CONSENSUS" || true)
 # outcome pattern); updated at the N3 exit close (the legitimate-advance
 # precedent: a checker update, not drift).
 ENTERED_N_CS=$(grep -cE '\*\*N[1-6]: (ENTERED|PASSED|CLOSED)' "$CONSENSUS" || true)
+# T4 ENTERED 2026-12-01 at its entry gate (the owner-funded lane; the
+# legitimate-advance flip 1→2, the N3-exit precedent: a checker update,
+# not drift).
 ENTERED_TT_CS=$(grep -cE '\*\*T[1-4]: (ENTERED|PASSED|CLOSED)\*\*' "$CONSENSUS" || true)
-if [ "$S2_ENTERED_CS" -eq 1 ] && [ "$ENTERED_CS" -eq 3 ] && [ "$ENTERED_N_CS" -eq 11 ] && [ "$ENTERED_TT_CS" -eq 1 ]; then
-  pass "CONSENSUS records Stage 2's entry, the TT program's T2 entry, the Stages 4/5/6 closures, and N1–N6's ENTERED+CLOSED outcomes (N6 exit included)"
+if [ "$S2_ENTERED_CS" -eq 1 ] && [ "$ENTERED_CS" -eq 3 ] && [ "$ENTERED_N_CS" -eq 11 ] && [ "$ENTERED_TT_CS" -eq 2 ]; then
+  pass "CONSENSUS records Stage 2's entry, the TT program's T2+T4 entries, the Stages 4/5/6 closures, and N1–N6's ENTERED+CLOSED outcomes (N6 exit included)"
 else
-  fail "CONSENSUS stage-outcome drift (Stage-2 entries: $S2_ENTERED_CS; Stages-4/5/6 closures: $ENTERED_CS; epilogue outcomes: $ENTERED_N_CS; TT entries: $ENTERED_TT_CS — expected 1/3/11/1) — reconcile with ROADMAP"
+  fail "CONSENSUS stage-outcome drift (Stage-2 entries: $S2_ENTERED_CS; Stages-4/5/6 closures: $ENTERED_CS; epilogue outcomes: $ENTERED_N_CS; TT entries: $ENTERED_TT_CS — expected 1/3/11/2) — reconcile with ROADMAP"
+fi
+
+# --- 1c. Guard/lint exemption sync (T4 entry gate, SEC-1/SEC-3) --------------
+# The Stage-2 exit close extended the lint's KNOWN_HASH_EXEMPT but not the
+# backup guard's exclude lists — a fail-closed stall of the backup path
+# found by ADV-SEC at the T4 gate (2026-12-01). The guard's exclude set
+# (scripts/scan_hex_guard.sh, the single source of truth) must stay a
+# SUPERSET of the lint's KNOWN_HASH_EXEMPT so the two can never drift
+# again.
+GUARD_SCRIPT="scripts/scan_hex_guard.sh"
+LINT_EXEMPTS=$(sed -n '/^KNOWN_HASH_EXEMPT = {/,/^}/p' scripts/lint_format_specs.py \
+  | grep -oE '"[^"]+"' | tr -d '"' | tr '\n' ' ')
+GUARD_DRIFT=0
+for p in $LINT_EXEMPTS; do
+  if ! grep -qF ":(exclude)$p" "$GUARD_SCRIPT"; then
+    fail "lint known-hash exemption '$p' missing from the guard's exclude set ($GUARD_SCRIPT) — the drift class the T4 gate closed"
+    GUARD_DRIFT=1
+  fi
+done
+if [ "$GUARD_DRIFT" -eq 0 ]; then
+  pass "guard excludes are a superset of the lint's KNOWN_HASH_EXEMPT ($LINT_EXEMPTS— no drift)"
 fi
 
 # --- 1b. The variant precondition, post-D46: the core/cargo references in

@@ -698,6 +698,13 @@ jobs:
       # list (the corpus manifest + the bench-evidence record) is the
       # lint's own recorded escape hatch for legitimate sha256 provenance.
       - run: python3 scripts/lint_format_specs.py --scope all
+      # SEC-3 (the T4 entry gate, 2026-12-01): the sandbox_backup secret
+      # guard mirrored into CI — an always-on backstop for DIRECT commits
+      # (which bypass the backup script). Same source of truth
+      # (scripts/scan_hex_guard.sh, also sourced by the backup script);
+      # the harness_check exemption-sync assertion keeps the two callers
+      # from drifting.
+      - run: bash scripts/scan_hex_guard.sh
 
   harness-check:
     name: Harness memory self-check (D19)

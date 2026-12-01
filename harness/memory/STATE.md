@@ -1,6 +1,25 @@
 # Current state (snapshot)
 
-**Updated:** 2026-11-28 LATEST (the owner's three-ruling session: D46
+**Updated:** 2026-12-01 LATEST (the T4 entry session: **T4 ENTERED at
+its own gate** — 4 × PROCEED-WITH-CONDITIONS unanimous, no BLOCK
+(reports at adversarial/reports/2026-12-01-t4-*.md); the gate found
+and fixed a REAL DEFECT at the close — the backup guard's known-hash
+exemption drift (bench-evidence was exempted in the lint but not the
+backup guard: fail-closed, no leak, but the §1 auto-publish path was
+stalled; ended STRUCTURALLY: scripts/scan_hex_guard.sh is the single
+source of truth, sourced by sandbox_backup.sh, mirrored into CI's
+hygiene RE-tools job, harness_check asserts guard-excludes ⊇
+lint-KNOWN_HASH_EXEMPT, and the 32-hex scan is widened to the FULL
+TREE with the action-pin class excluded); the gate's rulings: the
+TWO-session box + the carry rule (session 2 implements ONLY what
+session 1 closes — never a silent fixed-key-only ship), the write
+path (round-trip write-back of an imported .tax file only), the
+Flutter-web posture (the bridge compile-time-excluded from the web
+target — the public Pages demo never carries it), the port-time
+key-carrier policy (the Rust core stays key-agnostic), the design
+frame (possession-as-authorization, fail-closed), the year rules;
+T4 session 1 (the password layer's clean-room derivation) in
+execution. Earlier: 2026-11-28 (the owner's three-ruling session: D46
 DISCHARGED — the release.yml web-asset rework landed in LEGAL's
 pre-ruled narrow form (the wasm boot-asset steps confined to the
 nextjs-web job, the same-commit harness_check confinement flip, the
@@ -346,25 +365,37 @@ pass).
 
 ## Immediately next
 
-**T4's entry gate convenes at T4's session start** (the owner-funded
-lane, 2026-11-28): the ADR-020 boundary conditions as tests, the
-Flutter-first ruling (no TT bridge code under src/ absent a recorded
-owner ADR), the codec layer pure/portable for the Rust core, the
-save-fidelity rule, the README/SECURITY disclosure replacement incl.
-the Intuit non-affiliation line. **Stage 2 is CLOSED** (the exit gate
-passed 2026-11-28; the DoD complete — the four named specs, the
-two-session box, the green assertions). **The post-terminal posture
-stands:** the epilogue program N1-N6 closed and frozen; the Flutter app
-remains the shipped product; v2.0.0 stays GA-gated (earned only at the
-first native-stack GA release — the owner-side builds, the per-OS
-LICENSES manifests (D45's manifest is now in the tree with fail-closed
-release enforcement), the release.yml web-asset rework is DONE (D46),
-the Flutter-target retirement sequencing per ADR-017's staged GA).
+**T4 session 1 is IN EXECUTION** (the funded lane's research-closure
+session, entered at its own gate 2026-12-01): the bench rebuild
+(corpus 4/4 sha256 + Ghidra 12.2 + Temurin 25 + REA 6.10.1, with the
+digest discipline recorded — SEC-7), the password-layer chase per the
+gate's ENG-C2 ruling (the scan EXTENDED FIRST to the IData::/ztfFileIO
+clusters + a resource-call-site strategy for the save-dialog string;
+then .pdata-bounded slice imports with the E8/E9 call-edge scan —
+strategy (a) only as a measured multi-call resumable checkpoint
+import), the container-host question, the clean-room password-layer
+spec (construction by existence; the constant-classification rule
+SEC-6; the spec discipline LEGAL-7; the save-fidelity bar ENG-C5
+pinned before any codec), and the UI functional-layout study
+(text-only IA records, with the parity scope recorded — PROD-6).
+**Session 2 (the bridge implementation) convenes ONLY with the spec in
+hand or a recorded owner degradation ruling — the carry rule**
+(ENG-C1/PROD-2). **Stage 2 is CLOSED** (the exit gate passed
+2026-11-28; the DoD complete — the four named specs, the two-session
+box, the green assertions). **The post-terminal posture stands:** the
+epilogue program N1-N6 closed and frozen; the Flutter app remains the
+shipped product; v2.0.0 stays GA-gated (earned only at the first
+native-stack GA release — the owner-side builds, the per-OS LICENSES
+manifests (D45's manifest is now in the tree with fail-closed release
+enforcement), the release.yml web-asset rework is DONE (D46), the
+Flutter-target retirement sequencing per ADR-017's staged GA).
 **The standing owner items:** D30 (Dependabot, branch protection on
-main, PAT rotation) stands; D42's remaining residues ride T3/T4 lanes
-(the password-layer construction; the container-host question; the 26
-MB module import strategy; the export-table glitch). **The
-post-epilogue maintenance posture:** parameter corrections through the
-shared fixtures + the oracle; bug/security fixes with regression tests;
-format-guard compliance in the core's envelope codec; dependency
-security bumps — nothing else without a new owner directive.
+main, PAT rotation) stands; D42's remaining residues ride THIS
+session's lane (the password-layer construction; the container-host
+question; the 26 MB module import strategy — ruled (b)-first at the
+gate; the export-table glitch). **The post-epilogue maintenance
+posture:** parameter corrections through the shared fixtures + the
+oracle; bug/security fixes with regression tests; format-guard
+compliance in the core's envelope codec; dependency security bumps —
+nothing else without a new owner directive (T4 is the owner-funded
+exception, behind its own gate).

@@ -903,18 +903,54 @@ sha256-verified by `scripts/fetch_tt_corpus.sh` since the TT gate).
   supersession.
 - **T4 — the password-based bridge + UI functional-layout parity** in
   ClearFile's own Material You expression. **FUNDED 2026-11-28** (owner
-  ruling — DECISIONS's 2026-11-28 rulings; funding gates the lane, not
-  any work: the ENTRY GATE convenes at T4's session start before any
-  T4 code exists). **Gate rulings binding T4
-  (ADV-ENG ruling + the T4 merge-gate conditions in CONSENSUS):**
-  Flutter-first — no TT bridge code under `src/` absent a recorded
-  owner ADR (ADR-016's freeze reads a new file-format bridge as a
-  new web feature, not a parity correction; web reaches TT support
+  ruling — DECISIONS's 2026-11-28 rulings). **T4: ENTERED 2026-12-01 at
+  its entry gate** (4 × PROCEED-WITH-CONDITIONS unanimous, no BLOCK —
+  CONSENSUS's 2026-12-01 entry; reports at
+  `adversarial/reports/2026-12-01-t4-*.md`): the **TWO-session box**
+  (session 1 = the password layer's clean-room derivation — the bench
+  rebuild, the chase per the EXTENDED entry map, the container-host
+  question, the spec, the UI functional-layout study; session 2 = the
+  bridge implementation — the key-agnostic codec + the ONE quarantined
+  key module + ADR-020's boundary conditions as tests + the
+  save-fidelity round-trip + the disclosure replacement + the full
+  verification re-run), with the gate's rulings: the **carry rule**
+  (session 2 implements ONLY what session 1 closed; it convenes only
+  with the clean-room password-layer spec in hand or a recorded owner
+  degradation ruling — never a silent fixed-key-only ship); the **write
+  path** (round-trip write-back of an imported `.tax` file only; the
+  unmodeled payload rides the ClearFile envelope on autosave; re-save
+  preserves the protection state; the write path gets its own refusal
+  tests); the **Flutter-web posture** (the bridge compile-time-excluded
+  from the web target — the public Pages demo never carries the codec
+  or the key table; the owner may later rule it in with the
+  disclosure); the **port-time key-carrier policy** (the Rust core
+  stays key-agnostic — keys injected across the FFI seam; the Dart
+  quarantined module is the ONE key-value carrier); the **design
+  frame** (possession-as-authorization for the user's own unprotected
+  files, the TXF-import analog; fail-closed protection-state
+  determination — the DECISIONS entry lands at session 2); the **year
+  rules** (non-TY2025 imports figures-as-stored with a user-visible
+  note; the supported-years absence is a first-class refusal outcome).
+  The gate found and fixed a REAL DEFECT at the close (the backup
+  guard's known-hash exemption drift — fail-closed but the §1
+  auto-publish path was stalled; ended structurally:
+  `scripts/scan_hex_guard.sh` is the single source of truth, sourced by
+  `sandbox_backup.sh`, mirrored into CI's hygiene RE-tools job, and
+  harness_check asserts the guard's excludes stay a superset of the
+  lint's KNOWN_HASH_EXEMPT; the 32-hex scan widened to the full tree
+  with the action-pin class excluded).
+  **Gate rulings binding T4 (the 2026-11-22 TT gate + the 2026-12-01
+  entry gate):** Flutter-first — no TT bridge code under `src/` absent
+  a recorded owner ADR (ADR-016's freeze reads a new file-format bridge
+  as a new web feature, not a parity correction; web reaches TT support
   via the ADR-017 N6 WASM path); the codec layer stays pure/portable
   for the N1 Rust-core port; merge conditions = ADR-020's boundary
   conditions as tests + the save-fidelity rule (fields outside the
-  engine's model round-trip verbatim) + the README/SECURITY
-  disclosure replacement incl. an Intuit non-affiliation line.
+  engine's model round-trip verbatim) + the README/SECURITY disclosure
+  replacement incl. an Intuit non-affiliation line; the full condition
+  ledger (SEC-2/4/5, LEGAL-1/2/5/6/7, ENG-C2/C3/C4/C5, PROD-3/5/6 —
+  each with its named verification event) is in CONSENSUS's 2026-12-01
+  entry.
 
 **Gate status: PASSED** (2026-11-22 — 4 × PROCEED-WITH-CONDITIONS,
 unanimous; agenda settled: the fixed-key re-argument with ADR-020 on
