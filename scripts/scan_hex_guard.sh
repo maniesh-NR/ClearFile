@@ -61,6 +61,7 @@ RE_EXCLUDES=(
   ':(exclude)pnpm-lock.yaml'
   ':(exclude)docs/re-research/corpus-manifest.md'
   ':(exclude)docs/re-research/bench-evidence-2026-11-28.md'
+  ':(exclude)docs/re-research/2026-12-01-tt-t4-session1.md'
   ':(exclude)scripts/rust_toolchain_manifest'
   ':(exclude)clearfile/.metadata'
   ':(exclude)fixtures/differential/README.md'

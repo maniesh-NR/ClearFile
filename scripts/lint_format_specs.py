@@ -47,6 +47,9 @@ PROVENANCE_SECTION = re.compile(r"^#+ .*provenance", re.IGNORECASE | re.MULTILIN
 KNOWN_HASH_EXEMPT = {
     "docs/re-research/corpus-manifest.md",
     "docs/re-research/bench-evidence-2026-11-28.md",
+    # T4 session 1 (2026-12-01): the carved engine module's analysis-input
+    # digest (the same class — post-recycle diff-verification of the carve).
+    "docs/re-research/2026-12-01-tt-t4-session1.md",
 }
 
 

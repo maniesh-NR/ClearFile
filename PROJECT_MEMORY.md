@@ -218,6 +218,38 @@ STATE.md sync → PROJECT_MEMORY.md zero-noise update →
 
 ## Session snapshot (one bullet per session; decisions / files / next)
 
+- **2026-12-01** — the T4 entry session + session 1 working session 1:
+  **T4 ENTERED at its gate** (4 × PWC unanimous, no BLOCK; reports at
+  `adversarial/reports/2026-12-01-t4-*.md`; the records commit `eff7680`)
+  with a REAL DEFECT found + fixed AT the close (the backup guard's
+  known-hash exemption drift — fail-closed but the §1 auto-publish path
+  was stalled; ended structurally: `scripts/scan_hex_guard.sh` is the
+  single source of truth, sourced by `sandbox_backup.sh`, mirrored in
+  CI's hygiene RE-tools job, harness_check asserts guard-excludes ⊇
+  lint-exemptions; the 32-hex scan widened to the full tree with the
+  action-pin class excluded). The gate's rulings: the two-session box +
+  the carry rule, the write path (round-trip write-back only), the
+  Flutter-web exclusion, the port-time key-agnostic policy, the
+  possession-as-authorization frame, the year rules (CONSENSUS's
+  2026-12-01 entry carries the 26-condition ledger). Session 1 working
+  session 1: the corpus re-acquired 4/4 sha256; the delivery pipeline
+  REBUILT (`tools/re/t4s1_pipeline.py`) with every recorded closure
+  reproduced byte-exact (MSI 390,117,376 B; cab @0x359c; folder 87
+  28,140,152 B; the module re-carved 26,137,680 B); the EXTENDED map
+  landed (`tools/re/t4s1_scan.py` + the note
+  `docs/re-research/2026-12-01-tt-t4-session1.md`): the IData:: band
+  anchored (FUN_002d87c0-class), the z-bridge hosts, the credential
+  block's table-driven consumption CONFIRMED, the save-dialog template
+  IDENTIFIED (RT_DIALOG 23800 @0x18dafc8), 136,527 call edges, the
+  lea-rip count 87,268 == the T3-s1 record. The decompile chase carries
+  to the session-1 continuation. Files: scripts/{scan_hex_guard.sh,
+  sandbox_backup.sh, harness_check.sh, lint_format_specs.py},
+  .github/workflows/hygiene.yml, harness/{memory/*, adversarial/*},
+  docs/re-research/2026-12-01-tt-t4-session1.md, gitignored tools/re/.
+  Next: the chase (the REA/Ghidra bench + the slice imports over the
+  extended map) → the clean-room password-layer spec → session 2 behind
+  the carry rule.
+
 - **2026-11-28** — the owner's three-ruling session: (1) D46 discharged
   (8b5c553: the release.yml wasm boot-asset steps confined to the
   nextjs-web job — the rustc guard + the --locked build + the
@@ -388,6 +420,17 @@ STATE.md sync → PROJECT_MEMORY.md zero-noise update →
 ## Recent Progress & Git Activity
 
 ```diff
+### Commit: eff7680 - THE T4 ENTRY GATE (4 x PWC unanimous, no BLOCK) - T4: ENTERED, the two-session box opened. The gate convened at the funded lane's session start before any T4 code exists (the funding ruling's own condition): 4 reviewers in parallel isolation (reports at adversarial/reports/2026-12-01-t4-*.md) reviewed the repo at bd34660 + the proposed plan (session 1 = the password layer's clean-room derivation; session 2 = the bridge: key-agnostic codec + the ONE quarantined key module + ADR-020's boundary conditions as tests + the save-fidelity round-trip + the disclosure replacement + the full re-run). THE GATE FOUND A REAL DEFECT AND FIXED IT AT THE CLOSE (SEC-1): the Stage-2 exit close extended the lint's known-hash exemption (bench-evidence-2026-11-28.md) but NOT the backup guard's exclude lists - the guard's own command returned the file as the sole index hit, so the next staged backup would have REFUSED (fail-closed, no leak, but the WORKFLOW section-1 auto-publish path stalled). Ended structurally: scripts/scan_hex_guard.sh is now the single source of truth (the patterns + the excludes), sourced by sandbox_backup.sh and executed directly by CI's new hygiene RE-tools mirror step; harness_check asserts the guard's excludes stay a SUPERSET of the lint's KNOWN_HASH_EXEMPT (the drift class is dead); the 32-hex scan is widened to the FULL TREE (README/PROJECT_MEMORY/.github were paste-target blind spots) with .github/workflows/*.yml excluded as the recorded action-pin class (measured inventory, independently reproduced); the canary test re-proves the refusal direction. SEC-3 applied early (its verification rides session 2's ENG-8 CI run id). THE GATE'S RULINGS (binding T4, full ledger in CONSENSUS's 2026-12-01 entry): the carry rule (session 2 implements ONLY what session 1 closes - never a silent fixed-key-only ship; convenes only with the password-layer spec or a recorded owner degradation ruling); the write path (round-trip write-back of an imported .tax file only; the unmodeled payload rides the ClearFile envelope; re-save preserves protection state); the Flutter-web posture (the bridge compile-time-excluded from the web target - the public Pages demo never carries the codec or the key table); the port-time key-carrier policy (the Rust core stays key-agnostic; the Dart quarantined module is the ONE key-value carrier); the design frame (possession-as-authorization for the user's own unprotected files, fail-closed; the DECISIONS entry lands at session 2); the year rules (non-TY2025 imports figures-as-stored with a note; the year-absence first-class refusal). ENG's chase mechanics ruled: the scan EXTENDED to the IData::/ztfFileIO clusters + a resource-call-site strategy for the save-dialog string BEFORE any decode (the entry map never pinned the other side - IData was not in the keyword census, the dialog string is in .rsrc); targeted decode = .pdata-bounded slice imports + the E8/E9 call-edge scan; strategy (a) only as a measured multi-call resumable checkpoint import (a single 600-s window is arithmetically dead at ~10.5x the recorded 112-s datum). harness_check's TT counter legitimately advanced 1->2 (the N3-exit precedent). All checks green at the close: harness_check 0 failures, lint 12 clean, scan_hex_guard clean, canary refusal re-proven (Z User, 2026-12-01)
+ .github/workflows/hygiene.yml    |   7 ++
+ PROJECT_MEMORY.md                |  32 +++---
+ harness/adversarial/CONSENSUS.md | 208 +++++++++++++++++++++++++++++++++++++++
+ harness/memory/ROADMAP.md        |  54 ++++++++--
+ harness/memory/STATE.md          |  75 +++++++++-----
+ scripts/harness_check.sh         |  30 +++++-
+ scripts/sandbox_backup.sh        |  57 ++++-------
+ scripts/scan_hex_guard.sh        | 102 +++++++++++++++++++
+ 8 files changed, 477 insertions(+), 88 deletions(-)
+
 ### Commit: bd34660 - THE STAGE-2 EXIT GATE PASSED (4 x PWC unanimous, no BLOCK) + the close: the gate reviewed the delta 1ccfa43..02d7289 with the named surfaces; ENG and SEC each RE-RAN the bench scripts and reproduced the byte-exact closures independently (the hand-walked record tables predicted the MSI payload offsets exactly — 0x133bf90 USA / 0x74ec922 CAN, zero unexplained bytes); LEGAL's independent key-material scan found the specs clean of the write-up's published key values; PROD cross-checked the falsification's numbers against the independently recorded T2 values. The condition ledger DISCHARGED AT THE CLOSE: SEC-3 the harness_check confinement guard hardened (comment/trailing-space-tolerant, dotted-name-capable job headers — the fail-closed direction preserved, 6 inside / 0 outside re-verified); LEGAL-1 the D45 enforcement landed FAIL-CLOSED (LICENSES-web.md tracked — the three rows + the GPL s6 same-tag --locked discipline — and the release job refuses without it and ships it as an asset); LEGAL-2/PROD-1/PROD-2 the records truth (DEBT D42's keystream item CLOSED as falsified with the residues re-ridden; ROADMAP's slip block rewritten with the verbatim historical record preserved — the falsification supersedes the premise, not the honesty); ENG-2 the closure evidence pinned beyond the recycle (docs/re-research/bench-evidence-2026-11-28.md — the two runs' verbatim stdout + the bench scripts' sha256 digests; the lint's known-hash exemption set extended, the docstring updated); PROD-5 the hygiene RE-tools job runs lint --scope all (the T3-era extension wired into CI); PROD-3 this CONSENSUS entry records the gate outcome + the full ledger. THE GATE OUTCOME: Stage 2: EXIT PASSED — Stage 2 CLOSED (2026-11-28): the DoD complete exactly as fixed at the 2026-11-17 entry gate (the four named specs published and clean, the two-session box respected, refusal/cap + blob green); the THIRTEEN-gate slip disposed (the owner ruled option (a), the funded chase closed the question, the spec landed, the gate verified the whole). Records: SESSION_LOG's 2026-11-28 entry; STATE's snapshot + Immediately-next (T4's entry gate next); DECISIONS/ROADMAP/DEBT consistent; README's standing-items updated; PROJECT_MEMORY's snapshot bullet. Post-gate: D30 stands; D42's residues ride T3/T4; T4 funded with its entry gate pending; the epilogue posture unchanged (Z User, 2026-11-28)
  .github/workflows/hygiene.yml                 |   7 +-
  .github/workflows/release.yml                 |  15 +++
@@ -415,12 +458,5 @@ STATE.md sync → PROJECT_MEMORY.md zero-noise update →
  docs/re-research/2026-11-28-tt-t3-session2.md    | 122 ++++++++++++++++
  scripts/add_provenance_headings.py               |  43 ++++++
  8 files changed, 355 insertions(+)
-
-### Commit: 8b5c553 - D46 DISCHARGED (owner-ordered 2026-11-28 'do that small rework now'): LEGAL's pre-ruled narrow form — the wasm boot-asset steps land in the nextjs-web job ONLY (the fail-closed rustc >= 1.95 guard + rustup target add wasm32-unknown-unknown + the --locked wasm32 build from the tagged checkout + the copy into public/clearfile-core.wasm + the import-empty guard, zero imports) and the bundle step gains the fail-closed tar-listing assertion (the boot asset must be IN the tarball — the GREEN-THROUGH-BROKEN class is structurally dead); the harness_check variant guard flipped in the SAME commit to the references-confined-to-nextjs-web state (0 matches outside the job block, the confined steps present inside — awk-scoped); the README src/ row updated to the post-rework truth (D45's LICENSES manifest owed at the first tag); DEBT D46 marked DONE with the verification record. Local end-to-end proof on the pinned toolchain (rustc 1.100.0): cargo wasm32 build 28.6s → public/ → import guard ok → tsc ok → npm run build green WITH the asset → the tar listing carries standalone/public/clearfile-core.wasm → harness_check 0 failures. The no-tag constraint's rationale is discharged — a tag is again the owner's ordinary decision (D45 rides it) (Z User, 2026-11-28)
- .github/workflows/release.yml | 50 +++++++++++++++++++++++++++++++++++++++++++
- README.md                     |  2 +-
- harness/memory/DEBT.md        |  2 +-
- scripts/harness_check.sh      | 19 +++++++++++-----
- 4 files changed, 66 insertions(+), 7 deletions(-)
 ```
 

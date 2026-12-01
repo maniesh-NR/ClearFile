@@ -1,7 +1,7 @@
 # Current state (snapshot)
 
-**Updated:** 2026-12-01 LATEST (the T4 entry session: **T4 ENTERED at
-its own gate** — 4 × PROCEED-WITH-CONDITIONS unanimous, no BLOCK
+**Updated:** 2026-12-01 LATEST (the T4 entry session + session 1 working
+session 1: **T4 ENTERED at its own gate** — 4 × PROCEED-WITH-CONDITIONS unanimous, no BLOCK
 (reports at adversarial/reports/2026-12-01-t4-*.md); the gate found
 and fixed a REAL DEFECT at the close — the backup guard's known-hash
 exemption drift (bench-evidence was exempted in the lint but not the
@@ -18,8 +18,20 @@ Flutter-web posture (the bridge compile-time-excluded from the web
 target — the public Pages demo never carries it), the port-time
 key-carrier policy (the Rust core stays key-agnostic), the design
 frame (possession-as-authorization, fail-closed), the year rules;
-T4 session 1 (the password layer's clean-room derivation) in
-execution. Earlier: 2026-11-28 (the owner's three-ruling session: D46
+T4 session 1 IN EXECUTION — working session 1 done: the bench rebuilt
+(the corpus 4/4 sha256 + the delivery pipeline re-derived with EVERY
+recorded closure reproduced byte-exact: the MSI 390,117,376 B; the cab
+stream at sector 0x359c; folder 87's 28,140,152 B; the module re-carved
+26,137,680 B, digest recorded) + the EXTENDED entry map landed per ENG-C2
+(the IData:: family function-anchored; the z-bridge hosts; the credential
+block's table-driven consumption CONFIRMED; the save-dialog template
+IDENTIFIED — RT_DIALOG id 23800; 136,527 call edges; the lea-rip count
+87,268 == the T3-s1 record; the note
+docs/re-research/2026-12-01-tt-t4-session1.md, lint-clean with the digest
+exempted in BOTH guards — the new sync discipline held). The decompile
+chase CARRIES to the session-1 continuation (the REA/Ghidra bench not yet
+rebuilt; the slice-import set derived and waiting). Earlier: 2026-11-28
+(the owner's three-ruling session: D46
 DISCHARGED — the release.yml web-asset rework landed in LEGAL's
 pre-ruled narrow form (the wasm boot-asset steps confined to the
 nextjs-web job, the same-commit harness_check confinement flip, the
