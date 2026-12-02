@@ -837,7 +837,13 @@ is ever an app-semver or envelope-schema movement.
 
 ---
 
-## TT-compatibility program (T1–T4) — T2 ENTERED 2026-11-22 at its own gate (ADR-019 + ADR-020)
+## TT-compatibility program (T1–T4) — T4 ENTERED 2026-12-01 at its entry gate; T1–T3 complete (ADR-019 + ADR-020)
+
+(The section header tracks the CURRENT program milestone — synchronized
+2026-12-02 by the repository-hardening session, the owner's audit
+directive; T2's original entry — 2026-11-22, at this program's own gate —
+remains recorded verbatim in the T2 bullet below and in CONSENSUS's
+2026-11-22 entry.)
 
 A separate gated program (owner directive 2026-11-22): study the four
 TurboTax installer targets with REA over Ghidra (T1 done — corpus +

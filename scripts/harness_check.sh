@@ -294,7 +294,19 @@ else
 fi
 
 # --- 6. Nothing appended to memory that is not pushed -----------------------
-if git fetch -q origin 2>/dev/null; then
+# Repository-hardening session (2026-12-02): this check is the SANDBOX
+# backup discipline (the last memory append must be archived on GitHub).
+# A PR-validation checkout has NO local `main` (the runner checks out the
+# merge ref detached), so the rev-list below cannot resolve and the check
+# fails with "X unpushed commit(s)" — the false failure observed live on
+# PR #1's first PR-triggered run (46853703435). In CI without a local main
+# the discipline does not apply (validation checkouts are ephemeral and
+# read-only); local sandbox runs and push/schedule CI checkouts (which do
+# carry a local main) keep the check exactly as it was.
+if [ -z "$(git rev-parse --verify -q refs/heads/main 2>/dev/null)" ] \
+   && [ -n "${GITHUB_ACTIONS:-}" ]; then
+  pass "unpushed check skipped (CI checkout without a local main — the sandbox backup discipline does not apply to validation runs)"
+elif git fetch -q origin 2>/dev/null; then
   UNPUSHED="$(git rev-list --count origin/main..main 2>/dev/null || echo X)"
   if [ -z "$UNPUSHED" ] || [ "$UNPUSHED" = "0" ]; then
     pass "no unpushed commits (last session-log entry is archived)"

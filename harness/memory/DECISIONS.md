@@ -913,3 +913,22 @@ for the Rust core, ADR-020's boundary conditions as tests, the
 save-fidelity rule, the README/SECURITY disclosure replacement incl.
 the Intuit non-affiliation line). No T4 code exists yet; the entry
 gate convenes at T4's session start.
+
+**Orchestrator annotation (2026-12-02, filed at the repository-hardening
+session; the events below are the 2026-12-01 gate's recorded outcome —
+the ruling text above is otherwise verbatim and unedited):** the
+gate convened 2026-12-01 at the funded lane's session start and PASSED —
+4 × PROCEED-WITH-CONDITIONS unanimous, no BLOCK (CONSENSUS's 2026-12-01
+entry; the reports at `adversarial/reports/2026-12-01-t4-*.md`) — so
+**T4: ENTERED**, the two-session box opened (session 1 the research
+closure, session 2 the implementation). T4 session 1 is IN EXECUTION:
+its first working session (2026-12-01) completed — the bench rebuilt,
+the delivery pipeline re-derived with every recorded closure reproduced
+byte-exact, and the EXTENDED entry map landed
+(`docs/re-research/2026-12-01-tt-t4-session1.md`); the decompile chase
+(the password layer's clean-room derivation) carries to the session-1
+continuation. The ruling's "no T4 code exists yet" STILL HOLDS —
+session 1 is research/bench only. The session-2 carry rule stands
+exactly as the gate ruled: implementation convenes ONLY with the
+clean-room password-layer specification in hand or a recorded owner
+degradation ruling — never a silent fixed-key-only ship.
