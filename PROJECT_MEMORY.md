@@ -218,6 +218,32 @@ STATE.md sync → PROJECT_MEMORY.md zero-noise update →
 
 ## Session snapshot (one bullet per session; decisions / files / next)
 
+- **2026-12-02** — the repository-hardening session (the owner's audit
+  directive; D30 PARTIALLY DISCHARGED): **(1) PR CI validation added**
+  (1eb5d1d: hygiene.yml triggers pull_request→main, all 8 jobs
+  unfiltered, fork-safe plain pull_request, ref-qualified concurrency;
+  release/pages never on PRs); **(2) a REAL PR-CI bug found + fixed**
+  (37f0dd1: the harness-check job's unpushed-commit check cannot
+  resolve a local main on a detached PR checkout — "X unpushed
+  commit(s)" false failure on PR #1's first PR run 46853703435; skipped
+  in CI-without-local-main, both paths verified); **(3) PR #1
+  (Dependabot npm_and_yarn) validated locally** (npm ci consistent;
+  audit gate PASS with the prod tree 6→0 advisories; tsc; AI suites
+  5/5+4/4; oracle 17/17; next build green; the riding MAJOR bumps
+  @mdxeditor/editor 4 + react-syntax-highlighter 16 are ZERO-import
+  scaffold baggage; NOT merged — the owner's call); **(4) branch
+  protection on main ENABLED + API-verified** (the 8 hygiene check
+  names required, strict, PR-required with 0 approvals, conversation
+  resolution, force-push/deletion blocked, enforce_admins OFF to keep
+  the §1 backup flow + owner recovery; PAT rotation remains the real
+  mitigation); **(5) the T4 status synced** (ROADMAP TT header → T4
+  ENTERED; DECISIONS dated annotation; carry rule intact). Quirk 22
+  recorded (the between-call tree re-materialization; the Bash-output
+  bracket artifact). Files: .github/workflows/hygiene.yml,
+  scripts/harness_check.sh, harness/memory/{ROADMAP,DECISIONS,STATE,
+  SESSION_LOG,DEBT}.md, PROJECT_MEMORY.md. Next: the owner's PR #1 merge
+  decision; the T4 session-1 continuation stands.
+
 - **2026-12-01** — the T4 entry session + session 1 working session 1:
   **T4 ENTERED at its gate** (4 × PWC unanimous, no BLOCK; reports at
   `adversarial/reports/2026-12-01-t4-*.md`; the records commit `eff7680`)
@@ -420,43 +446,24 @@ STATE.md sync → PROJECT_MEMORY.md zero-noise update →
 ## Recent Progress & Git Activity
 
 ```diff
-### Commit: eff7680 - THE T4 ENTRY GATE (4 x PWC unanimous, no BLOCK) - T4: ENTERED, the two-session box opened. The gate convened at the funded lane's session start before any T4 code exists (the funding ruling's own condition): 4 reviewers in parallel isolation (reports at adversarial/reports/2026-12-01-t4-*.md) reviewed the repo at bd34660 + the proposed plan (session 1 = the password layer's clean-room derivation; session 2 = the bridge: key-agnostic codec + the ONE quarantined key module + ADR-020's boundary conditions as tests + the save-fidelity round-trip + the disclosure replacement + the full re-run). THE GATE FOUND A REAL DEFECT AND FIXED IT AT THE CLOSE (SEC-1): the Stage-2 exit close extended the lint's known-hash exemption (bench-evidence-2026-11-28.md) but NOT the backup guard's exclude lists - the guard's own command returned the file as the sole index hit, so the next staged backup would have REFUSED (fail-closed, no leak, but the WORKFLOW section-1 auto-publish path stalled). Ended structurally: scripts/scan_hex_guard.sh is now the single source of truth (the patterns + the excludes), sourced by sandbox_backup.sh and executed directly by CI's new hygiene RE-tools mirror step; harness_check asserts the guard's excludes stay a SUPERSET of the lint's KNOWN_HASH_EXEMPT (the drift class is dead); the 32-hex scan is widened to the FULL TREE (README/PROJECT_MEMORY/.github were paste-target blind spots) with .github/workflows/*.yml excluded as the recorded action-pin class (measured inventory, independently reproduced); the canary test re-proves the refusal direction. SEC-3 applied early (its verification rides session 2's ENG-8 CI run id). THE GATE'S RULINGS (binding T4, full ledger in CONSENSUS's 2026-12-01 entry): the carry rule (session 2 implements ONLY what session 1 closes - never a silent fixed-key-only ship; convenes only with the password-layer spec or a recorded owner degradation ruling); the write path (round-trip write-back of an imported .tax file only; the unmodeled payload rides the ClearFile envelope; re-save preserves protection state); the Flutter-web posture (the bridge compile-time-excluded from the web target - the public Pages demo never carries the codec or the key table); the port-time key-carrier policy (the Rust core stays key-agnostic; the Dart quarantined module is the ONE key-value carrier); the design frame (possession-as-authorization for the user's own unprotected files, fail-closed; the DECISIONS entry lands at session 2); the year rules (non-TY2025 imports figures-as-stored with a note; the year-absence first-class refusal). ENG's chase mechanics ruled: the scan EXTENDED to the IData::/ztfFileIO clusters + a resource-call-site strategy for the save-dialog string BEFORE any decode (the entry map never pinned the other side - IData was not in the keyword census, the dialog string is in .rsrc); targeted decode = .pdata-bounded slice imports + the E8/E9 call-edge scan; strategy (a) only as a measured multi-call resumable checkpoint import (a single 600-s window is arithmetically dead at ~10.5x the recorded 112-s datum). harness_check's TT counter legitimately advanced 1->2 (the N3-exit precedent). All checks green at the close: harness_check 0 failures, lint 12 clean, scan_hex_guard clean, canary refusal re-proven (Z User, 2026-12-01)
- .github/workflows/hygiene.yml    |   7 ++
- PROJECT_MEMORY.md                |  32 +++---
- harness/adversarial/CONSENSUS.md | 208 +++++++++++++++++++++++++++++++++++++++
- harness/memory/ROADMAP.md        |  54 ++++++++--
- harness/memory/STATE.md          |  75 +++++++++-----
- scripts/harness_check.sh         |  30 +++++-
- scripts/sandbox_backup.sh        |  57 ++++-------
- scripts/scan_hex_guard.sh        | 102 +++++++++++++++++++
- 8 files changed, 477 insertions(+), 88 deletions(-)
+### Commit: 37f0dd1 - PR-CI reliability fix + the T4 status documentation sync (the owner's repository-hardening directive, 2026-12-02). (1) THE REAL PR-CI BUG, found by exercising the new pull_request validation on PR #1's first PR-triggered run (46853703435): the harness memory self-check FAILED on PR checkouts with 'X unpushed commit(s)' - the sandbox backup-discipline check (git rev-list --count origin/main..main) cannot resolve a local 'main' on a PR validation checkout (the runner checks out the merge ref detached), so the rev-list errors into the fallback X and reds the job. FIXED: in CI without a local main (GITHUB_ACTIONS set + refs/heads/main absent) the check is skipped with an explanatory pass - validation checkouts are ephemeral and read-only; local sandbox runs and push/schedule CI checkouts (which carry a local main) keep the check exactly as it was. Verified BOTH paths: local run 0 failures with the normal 'no unpushed commits' pass, and a simulated PR checkout (clone + detach + delete local main + GITHUB_ACTIONS=true) hits the new skip branch, 0 failures. (2) THE T4 STATUS SYNC: ROADMAP's TT section header now tracks the CURRENT milestone - 'T4 ENTERED 2026-12-01 at its entry gate; T1-T3 complete' - with T2's original 2026-11-22 entry preserved verbatim in the T2 bullet and a dating note (the header previously named T2 as the entered milestone); DECISIONS gains a dated orchestrator annotation (2026-12-02, filed at this session) after the 2026-11-28 T4-FUNDED ruling recording the gate outcome it anticipated: the entry gate convened 2026-12-01 and PASSED (4 x PWC unanimous, no BLOCK), T4: ENTERED, session 1 in execution with its first working session complete (the bench rebuild + the EXTENDED entry map; the decompile chase carries), 'no T4 code exists yet' STILL HOLDS (session 1 is research/bench), and the session-2 carry rule stands exactly (the clean-room password-layer spec or a recorded owner degradation ruling - never a silent fixed-key-only ship). No historical text rewritten - both edits are append/supersede in the established annotation pattern. Checks green: harness_check 0 failures, lint 13 clean, scan_hex_guard clean (Z User, 2026-12-02)
+ harness/memory/DECISIONS.md | 19 +++++++++++++++++++
+ harness/memory/ROADMAP.md   |  8 +++++++-
+ scripts/harness_check.sh    | 14 +++++++++++++-
+ 3 files changed, 39 insertions(+), 2 deletions(-)
 
-### Commit: bd34660 - THE STAGE-2 EXIT GATE PASSED (4 x PWC unanimous, no BLOCK) + the close: the gate reviewed the delta 1ccfa43..02d7289 with the named surfaces; ENG and SEC each RE-RAN the bench scripts and reproduced the byte-exact closures independently (the hand-walked record tables predicted the MSI payload offsets exactly — 0x133bf90 USA / 0x74ec922 CAN, zero unexplained bytes); LEGAL's independent key-material scan found the specs clean of the write-up's published key values; PROD cross-checked the falsification's numbers against the independently recorded T2 values. The condition ledger DISCHARGED AT THE CLOSE: SEC-3 the harness_check confinement guard hardened (comment/trailing-space-tolerant, dotted-name-capable job headers — the fail-closed direction preserved, 6 inside / 0 outside re-verified); LEGAL-1 the D45 enforcement landed FAIL-CLOSED (LICENSES-web.md tracked — the three rows + the GPL s6 same-tag --locked discipline — and the release job refuses without it and ships it as an asset); LEGAL-2/PROD-1/PROD-2 the records truth (DEBT D42's keystream item CLOSED as falsified with the residues re-ridden; ROADMAP's slip block rewritten with the verbatim historical record preserved — the falsification supersedes the premise, not the honesty); ENG-2 the closure evidence pinned beyond the recycle (docs/re-research/bench-evidence-2026-11-28.md — the two runs' verbatim stdout + the bench scripts' sha256 digests; the lint's known-hash exemption set extended, the docstring updated); PROD-5 the hygiene RE-tools job runs lint --scope all (the T3-era extension wired into CI); PROD-3 this CONSENSUS entry records the gate outcome + the full ledger. THE GATE OUTCOME: Stage 2: EXIT PASSED — Stage 2 CLOSED (2026-11-28): the DoD complete exactly as fixed at the 2026-11-17 entry gate (the four named specs published and clean, the two-session box respected, refusal/cap + blob green); the THIRTEEN-gate slip disposed (the owner ruled option (a), the funded chase closed the question, the spec landed, the gate verified the whole). Records: SESSION_LOG's 2026-11-28 entry; STATE's snapshot + Immediately-next (T4's entry gate next); DECISIONS/ROADMAP/DEBT consistent; README's standing-items updated; PROJECT_MEMORY's snapshot bullet. Post-gate: D30 stands; D42's residues ride T3/T4; T4 funded with its entry gate pending; the epilogue posture unchanged (Z User, 2026-11-28)
- .github/workflows/hygiene.yml                 |   7 +-
- .github/workflows/release.yml                 |  15 +++
- LICENSES-web.md                               |  37 ++++++
- PROJECT_MEMORY.md                             |  69 +++++++---
- README.md                                     |  17 ++-
- docs/re-research/bench-evidence-2026-11-28.md |  67 ++++++++++
- harness/adversarial/CONSENSUS.md              | 119 +++++++++++++++++
- harness/memory/DEBT.md                        |   4 +-
- harness/memory/DECISIONS.md                   |  39 ++++++
- harness/memory/ROADMAP.md                     |  74 +++++++----
- harness/memory/SESSION_LOG.md                 |  84 ++++++++++++
- harness/memory/STATE.md                       | 179 +++++++++++---------------
- scripts/harness_check.sh                      |  10 +-
- scripts/lint_format_specs.py                  |  25 +++-
- 14 files changed, 587 insertions(+), 159 deletions(-)
+### Commit: 1eb5d1d - PR CI validation added to hygiene (the owner's repository-hardening directive, 2026-12-02; D30): pull_request targeting main now runs the SAME validation the merged state gets - every hygiene job, unfiltered (gitleaks full-history scan; the suites job: flutter analyze + test, npm ci + the critical-level audit gate, tsc, the golden-fixture oracle, the wasm32 build + import-empty guard, the wasm parity + bridge + AI suites, the tag-guard drill, the zero-dependency license assertion, cargo test --locked; the linux/android/windows/macos app lanes with cargo-deny; the RE tooling job incl. the scan_hex_guard CI mirror; the harness memory self-check). Fork safety: plain pull_request (never pull_request_target), the workflow from the merge ref, the read-only PR token, zero repo secrets in the workflow (only the implicit GITHUB_TOKEN), per-job contents:read everywhere, every third-party action SHA-pinned (no new uses: lines added). No duplicate execution: push stays main-only; the concurrency group is now ref-qualified (hygiene-${ref}) so main pushes + the weekly schedule keep their existing single queue while each PR queues independently. The 8 job names are stable and descriptive - the required-check set for branch protection: gitleaks full-history secret scan; Test suites (flutter analyze + test, tsc, cargo test); Linux app (...); Android app (...); Windows app (...); macOS app (...); RE tooling (...); Harness memory self-check (D19). release.yml (tag/dispatch only) and pages.yml (deploy) intentionally NEVER run on PRs. Local verification: yaml parse OK for all three workflows, 8 jobs intact with timeouts, harness_check 0 failures, scan_hex_guard clean, lint 13 clean (Z User, 2026-12-02)
+ .github/workflows/hygiene.yml | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
 
-### Commit: 02d7289 - T3 session 2 (FUNDED, owner option (a) 2026-11-28): the 0x24000 MSI-record keystream chase RUN TO CLOSURE — the divergence FALSIFIED. The bench rebuilt from the recorded layer path (tools/re/: tt3_chase2/tt3_stream/tt3_can): the ISSetupStream v8 header validates at the recorded 0x198c00; the v4 record-table field offsets byte-derived and CORRECTED (dsize @+0x0A, u16=1 @+0x16 — the T2-s3 prose's field boundaries were ambiguous; the entry-table fields are VARIABLE-OFFSET after the name, the T2-s1 table's +0x10/+0x18/+0x1c were the namelen-9 case); all 8 records byte-match the recorded inventory; the variant-A cipher decodes TurboTax 2026.msi END-TO-END: Z_STREAM_END at input exactly dsize 383,877,541 -> 390,117,376 B out (= the T2-s3 recorded size); the CAN-Personal v7 target likewise: TurboTax 2025.msi dsize 246,582,748 consumed exactly -> 251,319,296 B. NO divergence exists on either target — the recorded 'clean to 0x24000 then dies' premise (12+ gates' slip) was a bench artifact of the wiped session's pipeline (the field-offset trap class this session's own first walk hit); the decompile chase is MOOTED. spec 4 of 4 PUBLISHED: docs/formats/tax-modern.md (the 2017+ Intuit return container at shape level per the linked public write-up — 2-entry ZIP, encrypted manifest.xml + tax:UUID entry, AES-CBC 16-byte per-year keys BY EXISTENCE ONLY, no key values; the engine-module existence anchors incl. the no-ole32 cross-check; the no-owned-sample honest limit; the namespace note) — lint-clean (default + scope-all). The lint's SEC-6 scope-all extension FLIPPED ON (T3's deliverables exist): the six re-research notes normalized with the Provenance heading (formatting only, add_provenance_headings.py kept). DoD checklist green: 4/4 named specs present + §7.5-clean, exactly 2 Stage-2 execution sessions, blob assertion clean, oracle 17/17. The Stage-2 EXIT gate convenes (the slip's own recorded trigger) (Z User, 2026-11-28)
- docs/formats/tax-modern.md                       | 175 +++++++++++++++++++++++
- docs/re-research/2026-11-22-tt-t2-reader.md      |   3 +
- docs/re-research/2026-11-22-tt-t2-session2.md    |   3 +
- docs/re-research/2026-11-22-tt-targets-phase1.md |   3 +
- docs/re-research/2026-11-23-tt-t2-session3.md    |   3 +
- docs/re-research/2026-11-23-tt-t3-session1.md    |   3 +
- docs/re-research/2026-11-28-tt-t3-session2.md    | 122 ++++++++++++++++
- scripts/add_provenance_headings.py               |  43 ++++++
- 8 files changed, 355 insertions(+)
+### Commit: d8b18e1 - backup(sandbox): T4 session 1 working session 1: the EXTENDED entry map + the pipeline rebuild. The corpus 4/4 sha256-verified; the delivery pipeline re-derived from the records (tools/re/t4s1_pipeline.py) with EVERY recorded closure reproduced byte-exact (MSI 390,117,376 B; the cab stream 380,063,003 B @ sector 0x359c; folder 87's 859 blocks -> 28,140,152 B; the ttax module re-carved 26,137,680 B, MZ-verified, its digest recorded as the known-hash instance - BOTH guards' exemption sets extended in sync per the new discipline). The EXTENDED scan per the gate's ENG-C2 (tools/re/t4s1_scan.py): the lea-rip count 87,268 == the T3-s1 record; the IData:: family function-anchored (the FUN_002d87c0 band); the z-bridge hosts (FUN_00ea24d0 + FUN_00cfb400); the credential block's TABLE-DRIVEN consumption CONFIRMED (five .rdata pointer tables); the SAVE-DIALOG TEMPLATE IDENTIFIED (RT_DIALOG id 23800 @ 0x18dafc8, en-US, the resource-identity strategy delivered); 136,527 in-bounds E8/E9 call edges (the chase neighborhoods enumerated); the IAT named (707 slots; the LoadStringA pair). The session note docs/re-research/2026-12-01-tt-t4-session1.md (lint-clean; SEC-6/SEC-7/ENG-C5/PROD-6 recorded at the close). DEBT D42 updated; SESSION_LOG + STATE + PROJECT_MEMORY synced. The decompile chase carries to the session-1 continuation (the REA/Ghidra bench + the slice imports over the derived target set). All checks green: harness_check 0, lint 13 clean, scan_hex_guard clean @ 2026-12-01T10:10:37Z (Z User, 2026-12-01)
+ PROJECT_MEMORY.md                             | 50 ++++++++++++++++++----
+ docs/re-research/2026-12-01-tt-t4-session1.md | 60 +++++++++++++++++++++++++++
+ harness/memory/DEBT.md                        |  2 +-
+ harness/memory/SESSION_LOG.md                 | 17 ++++++++
+ harness/memory/STATE.md                       | 20 +++++++--
+ scripts/lint_format_specs.py                  |  3 ++
+ scripts/scan_hex_guard.sh                     |  1 +
+ 7 files changed, 141 insertions(+), 12 deletions(-)
 ```
 

@@ -1,7 +1,27 @@
 # Current state (snapshot)
 
-**Updated:** 2026-12-01 LATEST (the T4 entry session + session 1 working
-session 1: **T4 ENTERED at its own gate** — 4 × PROCEED-WITH-CONDITIONS unanimous, no BLOCK
+**Updated:** 2026-12-02 LATEST (the repository-hardening session, the
+owner's audit directive — D30 PARTIALLY DISCHARGED: **branch protection
+on main ENABLED + API-verified** (the 8 hygiene job names as required
+checks, strict up-to-date, PRs required with 0 approvals — the
+single-maintainer trade-off documented — conversation resolution,
+force-pushes/deletions blocked, enforce_admins deliberately OFF so the
+WORKFLOW §1 direct-push backup flow and owner recovery survive; the PAT
+authenticates as admin so rotation remains the real mitigation);
+**PR CI validation added** (hygiene.yml runs pull_request→main, all 8
+jobs, fork-safe, no dedup, no release/pages on PRs) + a REAL PR-CI bug
+found and fixed by exercising it on PR #1 (the harness-check job's
+sandbox backup-discipline check cannot resolve a local main on a
+detached PR checkout — skipped in CI-without-local-main now, both paths
+verified); **PR #1 (Dependabot's npm_and_yarn group) locally validated**
+(npm ci lock-consistent, the audit gate PASSES with the production tree
+at 0 advisories vs main's 6, tsc, AI suites 5/5+4/4, oracle 17/17, next
+build green; the two riding direct-dep MAJOR bumps @mdxeditor/editor 4
+and react-syntax-highlighter 16 have ZERO imports in src/ — scaffold
+baggage; the merge decision stays the owner's); **the T4 status synced**
+(ROADMAP's TT header now tracks T4 ENTERED; DECISIONS carries the dated
+annotation). Earlier: 2026-12-01 (the T4 entry session + session 1
+working session 1: **T4 ENTERED at its own gate** — 4 × PROCEED-WITH-CONDITIONS unanimous, no BLOCK
 (reports at adversarial/reports/2026-12-01-t4-*.md); the gate found
 and fixed a REAL DEFECT at the close — the backup guard's known-hash
 exemption drift (bench-evidence was exempted in the lint but not the
@@ -374,6 +394,19 @@ pass).
     nonzero exit is tolerated with a note, the sha256 stays strict, and
     the `flutter --version` smoke test is the authority (2026-11-17,
     Stage-2 entry gate SEC-3/ENG-5; verified end-to-end twice).
+22. **The platform can re-materialize the tracked working tree to the
+    pushed main BETWEEN tool calls, mid-session** (observed 2026-12-02: a
+    detached PR-branch checkout reverted to attached main at the pushed
+    tip — with gitignored node_modules SURVIVING; uncommitted tracked
+    edits could equally be lost). Numbered 22 to stay clear of the
+    environment-facts prose's "quirk 21" (the tools/ hollowing). Rules:
+    re-verify git state (HEAD + status) at the top of every Bash call
+    that depends on prior edits; make validation runs single-call
+    self-contained; commit early (WORKFLOW §1's event-driven backup is
+    the recovery path). A Bash-output display artifact was observed the
+    same session: the output pipeline eats bracket sequences that look
+    like ANSI escapes ("[main]" rendered as "ain]") — verify
+    bracket-bearing content with a file read, not Bash output.
 
 ## Immediately next
 
