@@ -9,6 +9,16 @@ name: Repository hygiene (secret scan + harness self-check)
 on:
   push:
     branches: [main]
+  pull_request:
+    # Repository-hardening session (2026-12-02, the owner's audit
+    # directive; D30): PRs targeting main get the SAME validation the
+    # merged state gets — every hygiene job runs, unfiltered, so these
+    # checks can be REQUIRED under branch protection without a
+    # path-filtered run ever leaving a required check unreported. Fork
+    # safety: plain pull_request (never pull_request_target), workflow
+    # from the merge ref, the read-only PR token, and this workflow uses
+    # no secrets beyond the implicit GITHUB_TOKEN.
+    branches: [main]
   schedule:
     # Mondays 04:33 UTC, de-synchronized from the top of the hour.
     - cron: '33 4 * * 1'
@@ -18,7 +28,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: hygiene
+  # Ref-qualified (2026-12-02): push-to-main and the weekly schedule
+  # still share one queue (refs/heads/main, the pre-PR-trigger behavior);
+  # each PR's runs queue independently instead of behind other refs.
+  group: hygiene-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
