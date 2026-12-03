@@ -1,6 +1,19 @@
 # Current state (snapshot)
 
-**Updated:** 2026-12-02 LATEST (the repository-hardening session, the
+**Updated:** 2026-12-03 LATEST (the hardening verification close-out
+session: ALL FIVE hardening Executions re-verified LIVE per the task's
+own never-assume rule — branch protection REST-GET 200 with every
+recorded field (the 8 exact hygiene check names required, strict,
+conversation resolution, 0 approvals, force-pushes/deletions blocked,
+enforce_admins deliberately off); PR #1 open, mergeable-clean, behind
+main by 10 (the strict-mode branch-update requirement) with its latest
+run ALL EIGHT CHECKS SUCCESS — the 2026-12-02 entry's in-flight open
+question closed, the merge decision still the owner's; the local suites
+green at the pushed HEAD (harness_check 0, lint 13, guard clean);
+the post-push amend artifact (350 files, mode-flips only, zero content
+changes) normalized by reset-to-origin — the recorded recycle class.
+No tracked changes beyond the memory records). Earlier: 2026-12-02
+(the repository-hardening session, the
 owner's audit directive — D30 PARTIALLY DISCHARGED: **branch protection
 on main ENABLED + API-verified** (the 8 hygiene job names as required
 checks, strict up-to-date, PRs required with 0 approvals — the

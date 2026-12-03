@@ -2833,3 +2833,22 @@ posture stands: maintenance-only on the frozen program; nothing is owed.
 **Open questions:** the PR-run-2 result (in flight at this close — run 1's three completed jobs: gitleaks ✓, RE tooling ✓, harness-check ✗→fixed; the five platform jobs were green-bound). D30's remaining item: PAT rotation (owner-side). The action-pin Node-20 deprecation warning (checkout@v4.4.0 forced onto Node 24 upstream) — noted for a future pin-refresh decision, not this session's scope.
 
 **Next step:** the owner merges PR #1 (validated) or directs otherwise; the T4 session-1 continuation (the REA/Ghidra bench + the slice imports) remains the standing next working session.
+
+## 2026-12-03 (the hardening verification close-out) · the five Executions re-verified LIVE; the post-push amend artifact normalized
+
+**What was done (the owner's continuation directive — closing out the repository-hardening task; no tracked content beyond these memory records):**
+
+- **Bootstrap — the recycle-class artifact, resolved first:** local main carried an UNPUSHED `commit (amend)` of the just-pushed backup (f46d290 amending 3aa02ea ~47 min after the push; 350 files 100644→100755, 0 insertions/0 deletions — the mode-flip quirk folded into a post-push amend by the dying prior context, never pushed). Content verified identical to origin/main, then local main reset --hard to the PUSHED 3aa02ea (GitHub is the source of truth; the standing recycle class — same resolution posture as the FOURTEENTH instance recorded in the 2026-12-02 entry's bootstrap note).
+- **All five Executions re-verified live (the task's own rule: never assume audit findings still hold):**
+  - **(1) PR CI:** hygiene.yml re-read at HEAD — pull_request→main, all 8 jobs unfiltered, plain pull_request (zero pull_request_target anywhere), ref-qualified concurrency, per-job contents:read, every uses: SHA-pinned (11 pins re-counted); release.yml (tags/dispatch) and pages.yml (main push, path-filtered) never run on PRs. LIVE-PROVEN by PR #1's executed runs.
+  - **(2) Branch protection:** REST API GET branches/main/protection → HTTP 200, every field as recorded — the 8 exact hygiene check names required, strict (up-to-date) True, required_conversation_resolution enabled, required_approving_review_count 0, force-pushes False, deletions False, enforce_admins False (the documented deliberate posture; the 3aa02ea admin push under protection remains the live compatibility proof).
+  - **(3) PR #1 (Dependabot npm_and_yarn):** state open, mergeable-clean, **behind main by 10 commits** (the strict-mode branch-update requirement before any merge); the head sha's latest run: **ALL EIGHT CHECKS SUCCESS** — closing the 2026-12-02 entry's open question (run 2 was in flight at that close; the pushed backup commit message already recorded the all-green; now independently re-confirmed). The merge decision stays the owner's.
+  - **(4) The T4 status sync:** ROADMAP's TT header ("T4 ENTERED 2026-12-01 at its entry gate; T1–T3 complete") + DECISIONS's 2026-12-02 orchestrator annotation re-read in place.
+  - **(5) D30:** the row re-read — (1) protection + (2) Dependabot discharged with evidence, (3) PAT rotation owner-side (unchanged).
+- **Local checks green at the pushed HEAD:** harness_check 0 failures, lint --scope all 13 clean, scan_hex_guard clean, workflows YAML-parse 8/2/8 jobs, git diff --check clean, zero unpushed commits post-normalization.
+
+**Decisions:** none — verification only. Nothing reopened, nothing changed beyond these memory records.
+
+**Open questions:** unchanged from 2026-12-02 — D30's PAT-rotation item (owner-side) and the action-pin Node-20 deprecation note (a future pin-refresh decision).
+
+**Next step:** unchanged — the owner merges PR #1 (validated; it needs a branch update first under strict protection — the UI's "Update branch" or @dependabot rebase, then the 8 required checks re-run green) or directs otherwise; the T4 session-1 continuation (the REA/Ghidra bench + the slice imports) remains the standing next working session.
