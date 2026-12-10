@@ -837,7 +837,7 @@ is ever an app-semver or envelope-schema movement.
 
 ---
 
-## TT-compatibility program (T1–T4) — T4 ENTERED 2026-12-01 at its entry gate; T1–T3 complete (ADR-019 + ADR-020)
+## TT-compatibility program (T1–T4) — T4 ENTERED 2026-12-01 at its entry gate; T1–T3 complete (ADR-019 + ADR-020); Charter v1.0 RATIFIED 2026-12-10
 
 (The section header tracks the CURRENT program milestone — synchronized
 2026-12-02 by the repository-hardening session, the owner's audit
