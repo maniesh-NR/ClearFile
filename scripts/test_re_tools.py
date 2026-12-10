@@ -177,7 +177,7 @@ class Stage2ReToolTests(unittest.TestCase):
         random.seed(2027)
         path = write_fixture("entropy_slow.bin",
                              bytes(random.randrange(256)
-                                   for _ in range(4 * 1024 * 1024)))
+                                   for _ in range(50 * 1024 * 1024)))
         # Reading + histogramming 4 MiB needs well over 0.05 s; the refusal
         # must be the clean timeout message, never a hang or a crash.
         result = run_tool("re_entropy.py", [path, "--timeout", "0.05"])
