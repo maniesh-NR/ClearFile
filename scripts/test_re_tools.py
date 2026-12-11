@@ -47,7 +47,7 @@ def run_tool(script: str, args: list[str]) -> subprocess.CompletedProcess:
 
 def write_fixture(name: str, data: bytes) -> str:
     os.makedirs(FIXTURE_DIR, exist_ok=True)
-    path = os.path.join(FIXTURE_DIR, name)
+    path = os.path.join(ROOT, "fixtures", "re", "unit", name)
     with open(path, "wb") as f:
         f.write(data)
     return path
@@ -178,7 +178,6 @@ class Stage2ReToolTests(unittest.TestCase):
         path = write_fixture("entropy_slow.bin",
                              bytes(random.randrange(256)
                                    for _ in range(50 * 1024 * 1024)))
-        # Reading + histogramming 50 MiB needs well over 0.05 s; the refusal
         # Reading + histogramming 50 MiB needs well over 0.05 s; the refusal
         # must be the clean timeout message, never a hang or a crash.
         result = run_tool("re_entropy.py", [path, "--timeout", "0.05"])
@@ -326,7 +325,7 @@ class Stage2ReToolTests(unittest.TestCase):
         result = run_tool("re_diff.py", [a, b, "--manifest", manifest])
         self.assertEqual(result.returncode, 3, result.stderr)
         self.assertIn("provenance-manifest entry", result.stderr)
-        self.assertIn("§7.1", result.stderr)
+        self.assertIn("\u00a77.1", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
     def test_diff_bad_provenance_refusal(self):
@@ -508,7 +507,7 @@ class Stage2ReToolTests(unittest.TestCase):
         before = sorted(os.listdir(FIXTURE_DIR))
         # Drop ALL write permission from the fixture directory: a tool that
         # writes anywhere inside it now fails loudly (the write-free proof
-        # — the contract's "read-only-fixture-dir test").
+        // the contract's "read-only-fixture-dir test").
         os.chmod(FIXTURE_DIR, 0o555)
         try:
             runs = [
