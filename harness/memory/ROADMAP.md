@@ -327,26 +327,49 @@ two-session box):
   smoke 6/6, audit gate 0, RE tools 23/23, blob assertion clean, formats
   lint 3/3 clean.
 - **The execution box is CLOSED at exactly two sessions.**
-  **Exit-gate slip (recorded 2026-11-26, mandatory agenda item at the
-  next convened gate):** T3 session 2's password-layer chase found the
-  MSI-record keystream diverging from the recorded formula at payload
-  offset 0x24000 (the documented variant-A cipher inflates cleanly to
-  0x24000 then dies; 14 cipher variants, 1024 phase deltas and 256 key
-  constants swept with a continue-stream oracle — no match; the
-  decompile-level chase over the ISSetupStream cipher is required), so
-  `tax-modern.md` remains unwritten and the exit gate remains
-  unconvened. No DoD claim was falsified: 3/4 named specs §7.5-clean,
-  exactly 2 execution sessions, refusal/cap tests green, blob assertion
-  green — the checklist is otherwise green.
-  `tax-modern.md` (the fourth named spec) was NEVER landable inside the
-  box — it awaits T3's format-family findings incl. the password layer,
-  exactly as the box's own plan recorded (no stub was written: §7.5
-  forbids placeholder specs). The **exit gate** therefore convenes when
-  T3 delivers; the checklist is otherwise green: 3 of 4 named specs
-  present + §7.5-clean, ≤2 execution sessions (exactly 2), refusal/cap
-  tests green, blob assertion green. The owner's corpus statement is on
-  record (ADR-019 + `docs/re-research/corpus-manifest.md` — the four TT
-  targets; TT specs never count toward N=4 per the namespace rule).
+  **Exit-gate slip — RESOLVED 2026-11-28 (the slip's own recorded
+  trigger fired and the exit gate PASSED; the historical slip text
+  below is preserved verbatim for the record).** The funded T3 session
+  2 (owner ruling option (a), 2026-11-28) ran the 0x24000 chase to
+  closure and **FALSIFIED its premise**: the variant-A cipher decodes
+  BOTH MSI-record targets end-to-end with byte-exact arithmetic closure
+  (Personal-USA 2026 dsize 383,877,541 consumed exactly → 390,117,376 B
+  out, Z_STREAM_END; Personal-CAN 2025 dsize 246,582,748 → 251,319,296
+  B, Z_STREAM_END) — **no divergence exists**; the recorded "clean to
+  0x24000 then dies" was a bench artifact of the wiped session's
+  pipeline (the entry/record field-offset trap class). The decompile
+  chase was mooted. `tax-modern.md` (spec 4 of 4) PUBLISHED the same
+  session (shape level per the linked public write-up, crypto by
+  existence only, the no-owned-sample honest limit). The **Stage-2 EXIT
+  gate convened 2026-11-28** (4 × PROCEED-WITH-CONDITIONS unanimous, no
+  BLOCK — the reports at `adversarial/reports/2026-11-28-stage2exit-*`
+  and the full condition ledger + discharges in CONSENSUS's 2026-11-28
+  entry): the DoD checklist verified green — **4 of 4 named specs
+  present + §7.5-clean (lint default + scope-all), exactly 2 execution
+  sessions, refusal/cap tests green, blob assertion green** — and the
+  gate's conditions discharged at the close. The owner's corpus
+  statement is on record (ADR-019 + `docs/re-research/corpus-manifest.md`
+  — the four TT targets; TT specs never count toward N=4 per the
+  namespace rule).
+
+  *The historical slip record (2026-11-26, verbatim):* T3 session 2's
+  password-layer chase found the MSI-record keystream diverging from
+  the recorded formula at payload offset 0x24000 (the documented
+  variant-A cipher inflates cleanly to 0x24000 then dies; 14 cipher
+  variants, 1024 phase deltas and 256 key constants swept with a
+  continue-stream oracle — no match; the decompile-level chase over the
+  ISSetupStream cipher is required), so `tax-modern.md` remained
+  unwritten and the exit gate remained unconvened. No DoD claim was
+  falsified at the time: 3/4 named specs §7.5-clean, exactly 2
+  execution sessions, refusal/cap tests green, blob assertion green.
+  `tax-modern.md` was NEVER landable inside the box — it awaited T3's
+  format-family findings, exactly as the box's own plan recorded (no
+  stub was written: §7.5 forbids placeholder specs). The slip then
+  surfaced at THIRTEEN consecutive gates (the enumeration in CONSENSUS's
+  terminal-gate record) until the owner ruled option (a) on 2026-11-28.
+  **The falsification supersedes the premise, not the honesty:** the
+  sweep record stands as what was (honestly) believed then; the 2026-11-28
+  record states what is (mechanically) true now.
 
 ## Stage 3 — Parity & clean-room bridges (highest value)
 
@@ -777,9 +800,28 @@ v1's stages still close first.
   N5 exit).
 - **N6 — web via WASM + terminal freeze**: the Rust core serves the
   web; the TS engine retires per ADR-016; the epilogue program declares
-  its own freeze (v2.0.0 territory per the settlement's rule).
-  **Gate status: FUNDED 2026-11-26 (owner, in-conversation; the
-  delta-scoped gate convenes at its turn).**
+  its own freeze (v2.0.0 territory per the settlement's rule). **Gate
+  status: ENTERED 2026-11-27** (the TERMINAL gate, 4 × PWC unanimous —
+  SEC 8 / LEGAL 9 / ENG 8 / PROD 8, no BLOCK; Shape A — the full
+  serving — ruled by ALL FOUR; the length-paired alloc/dealloc + the
+  length-out container export + the trap mapping + the params service
+  ruled; ENG's local verification proving the whole approach before any
+  CI round; reports at `harness/adversarial/reports/2026-11-27-n6-*.md`).
+  **The execution record:** the ONE-session box closed on the FIRST
+  LIVE-GREEN ROUND — run **45991786766** on f295a27, all EIGHT jobs (the
+  suites job's wasm32 build + the import-empty guard — the .wasm with
+  ZERO imports, the strongest no-network proof — + the transferred
+  parity suite 17/17 + the transferred bridge 11/11 + the AI suites
+  5/5 + 4/4; the native lanes re-proving the expanded battery 12/12 +
+  the regenerated header). The exports: clearfile_alloc/dealloc
+  (LENGTH-PAIRED), clearfile_export_tax_container (the length-out
+  binary channel), clearfile_params_json (the table's one true source).
+  The retirement: engine.ts + txf.ts + taxfile.ts + cfr.ts carry the
+  dated terminal banner (byte-frozen transition artifacts, out of the
+  import graph, still tsc-checked); config.ts's TABLE removed (the
+  labels/formatters live on); the adapter src/lib/wasm/core.ts serves
+  compute + every format; page.tsx's boot gate. The exit gate + the
+  terminal freeze declaration follow at the close.
 
 The per-OS order after N1 (Android before Windows, macOS last) is
 re-settable at the epilogue's own gates without reopening the ADR-017
@@ -795,7 +837,13 @@ is ever an app-semver or envelope-schema movement.
 
 ---
 
-## TT-compatibility program (T1–T4) — T2 ENTERED 2026-11-22 at its own gate (ADR-019 + ADR-020)
+## TT-compatibility program (T1–T4) — T4 ENTERED 2026-12-01 at its entry gate; T1–T3 complete (ADR-019 + ADR-020); Charter v1.0 RATIFIED 2026-12-10
+
+(The section header tracks the CURRENT program milestone — synchronized
+2026-12-02 by the repository-hardening session, the owner's audit
+directive; T2's original entry — 2026-11-22, at this program's own gate —
+remains recorded verbatim in the T2 bullet below and in CONSENSUS's
+2026-11-22 entry.)
 
 A separate gated program (owner directive 2026-11-22): study the four
 TurboTax installer targets with REA over Ghidra (T1 done — corpus +
@@ -848,7 +896,11 @@ sha256-verified by `scripts/fetch_tt_corpus.sh` since the TT gate).
   [session 2 ran stricter: all decodes in-memory, zero derived bytes
   on disk].)
 - **T3 — format-family specs** (Phase-5 template, §7.5-clean) incl. the
-  password layer's clean-room documentation. **Namespace rule (TT
+  password layer's clean-room documentation. **FUNDED 2026-11-28**
+  (owner ruling, option (a) of the slip re-agenda: the 0x24000
+  MSI-record keystream chase + `tax-modern.md`, debt D42 — DECISIONS's
+  2026-11-28 rulings; the Stage-2 EXIT gate convenes when the spec
+  lands). **Namespace rule (TT
   gate, PROD-3/ENG-6):** TT specs are program deliverables under
   `docs/re-research/` (or `docs/formats/` only with an explicit
   TT/non-DoD provenance marker) and NEVER count toward Stage-2's
@@ -856,16 +908,55 @@ sha256-verified by `scripts/fetch_tt_corpus.sh` since the TT gate).
   password-layer spec are distinct files or an explicit recorded
   supersession.
 - **T4 — the password-based bridge + UI functional-layout parity** in
-  ClearFile's own Material You expression. **Gate rulings binding T4
-  (ADV-ENG ruling + the T4 merge-gate conditions in CONSENSUS):**
-  Flutter-first — no TT bridge code under `src/` absent a recorded
-  owner ADR (ADR-016's freeze reads a new file-format bridge as a
-  new web feature, not a parity correction; web reaches TT support
+  ClearFile's own Material You expression. **FUNDED 2026-11-28** (owner
+  ruling — DECISIONS's 2026-11-28 rulings). **T4: ENTERED 2026-12-01 at
+  its entry gate** (4 × PROCEED-WITH-CONDITIONS unanimous, no BLOCK —
+  CONSENSUS's 2026-12-01 entry; reports at
+  `adversarial/reports/2026-12-01-t4-*.md`): the **TWO-session box**
+  (session 1 = the password layer's clean-room derivation — the bench
+  rebuild, the chase per the EXTENDED entry map, the container-host
+  question, the spec, the UI functional-layout study; session 2 = the
+  bridge implementation — the key-agnostic codec + the ONE quarantined
+  key module + ADR-020's boundary conditions as tests + the
+  save-fidelity round-trip + the disclosure replacement + the full
+  verification re-run), with the gate's rulings: the **carry rule**
+  (session 2 implements ONLY what session 1 closed; it convenes only
+  with the clean-room password-layer spec in hand or a recorded owner
+  degradation ruling — never a silent fixed-key-only ship); the **write
+  path** (round-trip write-back of an imported `.tax` file only; the
+  unmodeled payload rides the ClearFile envelope on autosave; re-save
+  preserves the protection state; the write path gets its own refusal
+  tests); the **Flutter-web posture** (the bridge compile-time-excluded
+  from the web target — the public Pages demo never carries the codec
+  or the key table; the owner may later rule it in with the
+  disclosure); the **port-time key-carrier policy** (the Rust core
+  stays key-agnostic — keys injected across the FFI seam; the Dart
+  quarantined module is the ONE key-value carrier); the **design
+  frame** (possession-as-authorization for the user's own unprotected
+  files, the TXF-import analog; fail-closed protection-state
+  determination — the DECISIONS entry lands at session 2); the **year
+  rules** (non-TY2025 imports figures-as-stored with a user-visible
+  note; the supported-years absence is a first-class refusal outcome).
+  The gate found and fixed a REAL DEFECT at the close (the backup
+  guard's known-hash exemption drift — fail-closed but the §1
+  auto-publish path was stalled; ended structurally:
+  `scripts/scan_hex_guard.sh` is the single source of truth, sourced by
+  `sandbox_backup.sh`, mirrored into CI's hygiene RE-tools job, and
+  harness_check asserts the guard's excludes stay a superset of the
+  lint's KNOWN_HASH_EXEMPT; the 32-hex scan widened to the full tree
+  with the action-pin class excluded).
+  **Gate rulings binding T4 (the 2026-11-22 TT gate + the 2026-12-01
+  entry gate):** Flutter-first — no TT bridge code under `src/` absent
+  a recorded owner ADR (ADR-016's freeze reads a new file-format bridge
+  as a new web feature, not a parity correction; web reaches TT support
   via the ADR-017 N6 WASM path); the codec layer stays pure/portable
   for the N1 Rust-core port; merge conditions = ADR-020's boundary
   conditions as tests + the save-fidelity rule (fields outside the
-  engine's model round-trip verbatim) + the README/SECURITY
-  disclosure replacement incl. an Intuit non-affiliation line.
+  engine's model round-trip verbatim) + the README/SECURITY disclosure
+  replacement incl. an Intuit non-affiliation line; the full condition
+  ledger (SEC-2/4/5, LEGAL-1/2/5/6/7, ENG-C2/C3/C4/C5, PROD-3/5/6 —
+  each with its named verification event) is in CONSENSUS's 2026-12-01
+  entry.
 
 **Gate status: PASSED** (2026-11-22 — 4 × PROCEED-WITH-CONDITIONS,
 unanimous; agenda settled: the fixed-key re-argument with ADR-020 on

@@ -218,6 +218,87 @@ STATE.md sync → PROJECT_MEMORY.md zero-noise update →
 
 ## Session snapshot (one bullet per session; decisions / files / next)
 
+- **2026-12-02** — the repository-hardening session (the owner's audit
+  directive; D30 PARTIALLY DISCHARGED): **(1) PR CI validation added**
+  (1eb5d1d: hygiene.yml triggers pull_request→main, all 8 jobs
+  unfiltered, fork-safe plain pull_request, ref-qualified concurrency;
+  release/pages never on PRs); **(2) a REAL PR-CI bug found + fixed**
+  (37f0dd1: the harness-check job's unpushed-commit check cannot
+  resolve a local main on a detached PR checkout — "X unpushed
+  commit(s)" false failure on PR #1's first PR run 46853703435; skipped
+  in CI-without-local-main, both paths verified); **(3) PR #1
+  (Dependabot npm_and_yarn) validated locally** (npm ci consistent;
+  audit gate PASS with the prod tree 6→0 advisories; tsc; AI suites
+  5/5+4/4; oracle 17/17; next build green; the riding MAJOR bumps
+  @mdxeditor/editor 4 + react-syntax-highlighter 16 are ZERO-import
+  scaffold baggage; NOT merged — the owner's call); **(4) branch
+  protection on main ENABLED + API-verified** (the 8 hygiene check
+  names required, strict, PR-required with 0 approvals, conversation
+  resolution, force-push/deletion blocked, enforce_admins OFF to keep
+  the §1 backup flow + owner recovery; PAT rotation remains the real
+  mitigation); **(5) the T4 status synced** (ROADMAP TT header → T4
+  ENTERED; DECISIONS dated annotation; carry rule intact). Quirk 22
+  recorded (the between-call tree re-materialization; the Bash-output
+  bracket artifact). Files: .github/workflows/hygiene.yml,
+  scripts/harness_check.sh, harness/memory/{ROADMAP,DECISIONS,STATE,
+  SESSION_LOG,DEBT}.md, PROJECT_MEMORY.md. Next: the owner's PR #1 merge
+  decision; the T4 session-1 continuation stands.
+
+- **2026-12-01** — the T4 entry session + session 1 working session 1:
+  **T4 ENTERED at its gate** (4 × PWC unanimous, no BLOCK; reports at
+  `adversarial/reports/2026-12-01-t4-*.md`; the records commit `eff7680`)
+  with a REAL DEFECT found + fixed AT the close (the backup guard's
+  known-hash exemption drift — fail-closed but the §1 auto-publish path
+  was stalled; ended structurally: `scripts/scan_hex_guard.sh` is the
+  single source of truth, sourced by `sandbox_backup.sh`, mirrored in
+  CI's hygiene RE-tools job, harness_check asserts guard-excludes ⊇
+  lint-exemptions; the 32-hex scan widened to the full tree with the
+  action-pin class excluded). The gate's rulings: the two-session box +
+  the carry rule, the write path (round-trip write-back only), the
+  Flutter-web exclusion, the port-time key-agnostic policy, the
+  possession-as-authorization frame, the year rules (CONSENSUS's
+  2026-12-01 entry carries the 26-condition ledger). Session 1 working
+  session 1: the corpus re-acquired 4/4 sha256; the delivery pipeline
+  REBUILT (`tools/re/t4s1_pipeline.py`) with every recorded closure
+  reproduced byte-exact (MSI 390,117,376 B; cab @0x359c; folder 87
+  28,140,152 B; the module re-carved 26,137,680 B); the EXTENDED map
+  landed (`tools/re/t4s1_scan.py` + the note
+  `docs/re-research/2026-12-01-tt-t4-session1.md`): the IData:: band
+  anchored (FUN_002d87c0-class), the z-bridge hosts, the credential
+  block's table-driven consumption CONFIRMED, the save-dialog template
+  IDENTIFIED (RT_DIALOG 23800 @0x18dafc8), 136,527 call edges, the
+  lea-rip count 87,268 == the T3-s1 record. The decompile chase carries
+  to the session-1 continuation. Files: scripts/{scan_hex_guard.sh,
+  sandbox_backup.sh, harness_check.sh, lint_format_specs.py},
+  .github/workflows/hygiene.yml, harness/{memory/*, adversarial/*},
+  docs/re-research/2026-12-01-tt-t4-session1.md, gitignored tools/re/.
+  Next: the chase (the REA/Ghidra bench + the slice imports over the
+  extended map) → the clean-room password-layer spec → session 2 behind
+  the carry rule.
+
+- **2026-11-28** — the owner's three-ruling session: (1) D46 discharged
+  (8b5c553: the release.yml wasm boot-asset steps confined to the
+  nextjs-web job — the rustc guard + the --locked build + the
+  import-empty guard + the fail-closed bundle-listing assertion — and
+  the same-commit harness_check confinement flip; verified end-to-end
+  on the pinned toolchain); (2) the funded T3 session 2: the bench
+  rebuilt (tools/re/tt3_*.py), two field-layout corrections (the entry
+  table's variable-offset fields; the v4 record header's dsize @+0x0A /
+  u16=1 @+0x16), and THE 0x24000 DIVERGENCE FALSIFIED — the variant-A
+  cipher decodes both MSI-record targets end-to-end (USA
+  383,877,541→390,117,376 B; CAN 246,582,748→251,319,296 B,
+  Z_STREAM_END, byte-exact closure; the closure evidence pinned in
+  bench-evidence-2026-11-28.md, the lint's second known-hash instance);
+  spec 4 of 4 published (docs/formats/tax-modern.md — shape level, the
+  linked write-up, crypto by existence, the no-owned-sample limit); (3)
+  T4 funded (entry gate pending, no T4 code). THE STAGE-2 EXIT GATE
+  PASSED (4 × PWC unanimous, no BLOCK; the condition ledger discharged
+  at the close: the D45 fail-closed enforcement — LICENSES-web.md + the
+  release job refuses without it and ships it; the SEC-3 confinement
+  hardening; the records truth; the CI lint scope-all wiring) — Stage 2
+  CLOSED, the 13-gate slip disposed. Next: T4's entry gate at T4's
+  session start.
+
 - **2026-11-17** — Stage-2 entry gate: 4 × PROCEED-WITH-CONDITIONS, no
   BLOCKs; Stage 3 CLOSED; ADR-012 (in-repo placement) / ADR-016
   (TS-engine maintenance freeze) / ADR-017 (re-platforming settlement)
@@ -365,23 +446,24 @@ STATE.md sync → PROJECT_MEMORY.md zero-noise update →
 ## Recent Progress & Git Activity
 
 ```diff
-### Commit: 92bd77b - backup(sandbox): The N4 EXIT GATE CLOSED - N4: COMPLETE (exit PASSED). Four reviewers, parallel isolation: SEC EXIT-PASS (0) / LEGAL PROCEED (0) / ENG PASS (0) / PROD EXIT-PASS (3 one-line riders discharged at the close) - no BLOCK. The record: two sessions exactly (the config-emitted extern-C header guards + the C++ app in session 1; the CI windows lane in session 2 closing on the first live-green run 45957061389 after the five-round CI-fix record); the first C++ consumption of the committed header proven natively (the boundary battery ON WINDOWS, the MSVC build, the PE import-table network guard, the byte-parity text family across platforms); the mingw rejection recorded; the variant preconditions byte-verified; the SEC rider's supersession discharge landed + re-proven green; the registered notes (the /MT CRT default, the EOL hardening as an N5 pre-check, the run-ID convention) in the exit record. The slip's NINTH surfacing pinned - the TENTTH rides with N5's gate. ROADMAP/STATE/README/checker (N-outcomes 6->7) closed out. Next: N5's delta-scoped gate (macOS - the macos-latest live-verification list, the bar ruling, the SPM consumption of the same committed header). 0 failures @ 2026-11-27 @ 2026-11-27T07:32:27Z (Z User, 2026-11-27)
- README.md                        |  2 +-
- apps/windows/main.cpp            |  4 ++++
- harness/adversarial/CONSENSUS.md | 50 +++++++++++++++++++++++++++++++++++++++
- harness/memory/ROADMAP.md        | 24 +++++++++++++++++--
- harness/memory/SESSION_LOG.md    | 28 ++++++++++++++++++++++
- harness/memory/STATE.md          | 51 ++++++++++++++++++++--------------------
- scripts/harness_check.sh         |  6 ++---
- 7 files changed, 134 insertions(+), 31 deletions(-)
+### Commit: 37f0dd1 - PR-CI reliability fix + the T4 status documentation sync (the owner's repository-hardening directive, 2026-12-02). (1) THE REAL PR-CI BUG, found by exercising the new pull_request validation on PR #1's first PR-triggered run (46853703435): the harness memory self-check FAILED on PR checkouts with 'X unpushed commit(s)' - the sandbox backup-discipline check (git rev-list --count origin/main..main) cannot resolve a local 'main' on a PR validation checkout (the runner checks out the merge ref detached), so the rev-list errors into the fallback X and reds the job. FIXED: in CI without a local main (GITHUB_ACTIONS set + refs/heads/main absent) the check is skipped with an explanatory pass - validation checkouts are ephemeral and read-only; local sandbox runs and push/schedule CI checkouts (which carry a local main) keep the check exactly as it was. Verified BOTH paths: local run 0 failures with the normal 'no unpushed commits' pass, and a simulated PR checkout (clone + detach + delete local main + GITHUB_ACTIONS=true) hits the new skip branch, 0 failures. (2) THE T4 STATUS SYNC: ROADMAP's TT section header now tracks the CURRENT milestone - 'T4 ENTERED 2026-12-01 at its entry gate; T1-T3 complete' - with T2's original 2026-11-22 entry preserved verbatim in the T2 bullet and a dating note (the header previously named T2 as the entered milestone); DECISIONS gains a dated orchestrator annotation (2026-12-02, filed at this session) after the 2026-11-28 T4-FUNDED ruling recording the gate outcome it anticipated: the entry gate convened 2026-12-01 and PASSED (4 x PWC unanimous, no BLOCK), T4: ENTERED, session 1 in execution with its first working session complete (the bench rebuild + the EXTENDED entry map; the decompile chase carries), 'no T4 code exists yet' STILL HOLDS (session 1 is research/bench), and the session-2 carry rule stands exactly (the clean-room password-layer spec or a recorded owner degradation ruling - never a silent fixed-key-only ship). No historical text rewritten - both edits are append/supersede in the established annotation pattern. Checks green: harness_check 0 failures, lint 13 clean, scan_hex_guard clean (Z User, 2026-12-02)
+ harness/memory/DECISIONS.md | 19 +++++++++++++++++++
+ harness/memory/ROADMAP.md   |  8 +++++++-
+ scripts/harness_check.sh    | 14 +++++++++++++-
+ 3 files changed, 39 insertions(+), 2 deletions(-)
 
-### Commit: 9e6cf46 - backup(sandbox): N4 session 2 CLOSED - the Windows lane's FIRST LIVE-GREEN RUN on 8b3cb95, ALL SEVEN JOBS: the host-triple guard (the msvc lane enforced), the release cdylib + the MSVC import library, the boundary battery ON WINDOWS, the MSVC build via vswhere->vcvars, the PE import-table network guard (the no-network claim's mechanical proof), and the headless smoke - the byte-exact text family across platforms (EOL-normalized both sides after the autocrlf root-cause round). The android job green WITH the rider's supersession assertions (the kotlin-stdlib 2.4.21 as the one recorded runtime artifact). The five-round honest record in SESSION_LOG (my DrawTextW brush bug, the over-strict rider assertion, the cmd errorlevel gotcha, the one-sided EOL diagnosis, the autocrlf root cause). Two sessions exactly; the window mode is the named non-verification. Next: the N4 EXIT gate (the slip's NINTH surfacing rides with it). 0 failures @ 2026-11-27 @ 2026-11-27T07:21:57Z (Z User, 2026-11-27)
- README.md                     |  1 +
- harness/memory/SESSION_LOG.md | 33 +++++++++++++++++++++++++++++++++
- 2 files changed, 34 insertions(+)
+### Commit: 1eb5d1d - PR CI validation added to hygiene (the owner's repository-hardening directive, 2026-12-02; D30): pull_request targeting main now runs the SAME validation the merged state gets - every hygiene job, unfiltered (gitleaks full-history scan; the suites job: flutter analyze + test, npm ci + the critical-level audit gate, tsc, the golden-fixture oracle, the wasm32 build + import-empty guard, the wasm parity + bridge + AI suites, the tag-guard drill, the zero-dependency license assertion, cargo test --locked; the linux/android/windows/macos app lanes with cargo-deny; the RE tooling job incl. the scan_hex_guard CI mirror; the harness memory self-check). Fork safety: plain pull_request (never pull_request_target), the workflow from the merge ref, the read-only PR token, zero repo secrets in the workflow (only the implicit GITHUB_TOKEN), per-job contents:read everywhere, every third-party action SHA-pinned (no new uses: lines added). No duplicate execution: push stays main-only; the concurrency group is now ref-qualified (hygiene-${ref}) so main pushes + the weekly schedule keep their existing single queue while each PR queues independently. The 8 job names are stable and descriptive - the required-check set for branch protection: gitleaks full-history secret scan; Test suites (flutter analyze + test, tsc, cargo test); Linux app (...); Android app (...); Windows app (...); macOS app (...); RE tooling (...); Harness memory self-check (D19). release.yml (tag/dispatch only) and pages.yml (deploy) intentionally NEVER run on PRs. Local verification: yaml parse OK for all three workflows, 8 jobs intact with timeouts, harness_check 0 failures, scan_hex_guard clean, lint 13 clean (Z User, 2026-12-02)
+ .github/workflows/hygiene.yml | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
 
-### Commit: 8b3cb95 - backup(sandbox): The CI windows round 5 (run at ed51621): the round-4 diagnosis was half-right - the one-sided EOL normalization still differed on every line with identical content. The REAL root cause: git's core.autocrlf on the Windows runner converts the EXPECTED file's LF to CRLF at CHECKOUT (the runner-side working tree), while the exe's output (after the first normalization) is LF. The smoke now EOL-normalizes BOTH sides (tr -d \\r on the expected + the output) before the byte-exact content diff - the canonical text family stays the assertion, EOL-independent. 0 failures @ 2026-11-27 @ 2026-11-27T07:14:07Z (Z User, 2026-11-27)
- .github/workflows/hygiene.yml | 18 +++++++++++-------
- 1 file changed, 11 insertions(+), 7 deletions(-)
+### Commit: d8b18e1 - backup(sandbox): T4 session 1 working session 1: the EXTENDED entry map + the pipeline rebuild. The corpus 4/4 sha256-verified; the delivery pipeline re-derived from the records (tools/re/t4s1_pipeline.py) with EVERY recorded closure reproduced byte-exact (MSI 390,117,376 B; the cab stream 380,063,003 B @ sector 0x359c; folder 87's 859 blocks -> 28,140,152 B; the ttax module re-carved 26,137,680 B, MZ-verified, its digest recorded as the known-hash instance - BOTH guards' exemption sets extended in sync per the new discipline). The EXTENDED scan per the gate's ENG-C2 (tools/re/t4s1_scan.py): the lea-rip count 87,268 == the T3-s1 record; the IData:: family function-anchored (the FUN_002d87c0 band); the z-bridge hosts (FUN_00ea24d0 + FUN_00cfb400); the credential block's TABLE-DRIVEN consumption CONFIRMED (five .rdata pointer tables); the SAVE-DIALOG TEMPLATE IDENTIFIED (RT_DIALOG id 23800 @ 0x18dafc8, en-US, the resource-identity strategy delivered); 136,527 in-bounds E8/E9 call edges (the chase neighborhoods enumerated); the IAT named (707 slots; the LoadStringA pair). The session note docs/re-research/2026-12-01-tt-t4-session1.md (lint-clean; SEC-6/SEC-7/ENG-C5/PROD-6 recorded at the close). DEBT D42 updated; SESSION_LOG + STATE + PROJECT_MEMORY synced. The decompile chase carries to the session-1 continuation (the REA/Ghidra bench + the slice imports over the derived target set). All checks green: harness_check 0, lint 13 clean, scan_hex_guard clean @ 2026-12-01T10:10:37Z (Z User, 2026-12-01)
+ PROJECT_MEMORY.md                             | 50 ++++++++++++++++++----
+ docs/re-research/2026-12-01-tt-t4-session1.md | 60 +++++++++++++++++++++++++++
+ harness/memory/DEBT.md                        |  2 +-
+ harness/memory/SESSION_LOG.md                 | 17 ++++++++
+ harness/memory/STATE.md                       | 20 +++++++--
+ scripts/lint_format_specs.py                  |  3 ++
+ scripts/scan_hex_guard.sh                     |  1 +
+ 7 files changed, 141 insertions(+), 12 deletions(-)
 ```
 

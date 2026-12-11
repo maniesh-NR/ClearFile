@@ -2652,3 +2652,203 @@ rule, the epilogue's OWN terminal freeze declaration per the
 v2.0.0-territory rule, the TWELFTH slip surfacing with the explicit
 parking posture) — then the epilogue closes and the program freeze
 declares.
+
+## 2026-11-27 (the N6 session, the TERMINAL lane) · The epilogue closes: N6 COMPLETE (exit PASSED) + the terminal freeze declared
+
+**What was done (the owner's standing single-session directive):** N6
+entered and CLOSED in one session, and the epilogue program with it —
+- **The N6 delta-scoped gate** (the TERMINAL gate, 4 reviewers in
+  parallel isolation, unanimous PWC: SEC 8 / LEGAL 9 / ENG 8 / PROD 8,
+  no BLOCK): Shape A — the full serving — ruled by ALL FOUR; the
+  length-paired alloc/dealloc + the length-out container export + the
+  trap mapping ruled; ENG's local verification (the pinned toolchain +
+  the wasm32-std component + the .wasm build + the 17-fixture parity
+  run in node) proving the whole approach before any CI round; the
+  TWELFTH surfacing + the TERMINAL-gate parking posture.
+- **The execution:** core-ffi's FOUR additive exports
+  (clearfile_alloc/dealloc LENGTH-PAIRED; clearfile_export_tax_container
+  the length-out binary channel; clearfile_params_json the table's one
+  true source — the orchestrator's reconciled addition); the battery
+  12/12; the .wasm ~318KB with ZERO imports; the adapter
+  src/lib/wasm/core.ts (zero npm deps); the retirement of engine.ts +
+  txf.ts + taxfile.ts + cfr.ts (the exact terminal banners) + config's
+  table; the consumers switched; the boot gate; the suites transferred
+  (wasm_parity 17/17 + the allocator/trap/params proofs; the bridge
+  11/11; the AI suites untouched contracts 5/5 + 4/4); the CI wasm
+  steps + the import-empty guard. **First-green on ONE round: run
+  45991786766 on f295a27** (the execution record's first citation —
+  45991816001 — was the adjacent Dependabot run; the dated correction
+  is the exit gate's own finding). The honest CI datum: N3=11, N4=5,
+  N5=4, N6=1 — the local node pre-flight is why.
+- **The N6 exit gate** (4 reviewers in parallel): SEC PWC (6 riders) /
+  LEGAL PWC (5) / ENG PWC (5) / PROD EXIT-PASS (9) — no BLOCK; every
+  rider discharged AT the close: the trap assertion's shape bug FIXED
+  (it had silently skipped — now really running + passing); the bridge
+  fixture via exportTaxContainer (the (d) record honored); the
+  poisoned-dealloc guards; the rustc guard; the store.ts type rehome;
+  the run-ID correction; D45 + D46 opened (the LICENSES-at-next-tag
+  trigger + the stale-by-design no-tag constraint — LEGAL's live probe
+  disproved the fail-LOUD claim: a tag would ship GREEN-THROUGH-BROKEN);
+  the README honest surface; the checker N-outcomes 11.
+- **The terminal freeze declared** (the full text in CONSENSUS + README
+  + STATE): the epilogue COMPLETE (N1–N6 all gated, executed, closed);
+  the core serves every platform; v2.0.0 stays GA-gated; the
+  post-epilogue maintenance posture; the standing owner items parked
+  explicitly (the Stage-2 exit slipped; D42; D30) — never a silent
+  drop.
+
+**Decisions:** the THIRTEENTH surfacing = the N6 exit (the exit takes
+its own number); the parking posture is now the standing record — the
+slip leaves the funded scope with the freeze and remains an owner
+decision.
+
+**Open questions:** none in the funded scope — the program is complete.
+The owner-side standing items: D30 (Dependabot/branch protection/PAT
+rotation), D42 (the MSI keystream chase behind the T3 funding option),
+D45 (the LICENSES manifest at the next tag), D46 (the no-tag
+web-release constraint until the web-asset rework), and the
+pre-positioned v2.0.0-GA readiness list (the owner-side builds, the
+release.yml rework, the Flutter-target retirement sequencing).
+
+**Next step:** none owed by the program — the epilogue is closed and
+frozen. The next session is a fresh directive's.
+
+---
+
+## 2026-11-28 (the owner's three-ruling session) · D46 discharged + the funded T3 session (the falsification) + spec 4 landed + THE STAGE-2 EXIT GATE PASSED
+
+**What was done (the owner's message ruled three items: "1:A" (fund the
+T3 session), "D46: do that small rework now", "T4 funding: approved"):**
+
+- **Bootstrap:** the recycle had wiped tools/ (corpus, Ghidra bench, the
+  Rust toolchain — the standing expectation). An UNPUSHED DUPLICATE
+  backup commit was found and resolved FIRST (f2118ef local vs 1ccfa43
+  origin — the platform-snapshot duplicate class: byte-identical trees,
+  mode flips only, verified 0-insertions diff, soft-reset to origin, the
+  quirk-19 mode normalization). harness_check 0 at baseline. The pinned
+  Rust toolchain re-fetched sha256-verified (rustc 1.100.0 + the
+  wasm32-unknown-unknown std, the manifest's two rows).
+- **D46 DISCHARGED** (commit 8b5c553): LEGAL's pre-ruled narrow form —
+  the wasm boot-asset steps land in release.yml's nextjs-web job ONLY
+  (the fail-closed rustc >= 1.95 guard + the --locked wasm32 build from
+  the tagged checkout + the cp into public/clearfile-core.wasm + the
+  import-empty guard) + the bundle step's fail-closed tar-listing
+  assertion; the harness_check variant guard flipped in the SAME commit
+  to the references-confined-to-nextjs-web state. Verified locally
+  end-to-end (the wasm build 28.6 s → the import guard ok → tsc ok →
+  npm run build green WITH the asset → the tar carries the asset →
+  harness_check 0). The no-tag constraint's rationale is gone.
+- **The owner rulings recorded** (DECISIONS's 2026-11-28 register +
+  CONSENSUS's dated entry + ROADMAP's T3/T4 FUNDED markers).
+- **The funded T3 session 2 — the chase RUN TO CLOSURE:** the bench
+  rebuilt from the recorded layer path (tools/re/tt3_chase2.py,
+  tt3_stream.py, tt3_can.py — gitignored, read-only, in-memory,
+  retention-free). Two field-layout corrections derived live (the entry
+  table's VARIABLE-OFFSET fields after the name — the T2-s1 table's
+  offsets were the namelen-9 case; the v4 record header's dsize @+0x0A
+  and u16=1 @+0x16 — the T2-s3 prose's field boundaries). All 8 + 7
+  records byte-match the recorded inventories. **THE RESULT: the
+  recorded "0x24000 MSI-record keystream divergence" is FALSIFIED** —
+  the variant-A cipher decodes TurboTax 2026.msi END-TO-END (Z_STREAM_END
+  at input exactly dsize 383,877,541 → 390,117,376 B out, the T2-s3
+  recorded size) AND TurboTax 2025.msi (246,582,748 → 251,319,296 B) —
+  no divergence, no re-key; the 12-gate slip premise was a bench
+  artifact of the wiped session's pipeline; the decompile chase MOOTED.
+  The closure evidence pinned (bench-evidence-2026-11-28.md: the
+  verbatim stdout + the scripts' digests — the lint's second known-hash
+  instance; the reviewers re-ran both scripts and reproduced the
+  closures independently).
+- **spec 4 of 4 PUBLISHED** (`docs/formats/tax-modern.md`): the 2017+
+  Intuit return container at shape level per the linked public write-up
+  (the 2-entry ZIP: encrypted manifest.xml + tax:UUID entry; AES-CBC,
+  16-byte per-year keys BY EXISTENCE ONLY — no key values anywhere; the
+  engine-module existence anchors incl. the no-ole32 cross-check; the
+  no-owned-sample honest limit; the §6 namespace note). Lint-clean in
+  both scopes; the six re-research notes normalized with Provenance
+  headings (formatting-only; the lint's --scope all extension flipped
+  ON — T3's SEC-6 condition — and WIRED into CI's RE-tools job, the
+  gate's PROD-5).
+- **THE STAGE-2 EXIT GATE CONVENED AND PASSED** (4 reviewers in parallel
+  isolation: SEC PWC 3 / LEGAL PWC 2 / ENG PWC 2 / PROD PWC 5, no
+  BLOCK; the reports at adversarial/reports/2026-11-28-stage2exit-*):
+  the DoD verified green by three reviewers' own runs (4/4 named specs,
+  exactly 2 execution sessions, refusal/cap 23/23, blob clean); ENG and
+  SEC each re-ran the bench and reproduced the closures; the full
+  condition ledger discharged AT the close (the close ritual; the
+  SEC-3 confinement-guard hardening; the D45 fail-closed enforcement —
+  LICENSES-web.md tracked + the release job refuses without it and
+  ships it; the D42/ROADMAP records truth; the evidence pinning; this
+  entry; the CI lint wiring). **Stage 2: EXIT PASSED — Stage 2 CLOSED.**
+
+**Decisions:** the slip's THIRTEENTH surfacing disposed by the owner's
+option-(a) ruling + the falsification; T4 funded with its entry gate
+pending (no T4 code exists); D45's enforcement landed fail-closed; the
+no-tag constraint's rationale discharged (a tag is again the owner's
+ordinary decision).
+
+**Open questions:** none blocking. Riding: D42's residues (a)-(d)
+(the password-layer construction; the container-host question —
+sharpened by the spec's no-ole32 cross-check; the 26 MB module import
+strategy; the export-table glitch) ride T3/T4 lanes; D30 (Dependabot,
+branch protection, PAT rotation) stands with the owner.
+
+**Next step:** T4's entry gate convenes at T4's session start (the
+funded lane's own gate — the ADR-020 boundary conditions as tests, the
+Flutter-first ruling, the save-fidelity rule). Otherwise the terminal
+posture stands: maintenance-only on the frozen program; nothing is owed.
+
+---
+
+## 2026-12-01 (the T4 entry session) · T4 ENTERED at its gate (4 × PWC, a real defect found + fixed) + session 1 working session 1: the bench rebuilt, the EXTENDED entry map landed, the chase carries
+
+**What was done (the owner's "Start the next session now" opened the funded T4 lane):**
+
+- **Bootstrap:** the mode-flip normalization first (345 files 644→755, zero content delta — quirk 9/19 held); local == origin at bd34660; tools/ wiped (the standing expectation); disk 6.7 GB → 5.3 GB free after the corpus. harness_check 0 at baseline.
+- **THE T4 ENTRY GATE CONVENED AND PASSED** (4 reviewers in parallel isolation: SEC PWC 7 / LEGAL PWC 7 / ENG PWC 6 / PROD PWC 6, no BLOCK; the reports at `adversarial/reports/2026-12-01-t4-*.md`): **a REAL DEFECT found and fixed AT the close** — the Stage-2 exit close had extended the lint's known-hash exemption (bench-evidence) but NOT the backup guard's exclude lists: the guard's own command returned the file as the sole index hit and the next staged backup would have REFUSED (fail-closed, no leak, the §1 auto-publish path stalled). Ended STRUCTURALLY: `scripts/scan_hex_guard.sh` is the single source of truth (the patterns + the excludes), sourced by `sandbox_backup.sh`, mirrored into CI's hygiene RE-tools job; harness_check asserts the guard's excludes stay a SUPERSET of the lint's KNOWN_HASH_EXEMPT; the 32-hex scan widened to the FULL TREE (README/PROJECT_MEMORY/.github were paste-target blind spots) with `.github/workflows/*.yml` excluded as the recorded action-pin class; the canary test re-proved the refusal direction. The gate's rulings: the TWO-session box + the CARRY RULE (session 2 implements only what session 1 closes — never a silent fixed-key-only ship), the WRITE PATH (round-trip write-back only; the unmodeled payload rides the ClearFile envelope; re-save preserves protection state), the FLUTTER-WEB POSTURE (the bridge compile-time-excluded from the web target — the public Pages demo never carries it), the PORT-TIME KEY-CARRIER POLICY (the Rust core stays key-agnostic), the DESIGN FRAME (possession-as-authorization, fail-closed; the DECISIONS entry lands at session 2), the YEAR RULES. The full condition ledger (26 conditions, each with its named verification event) is in CONSENSUS's 2026-12-01 entry; the gate's records commit = `eff7680`.
+- **T4 session 1, working session 1 — the bench rebuilt + the EXTENDED map:** the corpus re-acquired 4/4 sha256-verified (one fetch call); the delivery pipeline REBUILT from the research records (`tools/re/t4s1_pipeline.py`, gitignored) with EVERY recorded closure reproduced byte-exact (the inner installer 404,059,632 B; the MSI 390,117,376 B — the variant-A cipher closure; the cab stream 380,063,003 B at sector 0x359c; folder 87's 859 blocks → 28,140,152 B; the module re-carved 26,137,680 B, MZ-verified, digest recorded). The EXTENDED scan per ENG-C2 (`tools/re/t4s1_scan.py`): the lea-rip candidate count 87,268 == the T3-s1 record (the methodology reproduced exactly); the IData:: family function-anchored (the FUN_002d87c0 band); the z-bridge hosts (FUN_00ea24d0 + FUN_00cfb400); the credential block's TABLE-DRIVEN consumption CONFIRMED (five .rdata pointer tables — the T3-s1 prediction); the SAVE-DIALOG TEMPLATE IDENTIFIED (RT_DIALOG id 23800 @ 0x18dafc8 — the resource-identity strategy delivered); 136,527 in-bounds E8/E9 call edges (the chase neighborhoods enumerated); the IAT named (707 slots; the direct LoadStringA pair FUN_00542f90/FUN_00cd5f00). The session note: `docs/re-research/2026-12-01-tt-t4-session1.md` (lint-clean; its module digest exempted in BOTH guards in the same commit — the new sync discipline held end-to-end).
+- **The gate conditions recorded at the close:** SEC-6's constant-classification rule + SEC-7's digest discipline (the corpus + the module done; the Ghidra/Temurin/REA digests owed by the chase's session) + ENG-C5's save-fidelity bar pinned + PROD-6's UI-parity scope recorded — all in the note.
+
+**Decisions:** none beyond the gate's own rulings (this session's decisions ARE the gate's). The exempted-digest sync discipline (lint + guard + harness_check assertion) is now the standing mechanism for every future known-hash instance.
+
+**Open questions:** none blocking. The carry: the decompile chase (residue (a) un-entered — the REA/Ghidra bench not yet rebuilt; the slice-import set is derived and waiting), the container-host question (b), the export-table glitch (d). D30 (Dependabot, branch protection, PAT rotation) stands with the owner.
+
+**Next step:** the session-1 CONTINUATION (the next working conversation): rebuild the REA/Ghidra bench (the digest discipline owed), run the .pdata-bounded slice imports over the extended map's target set (the IData:: band, the z-bridge hosts, the resource-loading pair, the Crypto++ sites, the credential consumers + their 1-hop neighborhoods), and derive the password layer's construction (the KDF/cipher choice, the password check, the fixed-key transport boundary) into the clean-room spec. Session 2 (the bridge implementation) convenes only behind the carry rule.
+
+---
+
+## 2026-12-02 (the repository-hardening session) · D30 partially discharged: PR CI + branch protection + the Dependabot PR validated + the T4 status synced
+
+**What was done (the owner's audit directive: "Prioritize CI reliability, branch protection readiness, and roadmap documentation accuracy"):**
+
+- **Bootstrap:** the FOURTEENTH-recycle-class anomaly resolved first (an unpushed duplicate backup commit, 8a53dab vs origin d8b18e1 — mode flips only, 0 insertions; soft-reset + normalized; the standing class). A NEW mid-session recycle class observed and recorded as quirk 22 (STATE): the tracked tree re-materialized to pushed main BETWEEN tool calls (a detached PR checkout reverted; node_modules survived) — the PR validation was redone as single-call self-contained runs. Also observed: a Bash-output display artifact eating bracket sequences (ANSI-escape class) — content verified via file reads.
+- **Execution 1 — PR CI VALIDATION ADDED** (commit 1eb5d1d): hygiene.yml now also triggers on `pull_request: branches: [main]` — every hygiene job runs unfiltered on PRs (gitleaks full-history; the suites job incl. flutter analyze+test, npm ci + the critical audit gate, tsc, the golden oracle, the wasm32 build + import-empty guard, the wasm parity + bridge + AI suites, the tag-guard drill, the license assertion, cargo test; the linux/android/windows/macos lanes with cargo-deny; RE tooling incl. the scan_hex_guard mirror; the harness self-check). Fork-safe (plain pull_request, the merge-ref workflow, the read-only PR token, zero repo secrets, per-job contents:read, SHA-pinned actions, no new uses: lines). No duplicate execution (push stays main-only; the concurrency group is ref-qualified). release.yml/pages.yml never run on PRs.
+- **A REAL PR-CI BUG FOUND AND FIXED** (commit 37f0dd1): exercising the new trigger on PR #1 (run 46853703435) reded the harness-check job — the sandbox backup-discipline check (`git rev-list --count origin/main..main`) cannot resolve a local `main` on a PR's detached merge-ref checkout, erroring into the fallback "X unpushed commit(s)". Fixed: in CI without a local main the check is skipped with an explanatory pass; local + push/schedule CI behavior unchanged. BOTH paths verified (local 0 failures; a simulated PR checkout hits the skip branch).
+- **Execution 3 — PR #1 (Dependabot) VALIDATED, not merged:** the PR (opened 2026-11-27, still open, mergeable-clean) bumps sharp 0.34.5→0.35.5 + js-yaml 4.3.2 + prismjs 1.30.0 (transitives) plus the riding direct-dep RANGE bumps @mdxeditor/editor ^3.39→^4.5 and react-syntax-highlighter ^15.6→^16.1 (both MAJOR, both with ZERO imports in src/ — unused scaffold deps), the @lexical family, the sharp/libvips platform binaries (the wasm32 fallback removed in 0.35), and the dev-tree typescript-eslint chain. Local validation on the PR branch (single-call self-contained ×3 after the recycles): npm ci lock-consistent each time; **the audit gate PASSES with the PR's production tree at 0 advisories (main: 2 high + 4 moderate — the platform's push notice reports 11 alerts incl. the dev tree: 1 critical/6 high/4 moderate)**; tsc PASS; the AI suites 5/5+4/4; the oracle 17 fixtures 0 failures; `next build` PASS (compiled in 8.7 s). Node compat: sharp 0.35.5 + next 16.4.6 require >=20.9; CI pins Node 20 (latest 20.x) — compatible. NOT run locally: the wasm-dependent suites (cargo absent after the recycle; the PR touches no wasm-path code) — covered by the PR CI checks. **Safe to merge, the decision stays the owner's.** The PR's checks were fired twice via close/reopen (run 2 in flight at this close; run 1 exposed the harness bug above).
+- **Execution 2 — BRANCH PROTECTION ON main ENABLED + API-VERIFIED:** required checks = the 8 exact hygiene job names; strict (up-to-date required); PRs required before merging with **0 approvals** (the single-maintainer trade-off — documented, not silently chosen); conversation resolution required; force pushes and deletions blocked; **enforce_admins deliberately OFF** — the WORKFLOW §1 event-driven backup pushes directly to main as the owner, and the emergency-recovery path must survive; because the PAT authenticates as the admin, the protection binds non-admin actors and **PAT rotation remains the real mitigation** (still owner-side). Configured + verified via the REST API (the PAT's observed profile grows: PR state writes + branch-protection mutations — a THIRD new use class, all exercised under this session's explicit owner directive).
+- **Execution 4 — THE T4 STATUS SYNCED:** ROADMAP's TT section header now tracks the CURRENT milestone (T4 ENTERED 2026-12-01; T1–T3 complete) with T2's original entry preserved verbatim in the T2 bullet; DECISIONS carries a dated orchestrator annotation (2026-12-02) after the 2026-11-28 T4-FUNDED ruling recording the gate outcome, session 1's working-session-1 completion, that "no T4 code exists" still holds, and the session-2 carry rule unchanged. No historical text rewritten.
+- **Execution 5 — D30 PARTIALLY DISCHARGED (the row updated with the evidence):** branch protection ENABLED+verified; Dependabot ACTIVE (PR #1 validated; the merge decision the owner's); PAT rotation still owner-side.
+
+**Decisions:** none beyond the owner's directive above (the enforcement_admins-off posture and the 0-approval trade-off are documented positions, not silent choices).
+
+**Open questions:** the PR-run-2 result (in flight at this close — run 1's three completed jobs: gitleaks ✓, RE tooling ✓, harness-check ✗→fixed; the five platform jobs were green-bound). D30's remaining item: PAT rotation (owner-side). The action-pin Node-20 deprecation warning (checkout@v4.4.0 forced onto Node 24 upstream) — noted for a future pin-refresh decision, not this session's scope.
+
+**Next step:** the owner merges PR #1 (validated) or directs otherwise; the T4 session-1 continuation (the REA/Ghidra bench + the slice imports) remains the standing next working session.
+
+## 2026-12-03 (the hardening verification close-out) · the five Executions re-verified LIVE; the post-push amend artifact normalized
+
+**What was done (the owner's continuation directive — closing out the repository-hardening task; no tracked content beyond these memory records):**
+
+- **Bootstrap — the recycle-class artifact, resolved first:** local main carried an UNPUSHED `commit (amend)` of the just-pushed backup (f46d290 amending 3aa02ea ~47 min after the push; 350 files 100644→100755, 0 insertions/0 deletions — the mode-flip quirk folded into a post-push amend by the dying prior context, never pushed). Content verified identical to origin/main, then local main reset --hard to the PUSHED 3aa02ea (GitHub is the source of truth; the standing recycle class — same resolution posture as the FOURTEENTH instance recorded in the 2026-12-02 entry's bootstrap note).
+- **All five Executions re-verified live (the task's own rule: never assume audit findings still hold):**
+  - **(1) PR CI:** hygiene.yml re-read at HEAD — pull_request→main, all 8 jobs unfiltered, plain pull_request (zero pull_request_target anywhere), ref-qualified concurrency, per-job contents:read, every uses: SHA-pinned (11 pins re-counted); release.yml (tags/dispatch) and pages.yml (main push, path-filtered) never run on PRs. LIVE-PROVEN by PR #1's executed runs.
+  - **(2) Branch protection:** REST API GET branches/main/protection → HTTP 200, every field as recorded — the 8 exact hygiene check names required, strict (up-to-date) True, required_conversation_resolution enabled, required_approving_review_count 0, force-pushes False, deletions False, enforce_admins False (the documented deliberate posture; the 3aa02ea admin push under protection remains the live compatibility proof).
+  - **(3) PR #1 (Dependabot npm_and_yarn):** state open, mergeable-clean, **behind main by 10 commits** (the strict-mode branch-update requirement before any merge); the head sha's latest run: **ALL EIGHT CHECKS SUCCESS** — closing the 2026-12-02 entry's open question (run 2 was in flight at that close; the pushed backup commit message already recorded the all-green; now independently re-confirmed). The merge decision stays the owner's.
+  - **(4) The T4 status sync:** ROADMAP's TT header ("T4 ENTERED 2026-12-01 at its entry gate; T1–T3 complete") + DECISIONS's 2026-12-02 orchestrator annotation re-read in place.
+  - **(5) D30:** the row re-read — (1) protection + (2) Dependabot discharged with evidence, (3) PAT rotation owner-side (unchanged).
+- **Local checks green at the pushed HEAD:** harness_check 0 failures, lint --scope all 13 clean, scan_hex_guard clean, workflows YAML-parse 8/2/8 jobs, git diff --check clean, zero unpushed commits post-normalization.
+
+**Decisions:** none — verification only. Nothing reopened, nothing changed beyond these memory records.
+
+**Open questions:** unchanged from 2026-12-02 — D30's PAT-rotation item (owner-side) and the action-pin Node-20 deprecation note (a future pin-refresh decision).
+
+**Next step:** unchanged — the owner merges PR #1 (validated; it needs a branch update first under strict protection — the UI's "Update branch" or @dependabot rebase, then the 8 required checks re-run green) or directs otherwise; the T4 session-1 continuation (the REA/Ghidra bench + the slice imports) remains the standing next working session.

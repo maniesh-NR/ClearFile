@@ -63,10 +63,10 @@ else
 fi
 
 FUNDED_RM=$(grep -c 'Gate status:.*FUNDED' "$ROADMAP" || true)
-if [ "$FUNDED_RM" -eq 1 ]; then
-  pass "Epilogue funding posture in ROADMAP ($FUNDED_RM FUNDED: N6; N1/N2/N3/N4 ENTERED+CLOSED (exit PASSED), N5 ENTERED 2026-11-27 — each unfunded-stage still enters only behind its own delta-scoped gate) — checker updated per the legitimate-advance precedent"
+if [ "$FUNDED_RM" -eq 0 ]; then
+  pass "Epilogue funding posture in ROADMAP ($FUNDED_RM FUNDED: every stage N1–N6 now entered behind its own delta-scoped gate — N1–N5 closed (exit PASSED), N6 entered 2026-11-27) — checker updated per the legitimate-advance precedent"
 else
-  fail "ROADMAP has $FUNDED_RM 'Gate status: FUNDED' lines; expected 1 (N6 still funded; N1–N4 closed, N5 ENTERED). Update this checker if a stage legitimately advanced"
+  fail "ROADMAP has $FUNDED_RM 'Gate status: FUNDED' lines; expected 0 (N1–N6 all entered). Update this checker if a stage legitimately advanced"
 fi
 
 S2_ENTERED_CS=$(grep -c '\*\*Stage 2: ENTERED\*\*' "$CONSENSUS" || true)
@@ -77,19 +77,58 @@ ENTERED_CS=$(grep -cE '\*\*Stage [456]: CLOSED\*\*' "$CONSENSUS" || true)
 # outcome pattern); updated at the N3 exit close (the legitimate-advance
 # precedent: a checker update, not drift).
 ENTERED_N_CS=$(grep -cE '\*\*N[1-6]: (ENTERED|PASSED|CLOSED)' "$CONSENSUS" || true)
+# T4 ENTERED 2026-12-01 at its entry gate (the owner-funded lane; the
+# legitimate-advance flip 1→2, the N3-exit precedent: a checker update,
+# not drift).
 ENTERED_TT_CS=$(grep -cE '\*\*T[1-4]: (ENTERED|PASSED|CLOSED)\*\*' "$CONSENSUS" || true)
-if [ "$S2_ENTERED_CS" -eq 1 ] && [ "$ENTERED_CS" -eq 3 ] && [ "$ENTERED_N_CS" -eq 9 ] && [ "$ENTERED_TT_CS" -eq 1 ]; then
-  pass "CONSENSUS records Stage 2's entry, the TT program's T2 entry, the Stages 4/5/6 closures, and N1–N5's ENTERED+CLOSED outcomes"
+if [ "$S2_ENTERED_CS" -eq 1 ] && [ "$ENTERED_CS" -eq 3 ] && [ "$ENTERED_N_CS" -eq 11 ] && [ "$ENTERED_TT_CS" -eq 2 ]; then
+  pass "CONSENSUS records Stage 2's entry, the TT program's T2+T4 entries, the Stages 4/5/6 closures, and N1–N6's ENTERED+CLOSED outcomes (N6 exit included)"
 else
-  fail "CONSENSUS stage-outcome drift (Stage-2 entries: $S2_ENTERED_CS; Stages-4/5/6 closures: $ENTERED_CS; epilogue outcomes: $ENTERED_N_CS; TT entries: $ENTERED_TT_CS — expected 1/3/9/1) — reconcile with ROADMAP"
+  fail "CONSENSUS stage-outcome drift (Stage-2 entries: $S2_ENTERED_CS; Stages-4/5/6 closures: $ENTERED_CS; epilogue outcomes: $ENTERED_N_CS; TT entries: $ENTERED_TT_CS — expected 1/3/11/2) — reconcile with ROADMAP"
 fi
 
-# --- 1b. The N1 variant precondition: release.yml stays native-free -------
-RM_NATIVE=$(grep -cE 'core/|clearfile-core|cargo' ".github/workflows/release.yml" || true)
-if [ "$RM_NATIVE" -eq 0 ]; then
-  pass "release.yml references no core/, clearfile-core, or cargo (the ADR-017 variant precondition — nothing shipped depends on the Rust core)"
+# --- 1c. Guard/lint exemption sync (T4 entry gate, SEC-1/SEC-3) --------------
+# The Stage-2 exit close extended the lint's KNOWN_HASH_EXEMPT but not the
+# backup guard's exclude lists — a fail-closed stall of the backup path
+# found by ADV-SEC at the T4 gate (2026-12-01). The guard's exclude set
+# (scripts/scan_hex_guard.sh, the single source of truth) must stay a
+# SUPERSET of the lint's KNOWN_HASH_EXEMPT so the two can never drift
+# again.
+GUARD_SCRIPT="scripts/scan_hex_guard.sh"
+LINT_EXEMPTS=$(sed -n '/^KNOWN_HASH_EXEMPT = {/,/^}/p' scripts/lint_format_specs.py \
+  | grep -oE '"[^"]+"' | tr -d '"' | tr '\n' ' ')
+GUARD_DRIFT=0
+for p in $LINT_EXEMPTS; do
+  if ! grep -qF ":(exclude)$p" "$GUARD_SCRIPT"; then
+    fail "lint known-hash exemption '$p' missing from the guard's exclude set ($GUARD_SCRIPT) — the drift class the T4 gate closed"
+    GUARD_DRIFT=1
+  fi
+done
+if [ "$GUARD_DRIFT" -eq 0 ]; then
+  pass "guard excludes are a superset of the lint's KNOWN_HASH_EXEMPT ($LINT_EXEMPTS— no drift)"
+fi
+
+# --- 1b. The variant precondition, post-D46: the core/cargo references in
+# --- release.yml are CONFINED to the nextjs-web job ------------------------
+# The D46 rework (2026-11-28) landed LEGAL's pre-ruled narrow form: the wasm
+# boot-asset steps (the rustc guard + the --locked wasm32 build + the
+# import-empty guard + the bundle-listing assertion) live in the nextjs-web
+# job ONLY. This guard asserts exactly that confinement: zero
+# core/|clearfile-core|cargo matches OUTSIDE the job block, the confined
+# steps present INSIDE it, and no other release job coupling to the Rust
+# core (the N1 variant precondition, narrowed rather than lifted).
+# job-header recognition is comment-/trailing-space-tolerant and
+# dotted-name-capable (the Stage-2 exit SEC-3 hardening: a job header
+# written as `  foo.bar:` or `  foo:  # comment` must not hide its core
+# references OUTSIDE the confined job — the misclassification direction
+# here is fail-closed, i.e. an unrecognized header counts its refs as
+# outside and FAILS the check).
+RM_OUTSIDE=$(awk '/^  [^ ].*:/{h=$0; sub(/[[:space:]]*#.*$/,"",h); sub(/[[:space:]]+$/,"",h); sub(/:.*$/,"",h); innext=(substr(h,3)=="nextjs-web")} !innext && /core\/|clearfile-core|cargo/{n++} END{print n+0}' ".github/workflows/release.yml")
+RM_INSIDE=$(awk '/^  [^ ].*:/{h=$0; sub(/[[:space:]]*#.*$/,"",h); sub(/[[:space:]]+$/,"",h); sub(/:.*$/,"",h); innext=(substr(h,3)=="nextjs-web")} innext && /core\/|clearfile-core|cargo/{n++} END{print n+0}' ".github/workflows/release.yml")
+if [ "$RM_OUTSIDE" -eq 0 ] && [ "$RM_INSIDE" -ge 1 ]; then
+  pass "release.yml's core/cargo references are confined to the nextjs-web job ($RM_INSIDE line(s) inside, 0 outside — the D46 rework state: the wasm boot asset built --locked from the tagged checkout in that job only)"
 else
-  fail "release.yml references core/|clearfile-core|cargo ($RM_NATIVE hits) — a shipped-artifact coupling the recorded variant forbids without a new gate"
+  fail "release.yml core/cargo confinement broken (outside nextjs-web: $RM_OUTSIDE; inside: $RM_INSIDE) — the D46 rework form confines the wasm steps to the nextjs-web job only; any other coupling needs a new gate"
 fi
 
 # --- 1c. The Rust suite's mechanical ledger join (N1 gate PROD-3) ----------
@@ -255,7 +294,19 @@ else
 fi
 
 # --- 6. Nothing appended to memory that is not pushed -----------------------
-if git fetch -q origin 2>/dev/null; then
+# Repository-hardening session (2026-12-02): this check is the SANDBOX
+# backup discipline (the last memory append must be archived on GitHub).
+# A PR-validation checkout has NO local `main` (the runner checks out the
+# merge ref detached), so the rev-list below cannot resolve and the check
+# fails with "X unpushed commit(s)" — the false failure observed live on
+# PR #1's first PR-triggered run (46853703435). In CI without a local main
+# the discipline does not apply (validation checkouts are ephemeral and
+# read-only); local sandbox runs and push/schedule CI checkouts (which do
+# carry a local main) keep the check exactly as it was.
+if [ -z "$(git rev-parse --verify -q refs/heads/main 2>/dev/null)" ] \
+   && [ -n "${GITHUB_ACTIONS:-}" ]; then
+  pass "unpushed check skipped (CI checkout without a local main — the sandbox backup discipline does not apply to validation runs)"
+elif git fetch -q origin 2>/dev/null; then
   UNPUSHED="$(git rev-list --count origin/main..main 2>/dev/null || echo X)"
   if [ -z "$UNPUSHED" ] || [ "$UNPUSHED" = "0" ]; then
     pass "no unpushed commits (last session-log entry is archived)"

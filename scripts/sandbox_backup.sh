@@ -104,45 +104,24 @@ fi
 # [0-9a-fA-F]{64} six times on plain pixel bytes) — a false positive class,
 # not a leak. Lockfiles legitimately contain 64-hex sha256 checksums and
 # are excluded from the hex check regardless.
-TOKEN_PATTERNS='github_pat_[A-Za-z0-9_]{10,}|gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9]{28,}|sk-(ant|proj)-[A-Za-z0-9-]{20,}|AIza[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|npm_[A-Za-z0-9]{30,}|glpat-[A-Za-z0-9-]{20,}|BEGIN [A-Z ]*PRIVATE KEY'
-HEX_PATTERNS='[0-9a-fA-F]{64}'
-# Widened for the TT program (2026-11-22 TT gate, LEGAL-2/SEC-1): a 16-byte
-# key rendered as hex is exactly 32 contiguous chars — the 64-hex-only
-# heuristic passes it. The RE-adjacent paths therefore get a >=32-hex
-# text-only scan with a MEASURED allow-list (SEC finding 5's false-positive
-# inventory: the corpus manifest's known hashes; clearfile/.metadata's
-# Flutter-tool revision ids; lockfile checksum classes). Paths outside the
-# RE-adjacent set keep the 64-hex-only heuristic (icon pixel data etc.).
-# At T4, the quarantined key module's path joins this exclude list —
-# exactly one entry, nothing else (SEC-2).
-RE_HEX_PATTERNS='[0-9a-fA-F]{32}'
-HITS="$(
-  { git grep --cached -l -E "$TOKEN_PATTERNS" -- . || true
-    git grep --cached -I -l -E "$HEX_PATTERNS" -- . ':(exclude)*.lock' \
-      ':(exclude)package-lock.json' ':(exclude)bun.lock' ':(exclude)pnpm-lock.yaml' \
-      ':(exclude)docs/re-research/corpus-manifest.md' \
-      ':(exclude)scripts/rust_toolchain_manifest' \
-      ':(exclude)fixtures/differential/README.md' \
-      ':(exclude)fixtures/palette/README.md' \
-      ':(exclude)fixtures/palette/cases.json' \
-      ':(exclude)scripts/palette_tool/test/generate_palette_fixtures.dart' \
-      ':(exclude)harness/adversarial/reports/2026-11-26-n1exit-engineering.md' \
-      ':(exclude)harness/adversarial/reports/2026-11-26-n1exit-security.md' \
-      ':(exclude)harness/adversarial/reports/2026-11-26-n2exit-legal.md' || true
-    git grep --cached -I -l -E "$RE_HEX_PATTERNS" -- docs clearfile src scripts fixtures harness core core-ffi apps \
-      ':(exclude)docs/re-research/corpus-manifest.md' \
-      ':(exclude)scripts/rust_toolchain_manifest' \
-      ':(exclude)clearfile/.metadata' \
-      ':(exclude)fixtures/differential/README.md' \
-      ':(exclude)fixtures/palette/README.md' \
-      ':(exclude)fixtures/palette/cases.json' \
-      ':(exclude)scripts/palette_tool/test/generate_palette_fixtures.dart' \
-      ':(exclude)harness/adversarial/reports/2026-11-26-n1exit-engineering.md' \
-      ':(exclude)harness/adversarial/reports/2026-11-26-n1exit-security.md' \
-      ':(exclude)harness/adversarial/reports/2026-11-26-n2exit-legal.md' \
-      ':(exclude)*.lock' ':(exclude)package-lock.json' ':(exclude)pnpm-lock.yaml' || true
-  } | sort -u
-)"
+# The patterns + the exclude lists now live in scripts/scan_hex_guard.sh —
+# the ONE source of truth, sourced here and executed directly by CI's
+# hygiene mirror step. Landed at the T4 entry gate (2026-12-01, ADV-SEC
+# conditions 1+3): the Stage-2 exit close had extended the lint's
+# known-hash exemption (bench-evidence-2026-11-28.md) but not this
+# script's exclude lists — the guard returned the file as the sole index
+# hit and the next staged backup would have REFUSED (fail-closed, no
+# leak, but the auto-publish path stalled); two allow-lists that must
+# stay in sync had drifted, and this ends that class structurally. The
+# 32-hex scan is widened there to the FULL TREE (README/PROJECT_MEMORY/
+# .github were paste-target blind spots), with .github/workflows/*.yml
+# excluded as the recorded action-pin class; at T4 session 2 the
+# quarantined key module's path joins the excludes — exactly one entry,
+# nothing else (SEC-2).
+GUARD_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/scan_hex_guard.sh"
+# shellcheck source=scripts/scan_hex_guard.sh
+source "$GUARD_SCRIPT"
+HITS="$(guard_scan --cached)"
 # The tracked files allowed to carry 64-hex runs, each the recorded
 # known-hash allow-list instance of its class: the TT RE corpus provenance
 # manifest (ADR-019, 2026-11-22), the Rust toolchain pin manifest

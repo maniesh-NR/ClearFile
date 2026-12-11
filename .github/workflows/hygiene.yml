@@ -9,6 +9,16 @@ name: Repository hygiene (secret scan + harness self-check)
 on:
   push:
     branches: [main]
+  pull_request:
+    # Repository-hardening session (2026-12-02, the owner's audit
+    # directive; D30): PRs targeting main get the SAME validation the
+    # merged state gets — every hygiene job runs, unfiltered, so these
+    # checks can be REQUIRED under branch protection without a
+    # path-filtered run ever leaving a required check unreported. Fork
+    # safety: plain pull_request (never pull_request_target), workflow
+    # from the merge ref, the read-only PR token, and this workflow uses
+    # no secrets beyond the implicit GITHUB_TOKEN.
+    branches: [main]
   schedule:
     # Mondays 04:33 UTC, de-synchronized from the top of the hour.
     - cron: '33 4 * * 1'
@@ -18,7 +28,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: hygiene
+  # Ref-qualified (2026-12-02): push-to-main and the weekly schedule
+  # still share one queue (refs/heads/main, the pre-PR-trigger behavior);
+  # each PR's runs queue independently instead of behind other refs.
+  group: hygiene-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -82,6 +95,20 @@ jobs:
       # test hook; the plain build below overwrites the output path).
       - name: the wasm32 build + the import-empty guard
         run: |
+          # The rustc family guard (the android lane's pattern — never the
+          # runner's luck): fail-closed on a toolchain older than the repo's
+          # era before any wasm build.
+          LINE="$(rustc --version)"
+          VERSION="${LINE#rustc }"
+          MAJOR="$(printf '%s' "$VERSION" | cut -d. -f1)"
+          MINOR="$(printf '%s' "$VERSION" | cut -d. -f2)"
+          case "$MAJOR" in ''|*[!0-9]*) echo "rustc guard: FAIL — unparsable: $LINE" >&2; exit 1 ;; esac
+          case "$MINOR" in ''|*[!0-9]*) echo "rustc guard: FAIL — unparsable: $LINE" >&2; exit 1 ;; esac
+          if [ "$MAJOR" -lt 1 ] || { [ "$MAJOR" -eq 1 ] && [ "$MINOR" -lt 95 ]; }; then
+            echo "rustc guard: FAIL — rustc $MAJOR.$MINOR < 1.95; refusing. $LINE" >&2
+            exit 1
+          fi
+          echo "rustc guard: ok — $MAJOR.$MINOR >= 1.95 ($LINE)"
           rustup target add wasm32-unknown-unknown
           cargo build --locked --release --target wasm32-unknown-unknown --features panic-hook-test --manifest-path core-ffi/Cargo.toml
           cp core-ffi/target/wasm32-unknown-unknown/release/clearfile_core_ffi.wasm core-ffi/target/wasm32-unknown-unknown/release/clearfile_core_ffi_panic.wasm
@@ -678,7 +705,19 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: python3 scripts/check_binary_blobs.py
       - run: python3 scripts/test_re_tools.py
-      - run: python3 scripts/lint_format_specs.py
+      # PROD-5 (the Stage-2 exit gate, 2026-11-28): the lint's --scope all
+      # extension (T3's SEC-6 condition — docs/re-research/ coverage) is
+      # WIRED now that T3's deliverables exist; the known-hash exemption
+      # list (the corpus manifest + the bench-evidence record) is the
+      # lint's own recorded escape hatch for legitimate sha256 provenance.
+      - run: python3 scripts/lint_format_specs.py --scope all
+      # SEC-3 (the T4 entry gate, 2026-12-01): the sandbox_backup secret
+      # guard mirrored into CI — an always-on backstop for DIRECT commits
+      # (which bypass the backup script). Same source of truth
+      # (scripts/scan_hex_guard.sh, also sourced by the backup script);
+      # the harness_check exemption-sync assertion keeps the two callers
+      # from drifting.
+      - run: bash scripts/scan_hex_guard.sh
 
   harness-check:
     name: Harness memory self-check (D19)
