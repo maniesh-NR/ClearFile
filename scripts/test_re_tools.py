@@ -178,7 +178,8 @@ class Stage2ReToolTests(unittest.TestCase):
         path = write_fixture("entropy_slow.bin",
                              bytes(random.randrange(256)
                                    for _ in range(50 * 1024 * 1024)))
-        # Reading + histogramming 4 MiB needs well over 0.05 s; the refusal
+        # Reading + histogramming 50 MiB needs well over 0.05 s; the refusal
+        # Reading + histogramming 50 MiB needs well over 0.05 s; the refusal
         # must be the clean timeout message, never a hang or a crash.
         result = run_tool("re_entropy.py", [path, "--timeout", "0.05"])
         self.assertEqual(result.returncode, 3, result.stderr)
@@ -378,6 +379,87 @@ class Stage2ReToolTests(unittest.TestCase):
         self.assertEqual(result.returncode, 3, result.stderr)
         self.assertIn("differing regions", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
+
+    def test_diff_crash_battery_one_empty_one_truncated(self):
+        a = write_fixture("diff_empty.bin", b"")
+        b = write_fixture("diff_trunc.bin", b"PK\x03\x04trailed")  # cut mid-record
+        manifest = write_manifest("manifest_battery.json", [
+            {"sha256": sha256(a), "path": a, "provenance": "synthetic",
+             "origin": "test"},
+            {"sha256": sha256(b), "path": b, "provenance": "synthetic",
+             "origin": "test"},
+        ])
+        result = run_tool("re_diff.py", [a, b, "--manifest", manifest])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("bytes", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_diff_size_mismatch_report(self):
+        a = write_fixture("diff_size_a.bin", b"same-prefix" + b"A" * 10)
+        b = write_fixture("diff_size_b.bin", b"same-prefix" + b"B" * 30)
+        manifest = write_manifest("manifest_size.json", [
+            {"sha256": sha256(a), "path": a, "provenance": "synthetic",
+             "origin": "test"},
+            {"sha256": sha256(b), "path": b, "provenance": "synthetic",
+             "origin": "test"},
+        ])
+        result = run_tool("re_diff.py", [a, b, "--manifest", manifest])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("sizes differ", result.stdout)
+
+    def test_diff_crash_battery_one_empty_one_truncated(self):
+        a = write_fixture("diff_empty.bin", b"")
+        b = write_fixture("diff_trunc.bin", b"PK\x03\x04trailed")  # cut mid-record
+        manifest = write_manifest("manifest_battery.json", [
+            {"sha256": sha256(a), "path": a, "provenance": "synthetic",
+             "origin": "test"},
+            {"sha256": sha256(b), "path": b, "provenance": "synthetic",
+             "origin": "test"},
+        ])
+        result = run_tool("re_diff.py", [a, b, "--manifest", manifest])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("bytes", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_diff_size_mismatch_report(self):
+        a = write_fixture("diff_size_a.bin", b"same-prefix" + b"A" * 10)
+        b = write_fixture("diff_size_b.bin", b"same-prefix" + b"B" * 30)
+        manifest = write_manifest("manifest_size.json", [
+            {"sha256": sha256(a), "path": a, "provenance": "synthetic",
+             "origin": "test"},
+            {"sha256": sha256(b), "path": b, "provenance": "synthetic",
+             "origin": "test"},
+        ])
+        result = run_tool("re_diff.py", [a, b, "--manifest", manifest])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("sizes differ", result.stdout)
+
+    def test_diff_crash_battery_one_empty_one_truncated(self):
+        a = write_fixture("diff_empty.bin", b"")
+        b = write_fixture("diff_trunc.bin", b"PK\x03\x04trailed")  # cut mid-record
+        manifest = write_manifest("manifest_battery.json", [
+            {"sha256": sha256(a), "path": a, "provenance": "synthetic",
+             "origin": "test"},
+            {"sha256": sha256(b), "path": b, "provenance": "synthetic",
+             "origin": "test"},
+        ])
+        result = run_tool("re_diff.py", [a, b, "--manifest", manifest])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("bytes", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_diff_size_mismatch_report(self):
+        a = write_fixture("diff_size_a.bin", b"same-prefix" + b"A" * 10)
+        b = write_fixture("diff_size_b.bin", b"same-prefix" + b"B" * 30)
+        manifest = write_manifest("manifest_size.json", [
+            {"sha256": sha256(a), "path": a, "provenance": "synthetic",
+             "origin": "test"},
+            {"sha256": sha256(b), "path": b, "provenance": "synthetic",
+             "origin": "test"},
+        ])
+        result = run_tool("re_diff.py", [a, b, "--manifest", manifest])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("sizes differ", result.stdout)
 
     def test_diff_crash_battery_one_empty_one_truncated(self):
         a = write_fixture("diff_empty.bin", b"")
