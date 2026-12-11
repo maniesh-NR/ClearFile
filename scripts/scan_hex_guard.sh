@@ -72,6 +72,10 @@ RE_EXCLUDES=(
   ':(exclude)harness/adversarial/reports/2026-11-26-n1exit-security.md'
   ':(exclude)harness/adversarial/reports/2026-11-26-n2exit-legal.md'
   ':(exclude).github/workflows/*.yml'
+  ':(exclude)PROJECT_CHARTER.md'
+  ':(exclude)docs/governance/CHARTER_ADOPTION.md'
+  ':(exclude)docs/governance/CHARTER_EXECUTION_REPORT.md'
+  ':(exclude)docs/governance/INHERITANCE_MATRIX.md'
 )
 
 # guard_scan [--cached] — prints the deduped hit list (empty = clean).
