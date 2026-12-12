@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:clearfile/ai/assistant.dart';
 import 'package:clearfile/ai/cascade.dart';
 import 'package:clearfile/ai/disclosure.dart';
 import 'package:clearfile/ai/settings.dart';
+import 'package:clearfile/io/return_format.dart';
 import 'package:clearfile/models/dependent.dart';
 import 'package:clearfile/models/tax_return.dart';
 import 'package:clearfile/models/w2.dart';
@@ -118,15 +122,19 @@ void main() {
         reason: 'dependent name leaked into the review prompt via findings');
   });
 
-  // Stage 5 (D12) gate condition: the disclosure copy rendered in Welcome
-  // and Settings is pinned here so it cannot drift from the transport. The
-  // load-bearing facts must survive any rewording.
+  // Stage 5 (D12) + WP-02 (OD-S2-01) gate condition: the disclosure copy
+  // rendered in Welcome and Settings is pinned here so it cannot drift from
+  // the transport. The load-bearing facts must survive any rewording.
   test('the native AI privacy disclosure carries the load-bearing facts',
       () {
+    expect(aiPrivacyDisclosure, contains('platform secure credential store'),
+        reason: 'the secure-store posture must be stated (WP-02)');
     expect(aiPrivacyDisclosure, contains(aiSettingsFileName),
-        reason: 'the storage file must be named in-app (D12)');
-    expect(aiPrivacyDisclosure, contains('PLAINTEXT'),
-        reason: 'the plaintext-at-rest posture must be stated');
+        reason: 'the settings file must be named in-app (D12)');
+    expect(aiPrivacyDisclosure, contains('never in the $aiSettingsFileName'),
+        reason: 'the disclosure must state keys are NOT in the settings file');
+    expect(aiPrivacyDisclosure, isNot(contains('PLAINTEXT')),
+        reason: 'keys are no longer stored in plaintext anywhere (WP-02)');
     expect(aiPrivacyDisclosure, contains('x-goog-api-key'),
         reason: 'the header-only Google key transport must be stated');
     expect(aiPrivacyDisclosure, contains('Authorization'),
@@ -147,5 +155,109 @@ void main() {
     expect(aiPrivacyDisclosureWeb, contains('x-goog-api-key'));
     expect(aiPrivacyDisclosureWeb, contains('Authorization'));
     expect(aiPrivacyDisclosureWeb, contains('never names, SSNs, or employer'));
+  });
+
+  // WP-02 (OD-S2-01, schemaVersion 3) gate — S3 file 20 requirements 4/6/8
+  // and acceptance (a)/(b)/(c): zero plaintext key bytes at rest on every
+  // surface, v2→v3 migration purges legacy plaintext keys (re-prompt), and
+  // exports carry no key material. SYNTHETIC fixtures only — never real
+  // credentials.
+  test('the settings payload never contains API key material', () {
+    final s = AiSettings()
+      ..googleApiKey = 'aaaa-fixture-google-0001'
+      ..openrouterApiKey = 'aaaa-fixture-openrouter-0002';
+    expect(AiSettings.schemaVersion, 3);
+    final json = s.toJson();
+    expect(json['schemaVersion'], 3);
+    expect(json.containsKey('googleApiKey'), isFalse,
+        reason: 'key fields must be absent from the persisted payload');
+    expect(json.containsKey('openrouterApiKey'), isFalse);
+    final text = jsonEncode(json);
+    expect(text.contains('aaaa-fixture-google-0001'), isFalse);
+    expect(text.contains('aaaa-fixture-openrouter-0002'), isFalse);
+  });
+
+  test('fromJson never reads keys from the settings file', () {
+    // A hand-edited or legacy file carrying key fields must NOT resurrect
+    // them — keys come only from the secure store at runtime.
+    final s = AiSettings.fromJson(<String, dynamic>{
+      'schemaVersion': 3,
+      'googleApiKey': 'bbbb-legacy-google-0003',
+      'openrouterApiKey': 'bbbb-legacy-openrouter-0004',
+    });
+    expect(s.googleApiKey, isEmpty);
+    expect(s.openrouterApiKey, isEmpty);
+  });
+
+  test('store load purges legacy plaintext keys from the file (v2 to v3)',
+      () async {
+    final dir = await Directory.systemTemp.createTemp('clearfile-wp02-');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/$aiSettingsFileName');
+    await file.writeAsString(jsonEncode(<String, dynamic>{
+      'schemaVersion': 2,
+      'assistantEnabled': true,
+      'googleApiKey': 'bbbb-legacy-google-0003',
+      'openrouterApiKey': 'bbbb-legacy-openrouter-0004',
+      'sendReturnContext': true,
+      'chain': [
+        {'provider': 'google', 'modelId': 'gemini-x', 'enabled': true},
+      ],
+    }));
+    final store = AiSettingsStore(file);
+    await store.load();
+    final onDisk = await file.readAsString();
+    expect(onDisk.contains('googleApiKey'), isFalse,
+        reason: 'the key FIELDS must be deleted from the file on load');
+    expect(onDisk.contains('openrouterApiKey'), isFalse);
+    expect(onDisk.contains('bbbb-legacy-google-0003'), isFalse);
+    expect(onDisk.contains('bbbb-legacy-openrouter-0004'), isFalse);
+    final decoded = jsonDecode(onDisk) as Map<String, dynamic>;
+    expect(decoded['schemaVersion'], 3);
+    // Non-key settings survive the migration; keys re-prompt (empty here —
+    // no secure store exists in the test VM, and the file is never the
+    // fallback).
+    expect(store.settings.assistantEnabled, isTrue);
+    expect(store.settings.sendReturnContext, isTrue);
+    expect(store.settings.chain.single.modelId, 'gemini-x');
+    expect(store.settings.googleApiKey, isEmpty);
+    expect(store.settings.openrouterApiKey, isEmpty);
+  });
+
+  test('store save writes zero key bytes to the file', () async {
+    final dir = await Directory.systemTemp.createTemp('clearfile-wp02-');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/$aiSettingsFileName');
+    final store = AiSettingsStore(file);
+    await store.load();
+    store.settings.googleApiKey = 'cccc-fixture-google-0005';
+    store.settings.openrouterApiKey = 'cccc-fixture-openrouter-0006';
+    await store.save();
+    final onDisk = await file.readAsString();
+    expect(onDisk.contains('googleApiKey'), isFalse);
+    expect(onDisk.contains('openrouterApiKey'), isFalse);
+    expect(onDisk.contains('cccc-fixture-google-0005'), isFalse);
+    expect(onDisk.contains('cccc-fixture-openrouter-0006'), isFalse);
+    expect(jsonDecode(onDisk)['schemaVersion'], 3);
+    // In-memory keys remain usable for the session (S-2 fallback behavior).
+    expect(store.settings.googleApiKey, 'cccc-fixture-google-0005');
+    expect(store.settings.openrouterApiKey, 'cccc-fixture-openrouter-0006');
+  });
+
+  test('the in-memory (web) store never touches any file', () async {
+    final store = AiSettingsStore.inMemory();
+    await store.load();
+    store.settings.googleApiKey = 'dddd-fixture-google-0007';
+    await store.save();
+    expect(store.file, isNull);
+    expect(store.settings.googleApiKey, 'dddd-fixture-google-0007');
+  });
+
+  test('the return export envelope carries no key material (AC-10c)', () {
+    final encoded = ReturnFileCodec.encode(r);
+    expect(encoded.contains('ApiKey'), isFalse,
+        reason: 'no key-named field may appear in an export');
+    expect(encoded.contains('apiKey'), isFalse);
+    expect(encoded.contains('aaaa-fixture-google'), isFalse);
   });
 }

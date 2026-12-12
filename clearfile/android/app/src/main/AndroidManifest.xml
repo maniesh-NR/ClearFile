@@ -6,10 +6,16 @@
          is opt-in, bring-your-own-key, and calls Google AI Studio /
          OpenRouter directly; no other network use exists in the app. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- WP-02 (OD-S2-01, S3 file 20 requirement 3): no backup export of app
+         data. The AI settings file in the app-documents directory never
+         holds API keys since schemaVersion 3 (they live in the Android
+         Keystore, which is device-bound and never restored), and returns
+         must not ride cloud backup either. -->
     <application
         android:label="clearfile"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"

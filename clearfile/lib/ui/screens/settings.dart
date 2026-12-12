@@ -115,10 +115,11 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              // Stage 5 (D12): the full behavior-generated disclosure —
-              // platform-accurate (native: plaintext ai_settings.json;
-              // web: tab-memory only), pinned by privacy_test.dart so it
-              // cannot drift from the transport.
+              // Stage 5 (D12) + WP-02 (OD-S2-01): the full behavior-generated
+              // disclosure — platform-accurate (native: platform secure
+              // credential store, never the settings file; web: tab-memory
+              // only), pinned by privacy_test.dart so it cannot drift from
+              // the transport.
               Text(
                 kIsWeb ? aiPrivacyDisclosureWeb : aiPrivacyDisclosure,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
