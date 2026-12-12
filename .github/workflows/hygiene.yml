@@ -69,6 +69,12 @@ jobs:
           cache: npm
       - run: flutter pub get
         working-directory: clearfile
+      # WP-02 (OD-S2-01, SEC-2/LEGAL-1): fail-closed pub supply-chain gate —
+      # license allow-list + sha256 pins + OSV advisory check over the whole
+      # locked pub tree. Runs in the SAME job (and PR) as any pubspec
+      # dependency change; flutter_secure_storage landed with it.
+      - run: node ../scripts/check_pub_supply_chain.mjs
+        working-directory: clearfile
       - run: flutter analyze
         working-directory: clearfile
       - run: flutter test
@@ -83,6 +89,13 @@ jobs:
       # gating CI (the scaffold-heavy dev list is trimmable later).
       - run: npm audit --omit=dev --audit-level=critical
       - run: npx tsc --noEmit
+      # WP-02 (OD-S2-01, S-2 web interim; AC-10a/c web side): the zustand
+      # store's session-only key contract — the v2→v3 migration actively
+      # purges legacy plaintext key fields from the localStorage blob, keys
+      # set in-session are never persisted, and the export guard carries no
+      # key material. Synthetic fixtures only; compiles the store module via
+      # scripts/tsconfig.store.json (same pattern as tsconfig.ai.json).
+      - run: node scripts/store_privacy_test.mjs
       # Stage-3 fixtures-first (2026-11-14): the independent golden-fixture
       # oracle (Decimal arithmetic written from the IRS form text, not from
       # either engine) runs in CI so the fixtures stay form-true.
