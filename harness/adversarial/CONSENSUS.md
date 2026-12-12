@@ -2769,3 +2769,59 @@ THIS session ((a) the password-layer construction, (b) the
 container-host question, (c) the 26 MB module import strategy — now
 ruled (b)-first by ADV-ENG, (d) the export-table glitch); the epilogue
 program remains closed and frozen; Stage 2 remains closed.
+
+---
+
+## 2026-12-13 — S5 panel accepted for binding use (A0); OD-S2-01 ruled (A1); D-S4-01 activated for WP-02
+
+**Panel acceptance (owner ruling A0, 2026-12-13).** The four isolated S5
+reviewer sessions — ADV-SEC `ses_d95ab4287ffej6qsPZXzgOyixF`,
+ADV-LEGAL `ses_d95ab4285ffeaBcNaDp06hrIfE`, ADV-ENG
+`ses_d95ab4280ffe7h9VovFu7CDa7D`, ADV-PROD `ses_d95ab427bffeWWyobChOyQNNnS`
+— are **accepted for binding decision purposes**. The single-model
+limitation is preserved in this permanent record: all four verdicts come
+from one model family (Mistral Large 4, nvidia), which the panel-composition
+review flagged; the owner accepted that limitation explicitly rather than
+waiving it. A0 waives no counsel requirement and no substantive reviewer
+condition. MO-1 is resolved accordingly.
+
+**Owner ruling A1 (OD-S2-01), 2026-12-13.** Option (a): **D-S4-01 is
+activated for WP-02 only** — S-1 (platform credential stores via
+`flutter_secure_storage`) with S-2 as the web interim (Next.js session-only)
+— per the verbatim ruling appended to `memory/DECISIONS.md` this date
+(**G-S4-01 satisfied**). Narrow exception to OD-005/D12 for WP-02; not a
+freeze exit, migration, feature, or release authorization. MO-2 resolved by
+this ruling. **G-S4-02 remains a merge-time gate on the WP-02 PR**: AC-10
+(a)–(e), hygiene 8/8, this panel's non-BLOCK verdicts with every condition
+applied below, and the owner approval (given).
+
+**S5 panel outcome (recorded, unchanged):** 4 × PROCEED-WITH-CONDITIONS,
+0 BLOCK. 37 conditions: SEC 9 + LEGAL 8 + ENG 10 + PROD 10 (full register in
+the S5-R1 preservation package, file 04).
+
+**WP-02-relevant condition application** (WORKFLOW §2; commit references
+appended at PR closeout on branch `wp-02/od-s2-01-credential-fix`):
+
+- **SEC-1 / LEGAL-8 / ENG-1 / PROD-1** (authorization-class): satisfied by
+  the recorded ruling — this entry + the `DECISIONS.md` append (G-S4-01).
+- **SEC-2 / LEGAL-1** (new pub dependency): fail-closed supply-chain gate
+  `scripts/check_pub_supply_chain.mjs` + `scripts/pub_supply_chain_allowlist.json`
+  (license allow-list, sha256 pins, OSV advisory check over the whole locked
+  pub tree, fail-closed on fetch error) runs in the hygiene suites job **in
+  the same PR** as `flutter_secure_storage@11.2.0` (BSD-3-Clause, license
+  detected from the pinned archive; OSV clean at pinning time 2026-12-13).
+- **SEC-3 / MO-4** (active purge): the v2→v3 migrations on BOTH surfaces
+  actively delete legacy plaintext key fields (`src/lib/store.ts` migrate +
+  partialize; `clearfile/lib/ai/settings.dart` load rewrite); tests pin zero
+  plaintext key bytes at rest (`scripts/store_privacy_test.mjs`,
+  `clearfile/test/privacy_test.dart`).
+- **SEC-4** (no insecure fallback): keys are never read back from the
+  plaintext file/localStorage; the v3 path re-prompts once. Rollback = S-2
+  re-prompt; no data loss.
+- **AC-10 (a)–(e) + hygiene 8/8**: merge-time on the fixing PR (not a
+  start-time prerequisite).
+- **SEC-5** (PAT attestation): DEFERRED per owner ruling A2 — gates freeze
+  exits/releases only, **not** WP-02.
+- **LEGAL-2** (doc accuracy where behavior changed): `SECURITY.md`,
+  `disclosure.dart`, web `settings.tsx`, Welcome/Settings comments updated
+  in the same PR, pinned by the disclosure tests.

@@ -932,3 +932,46 @@ session 1 is research/bench only. The session-2 carry rule stands
 exactly as the gate ruled: implementation convenes ONLY with the
 clean-room password-layer specification in hand or a recorded owner
 degradation ruling — never a silent fixed-key-only ship.
+
+---
+
+**OD-S2-01 — RULED 2026-12-13 (owner directive "ClearFile — Owner Decisions
+and Bounded WP-02 Development Authorization"; append-only ruling — the
+decision definitions were preserved verbatim in the S3/S5/S5-R1 preservation
+packages before this ruling, and a conflict check found none).** Ruling:
+option (a) — the credential-at-rest remediation defined in the S3 decision
+package (preservation `execution-s3/assessment/20-credential-security-decision-package.md`,
+options S-1…S-4) is a **security fix within OD-005's "bug and security fixes
+with regression tests" allowance**. Candidate directive **D-S4-01 is ACTIVATED
+for WP-02 only**:
+
+> "OD-S2-01 ruled: the credential-at-rest remediation per S3 file 20 — option
+> S-1 (platform credential stores via flutter_secure_storage) with S-2 as the
+> web interim (Next.js session-only) — is a security fix within OD-005's
+> allowance. Authorized scope: WP-02 only (settings store layer;
+> schemaVersion-3 migration with legacy plaintext purge; privacy/export/
+> disclosure tests; fail-closed pub license+advisory gate in the same PR;
+> hygiene 8/8 on the fixing PR), subject to the 4-role panel's
+> PROCEED-WITH-CONDITIONS verdicts with all conditions applied at this PR
+> (G-S4-02) and the owner approval recorded 2026-12-13. Rollback: the v3
+> schema falls back to S-2 re-prompt; no data loss (keys are re-enterable,
+> returns untouched). Everything else in OD-005 remains in force: no freeze
+> lift, no other WP, no engine/FFI/envelope/ABI change, no non-demo-use
+> claim, no release, no version bump."
+
+This is a **narrow exception to OD-005 and D12 for WP-02 only** — not a
+general freeze exit, migration, feature, or release authorization. D12's
+secure-storage stretch item is thereby brought in scope for WP-02 only.
+Companion rulings recorded the same day (S6-WP02 preservation package,
+`assessment/02-owner-decisions-recorded.md`): **A0 APPROVED** — the four
+isolated single-model S5 reviewer sessions are accepted for binding decision
+purposes, the single-model limitation preserved in the permanent review
+record (CONSENSUS.md 2026-12-13 entry), no counsel requirement and no
+substantive reviewer condition waived, MO-1 resolved accordingly; **A2
+ATTESTATION DEFERRED** — D30 PAT rotation/revocation obligations retained,
+outstanding, does not block WP-02, continues to gate broader freeze
+exits/releases; **A3 APPROVED within documented scope** — append-only doc
+pass, executed separately from WP-02; **A4a APPROVED WITH CONDITIONS** —
+scaffold pruning in principle only, separate future WP, never in WP-02;
+**A4b APPROVED** — iOS doc correction only, documentation WP, no iOS build
+or target. OD-005 otherwise unchanged; the maintenance freeze stands.
