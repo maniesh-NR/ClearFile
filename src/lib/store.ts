@@ -250,17 +250,28 @@ export const useClearFile = create<ClearFileStore>()(
       setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
     }),
     {
-      // Same storage key, version bumped to 2: v1 persisted state is
-      // migrated (see migrateV1ToFilingShape) instead of orphaned.
+      // Same storage key, version bumped to 3: v1 state is migrated (see
+      // migrateV1ToFilingShape) and v2→v3 actively PURGES the legacy
+      // plaintext API-key fields (WP-02, OD-S2-01 option (a) with the S-2
+      // web interim: keys are session-only in memory from now on).
       name: 'clearfile-store-v1',
-      version: 2,
+      version: 3,
       migrate: (persisted, version) => {
-        const s = (persisted ?? {}) as Record<string, unknown>
+        let s = (persisted ?? {}) as Record<string, unknown>
         if (typeof s !== 'object' || s === null) {
           return undefined as unknown as ClearFileStore
         }
         if (version < 2) {
-          return migrateV1ToFilingShape(s) as unknown as ClearFileStore
+          s = migrateV1ToFilingShape(s)
+        }
+        // v2 → v3 (WP-02 / S-2 web interim, SEC-3 / MO-4): API keys are no
+        // longer persisted at all. Actively DELETE any legacy plaintext key
+        // fields from the blob — zustand preserves unknown fields, so merely
+        // dropping them from partialize would leave the old keys on disk.
+        // Keys are re-entered once (re-prompt); no insecure fallback (SEC-4).
+        if (version < 3) {
+          delete s.googleKey
+          delete s.openrouterKey
         }
         // Persisted state is untrusted input (any browser profile could hold
         // a hand-edited or corrupted blob), so container fields are shape-
@@ -304,8 +315,9 @@ export const useClearFile = create<ClearFileStore>()(
         estimatedPayments: s.estimatedPayments,
         dependents: s.dependents,
         step: s.step,
-        googleKey: s.googleKey,
-        openrouterKey: s.openrouterKey,
+        // WP-02 / S-2 web interim: googleKey and openrouterKey are
+        // deliberately NOT persisted — session-only in memory (the keys
+        // must never share the localStorage blob with return data).
         lastWorkingModel: s.lastWorkingModel,
       }),
     }
