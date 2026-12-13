@@ -2947,3 +2947,32 @@ The independent delta review (session `ses_d9374e9d6ffe0tRRwExUqzDB70`, verdict 
 ---
 
 **Next step (per this directive):** re-fetch PR state, verify all required checks are green on the final head, verify the exact diff remains authorized, then merge with expected-head-SHA protection. No admin override.
+
+---
+
+## 2026-12-13 — D30/OD-S2-12 Exception for WP-03 NEW-D1 Authorization
+
+**Owner ruling recorded 2026-12-13.** The owner has explicitly decided **not to rotate, revoke, replace, or modify** the existing GitHub personal access token at this time.
+
+**Owner decisions recorded:**
+
+- **D30-1 (PAT rotation):** Deferred by explicit owner decision. The existing PAT configuration is retained.
+- **D30-2 (Permission reduction):** Deferred by explicit owner decision. The existing token permissions (Contents:RW + Actions:RW + repo-settings) are retained.
+- **D30-3 (Expiry configuration):** Retained. The existing token expiry configuration is retained.
+- **D30-4 (Administrator enforcement):** Retained. The existing administrator-enforcement configuration is retained. **Verified:** `enforce_admins` is **disabled** (confirmed via GitHub API 2026-12-13).
+- **OD-S2-12:** Owner requests acceptance of the documented residual administrative risk through the applicable governance exception procedure for the scoped NEW-D1 development authorization (WP-03 only).
+
+**Governance reconciliation:**
+
+- This is a **narrow exception to the D30/OD-S2-12 prerequisite** for the scoped NEW-D1 development authorization (WP-03 only).
+- The exception applies **only to enabling NEW-D1 and WP-03 development**.
+- It does **not** waive: release/tag requirements, branch protection, required CI checks, independent implementation review, security acceptance criteria, expected-head-SHA merge protection, or future credential-security requirements.
+- D30 is **not marked technically remediated**. It is recorded as **deferred with a documented owner exception** for the scoped WP-03 authorization.
+- The residual administrative risk is acknowledged and documented.
+- The exception is **scoped to WP-03 NEW-D1 activation only** and does not extend to releases, tagging, freeze exits, or other governance gates.
+- `enforce_admins` verified **disabled** via GitHub API (2026-12-13), matching owner statement.
+- SEC-5 condition (PAT attestation before NEW-D1/G-S4-09) is revised for WP-03: exception recorded per owner ruling; residual risk documented; exception limited to WP-03 NEW-D1 activation. G-S4-12 must assess the exception and residual risks.
+
+**Verification:** `enforce_admins` status confirmed **disabled** via GitHub API `GET /repos/maniesh-NR/ClearFile/branches/main/protection/enforce_admins` (2026-12-13).
+
+**Preservation:** This exception is recorded append-only in both `DECISIONS.md` and `CONSENSUS.md`. The ratified charter (`PROJECT_CHARTER.md`) remains byte-for-byte unchanged (SHA-256 `43287AAD0AB36122C3C81E14CDF1E6F3D1C4A960E0714101CF7F1BAEE14A6B7B`).

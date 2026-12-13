@@ -959,19 +959,48 @@ for WP-02 only**:
 > lift, no other WP, no engine/FFI/envelope/ABI change, no non-demo-use
 > claim, no release, no version bump."
 
-This is a **narrow exception to OD-005 and D12 for WP-02 only** — not a
+This is a **narrow exception to OD-005 and D12 for WP-02 only** - not a
 general freeze exit, migration, feature, or release authorization. D12's
 secure-storage stretch item is thereby brought in scope for WP-02 only.
 Companion rulings recorded the same day (S6-WP02 preservation package,
-`assessment/02-owner-decisions-recorded.md`): **A0 APPROVED** — the four
+`assessment/02-owner-decisions-recorded.md`): **A0 APPROVED** - the four
 isolated single-model S5 reviewer sessions are accepted for binding decision
 purposes, the single-model limitation preserved in the permanent review
 record (CONSENSUS.md 2026-12-13 entry), no counsel requirement and no
 substantive reviewer condition waived, MO-1 resolved accordingly; **A2
-ATTESTATION DEFERRED** — D30 PAT rotation/revocation obligations retained,
+ATTESTATION DEFERRED** - D30 PAT rotation/revocation obligations retained,
 outstanding, does not block WP-02, continues to gate broader freeze
-exits/releases; **A3 APPROVED within documented scope** — append-only doc
-pass, executed separately from WP-02; **A4a APPROVED WITH CONDITIONS** —
+exits/releases; **A3 APPROVED within documented scope** - append-only doc
+pass, executed separately from WP-02; **A4a APPROVED WITH CONDITIONS** -
 scaffold pruning in principle only, separate future WP, never in WP-02;
-**A4b APPROVED** — iOS doc correction only, documentation WP, no iOS build
+**A4b APPROVED** - iOS doc correction only, documentation WP, no iOS build
 or target. OD-005 otherwise unchanged; the maintenance freeze stands.
+
+---
+
+## D30/OD-S2-12 Exception for WP-03 NEW-D1 Authorization — 2026-12-13
+
+**Owner ruling recorded 2026-12-13.** The owner has explicitly decided **not to rotate, revoke, replace, or modify** the existing GitHub personal access token at this time.
+
+**Owner decisions recorded:**
+
+- **D30-1 (PAT rotation):** Deferred by explicit owner decision. The existing PAT configuration is retained.
+- **D30-2 (Permission reduction):** Deferred by explicit owner decision. The existing token permissions (Contents:RW + Actions:RW + repo-settings) are retained.
+- **D30-3 (Expiry configuration):** Retained. The existing token expiry configuration is retained.
+- **D30-4 (Administrator enforcement):** Retained. The existing administrator-enforcement configuration is retained. **Verified:** `enforce_admins` is **disabled** (confirmed via GitHub API 2026-12-13).
+- **OD-S2-12:** Owner requests acceptance of the documented residual administrative risk through the applicable governance exception procedure for the scoped NEW-D1 development authorization (WP-03 only).
+
+**Governance reconciliation:**
+
+- This is a **narrow exception to the D30/OD-S2-12 prerequisite** for the scoped NEW-D1 development authorization (WP-03 only).
+- The exception applies **only to enabling NEW-D1 and WP-03 development**.
+- It does **not** waive: release/tag requirements, branch protection, required CI checks, independent implementation review, security acceptance criteria, expected-head-SHA merge protection, or future credential-security requirements.
+- D30 is **not marked technically remediated**. It is recorded as **deferred with a documented owner exception** for the scoped WP-03 authorization.
+- The residual administrative risk is acknowledged and documented.
+- The exception is **scoped to WP-03 NEW-D1 activation only** and does not extend to releases, tagging, freeze exits, or other governance gates.
+- `enforce_admins` verified **disabled** via GitHub API (2026-12-13), matching owner statement.
+- SEC-5 condition (PAT attestation before NEW-D1/G-S4-09) is revised for WP-03: exception recorded per owner ruling; residual risk documented; exception limited to WP-03 NEW-D1 activation. G-S4-12 must assess the exception and residual risks.
+
+**Verification:** `enforce_admins` status confirmed **disabled** via GitHub API `GET /repos/maniesh-NR/ClearFile/branches/main/protection/enforce_admins` (2026-12-13).
+
+**Preservation:** This exception is recorded append-only in both `DECISIONS.md` and `CONSENSUS.md`. The ratified charter (`PROJECT_CHARTER.md`) remains byte-for-byte unchanged (SHA-256 `43287AAD0AB36122C3C81E14CDF1E6F3D1C4A960E0714101CF7F1BAEE14A6B7B`).
