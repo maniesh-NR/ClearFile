@@ -228,7 +228,7 @@ void main() {
         reason: 'null = each provider applies its own parity constant');
   });
 
-  test('settings survive a JSON roundtrip', () {
+  test('settings survive a JSON roundtrip — without key material (WP-02)', () {
     final original = AiSettings(
       assistantEnabled: true,
       googleApiKey: 'g',
@@ -239,10 +239,16 @@ void main() {
         _openrouter('nvidia/nemotron-3.5-super-vl:free', enabled: false),
       ],
     );
-    final restored = AiSettings.fromJson(original.toJson());
+    final json = original.toJson();
+    // WP-02 (OD-S2-01, schemaVersion 3): the persisted payload never carries
+    // key material — the keys live in the platform secure store at runtime.
+    expect(json.containsKey('googleApiKey'), isFalse);
+    expect(json.containsKey('openrouterApiKey'), isFalse);
+    final restored = AiSettings.fromJson(json);
     expect(restored.assistantEnabled, true);
-    expect(restored.googleApiKey, 'g');
-    expect(restored.openrouterApiKey, 'or');
+    // Keys re-prompt on load; fromJson must never resurrect them from a file.
+    expect(restored.googleApiKey, isEmpty);
+    expect(restored.openrouterApiKey, isEmpty);
     expect(restored.sendReturnContext, false);
     expect(restored.chain, original.chain);
   });
