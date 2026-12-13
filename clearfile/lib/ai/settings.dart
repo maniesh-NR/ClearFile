@@ -189,6 +189,16 @@ class AiSettingsStore {
   /// touches any storage.
   bool get _canUseSecureStore => !_memoryOnly && !kIsWeb;
 
+  /// Atomic JSON write (temp file + rename): a crash mid-write can never
+  /// truncate the settings file, and the purge rewrite below can never leave
+  /// a half-written file behind (WP-02 review condition 2).
+  Future<void> _writeJsonAtomic(Map<String, dynamic> payload) async {
+    final tmp = File('${file!.path}.tmp');
+    await tmp.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(payload));
+    await tmp.rename(file!.path);
+  }
+
   Future<void> load() async {
     if (_memoryOnly || file == null) return;
     if (!await file!.exists()) {
@@ -198,28 +208,33 @@ class AiSettingsStore {
     try {
       final decoded = jsonDecode(await file!.readAsString());
       if (decoded is Map<String, dynamic>) {
-        // WP-02 migration (v2 -> v3): legacy files carry the API keys in
+        // WP-02 migration (v2 -> v3): legacy files may carry the API keys in
         // PLAINTEXT. Purge them now — rewrite the file without the key fields
-        // immediately (active deletion, not just non-persistence; the file
-        // is untrusted input and may be hand-edited). The user re-enters the
+        // immediately (active deletion on ANY key field presence, whatever
+        // its type or value, not just non-empty strings; the file is
+        // untrusted input and may be hand-edited). The user re-enters the
         // keys once; there is NO insecure fallback to plaintext (SEC-4/MO-4).
-        final legacyGoogle = decoded['googleApiKey'];
-        final legacyOr = decoded['openrouterApiKey'];
-        final hasLegacyKeys =
-            (legacyGoogle is String && legacyGoogle.isNotEmpty) ||
-            (legacyOr is String && legacyOr.isNotEmpty);
+        final hasLegacyKeys = decoded.containsKey('googleApiKey') ||
+            decoded.containsKey('openrouterApiKey');
         if (hasLegacyKeys || decoded['schemaVersion'] is! int ||
             (decoded['schemaVersion'] as int) < AiSettings.schemaVersion) {
           decoded.remove('googleApiKey');
           decoded.remove('openrouterApiKey');
           decoded['schemaVersion'] = AiSettings.schemaVersion;
-          await file!.writeAsString(
-              const JsonEncoder.withIndent('  ').convert(decoded));
+          await _writeJsonAtomic(decoded);
         }
         settings = AiSettings.fromJson(decoded);
       }
     } catch (_) {
-      // Corrupt settings fall back to defaults.
+      // Corrupt settings fall back to defaults — and the unparseable file is
+      // replaced by a fresh KEYLESS schemaVersion-3 payload, so any key bytes
+      // inside a corrupt file are purged too (WP-02 review condition 3).
+      settings = AiSettings();
+      try {
+        await _writeJsonAtomic(settings.toJson());
+      } catch (_) {
+        // Best effort; the next successful save() rewrites keyless anyway.
+      }
     }
     await _loadKeysFromSecureStore();
   }
@@ -240,8 +255,8 @@ class AiSettingsStore {
     if (_memoryOnly || file == null) return;
     await file!.parent.create(recursive: true);
     // The file payload never contains key material (toJson omits it).
-    await file!.writeAsString(
-        const JsonEncoder.withIndent('  ').convert(settings.toJson()));
+    // Atomic write (temp + rename) — never a truncated settings file.
+    await _writeJsonAtomic(settings.toJson());
     await _saveKeysToSecureStore();
   }
 

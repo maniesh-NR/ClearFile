@@ -266,13 +266,12 @@ export const useClearFile = create<ClearFileStore>()(
         }
         // v2 → v3 (WP-02 / S-2 web interim, SEC-3 / MO-4): API keys are no
         // longer persisted at all. Actively DELETE any legacy plaintext key
-        // fields from the blob — zustand preserves unknown fields, so merely
-        // dropping them from partialize would leave the old keys on disk.
-        // Keys are re-entered once (re-prompt); no insecure fallback (SEC-4).
-        if (version < 3) {
-          delete s.googleKey
-          delete s.openrouterKey
-        }
+        // fields from the blob — unconditionally: zustand preserves unknown
+        // fields, so merely dropping them from partialize would leave the
+        // old keys on disk. Keys are re-entered once (re-prompt); no
+        // insecure fallback (SEC-4).
+        delete s.googleKey
+        delete s.openrouterKey
         // Persisted state is untrusted input (any browser profile could hold
         // a hand-edited or corrupted blob), so container fields are shape-
         // checked (ADV-ENG Stage-0 #6 / Stage-1 finding 4): array fields
@@ -291,6 +290,25 @@ export const useClearFile = create<ClearFileStore>()(
         // Unknown fields are preserved for forward migrations; zustand merges
         // the result over defaults, so absent fields are safe.
         return s as unknown as ClearFileStore
+      },
+      merge: (persisted, current) => {
+        // WP-02: the persisted blob is untrusted input. zustand only calls
+        // migrate on a NUMERIC version mismatch, so a hand-edited blob with
+        // version 3 (or no version) would skip it — strip any key fields on
+        // EVERY hydration here as well (defense in depth with migrate's
+        // deletes above; the default merge is a shallow spread over defaults).
+        const p = { ...((persisted ?? {}) as Record<string, unknown>) }
+        delete p.googleKey
+        delete p.openrouterKey
+        return { ...current, ...p }
+      },
+      onRehydrateStorage: () => () => {
+        // WP-02: force one persist write after hydration so a blob that still
+        // carried key fields (hand-edited v3 / versionless — where zustand
+        // does not call migrate and does not write back) is purged ON DISK
+        // at load, not only at the next state change. partialize drops the
+        // key fields, so this write can never contain key material.
+        useClearFile.setState((s) => ({ ...s }))
       },
       partialize: (s) => ({
         taxYear: s.taxYear,

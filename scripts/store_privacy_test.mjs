@@ -150,4 +150,25 @@ mod2.useClearFile.getState().setStep(2)
 const b2 = JSON.parse(backing.get(BLOB))
 ok('v1 blob migrated to version 3 and key-purged', b2.version === 3 && !('googleKey' in b2.state) && !backing.get(BLOB).includes(GOOGLE_SECRET))
 
+// --- (v) hand-edited v3 blob: zustand does NOT call migrate when the stored
+// version equals the store version, so this case pins the merge() strip +
+// onRehydrateStorage write-back: keys must be gone from memory AND disk.
+backing.clear()
+backing.set(BLOB, JSON.stringify({
+  state: {
+    taxYear: 2025, filingStatus: 'single', w2s: [], dependents: [],
+    interestIncome: 7, step: 1,
+    googleKey: GOOGLE_SECRET, openrouterKey: OR_SECRET,
+  },
+  version: 3,
+}))
+const mod3 = freshRequire()
+await awaitHydration(mod3.useClearFile)
+// onRehydrateStorage forces one persist write right after hydration
+await new Promise((r) => setTimeout(r, 0))
+const s3 = mod3.useClearFile.getState()
+ok('hand-edited v3 blob keys stripped from memory', s3.googleKey === '' && s3.openrouterKey === '')
+ok('hand-edited v3 blob purged on disk at load', !backing.get(BLOB).includes(GOOGLE_SECRET) && !backing.get(BLOB).includes(OR_SECRET) && !('googleKey' in JSON.parse(backing.get(BLOB)).state) && !('openrouterKey' in JSON.parse(backing.get(BLOB)).state))
+ok('hand-edited v3 blob keeps non-key data', JSON.parse(backing.get(BLOB)).state.interestIncome === 7)
+
 console.log(`\nstore_privacy_test: ALL ${passed} CHECKS PASS`)

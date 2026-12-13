@@ -260,4 +260,44 @@ void main() {
     expect(encoded.contains('apiKey'), isFalse);
     expect(encoded.contains('aaaa-fixture-google'), isFalse);
   });
+
+  test('store load purges key fields of ANY type or value (v3 hand-edited)',
+      () async {
+    // A hand-edited v3 file carrying key fields — even empty strings or
+    // non-strings — must be rewritten without them (purge on containsKey).
+    final dir = await Directory.systemTemp.createTemp('clearfile-wp02-');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/$aiSettingsFileName');
+    await file.writeAsString(jsonEncode(<String, dynamic>{
+      'schemaVersion': 3,
+      'assistantEnabled': true,
+      'googleApiKey': '',
+      'openrouterApiKey': 12345, // wrong type, still a key-named field
+    }));
+    final store = AiSettingsStore(file);
+    await store.load();
+    final onDisk = await file.readAsString();
+    expect(onDisk.contains('googleApiKey'), isFalse);
+    expect(onDisk.contains('openrouterApiKey'), isFalse);
+    expect(jsonDecode(onDisk)['schemaVersion'], 3);
+    expect(store.settings.assistantEnabled, isTrue);
+    expect(store.settings.googleApiKey, isEmpty);
+  });
+
+  test('a corrupt settings file is replaced by a keyless v3 payload', () async {
+    final dir = await Directory.systemTemp.createTemp('clearfile-wp02-');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/$aiSettingsFileName');
+    await file.writeAsString(
+        '{"schemaVersion": 2, "googleApiKey": "eeee-corrupt-google-0008", ');
+    final store = AiSettingsStore(file);
+    await store.load();
+    final onDisk = await file.readAsString();
+    expect(onDisk.contains('AIzaSYNTHETIC-corrupt-0008'), isFalse,
+        reason: 'key bytes inside a corrupt file must be purged too');
+    expect(onDisk.contains('googleApiKey'), isFalse);
+    final decoded = jsonDecode(onDisk) as Map<String, dynamic>;
+    expect(decoded['schemaVersion'], 3);
+    expect(store.settings.googleApiKey, isEmpty);
+  });
 }
