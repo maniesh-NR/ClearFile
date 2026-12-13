@@ -1,26 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Stage-1 web smoke test (ADR-010's gate; also verifies the standalone
-build end to end).
+"""Stage-1 web smoke test (ADR-010's gate) - RETIRED per ADR-016/ADR-017.
 
-What it does:
-  1. Builds the Next.js standalone bundle (`npm run build`).
-  2. Serves it (`node .next/standalone/server.js`) on a localhost port.
-  3. Drives it in headless Chromium via Playwright:
-       - the welcome screen renders with the demo disclaimer,
-       - "Load sample return" drops the MFJ/two-W-2 sample onto the steps,
-       - the income step shows the sample W-2s,
-       - the results step computes a projected refund,
-       - a mid-flow RELOAD rehydrates state from localStorage — the
-         persist/migrate path ADR-010 worried about — and the W-2s survive,
-       - the store is then reset to leave a clean browser profile.
-  4. Exits non-zero on the first failed assertion (prints every check).
+The Next.js web prototype (`src/`) has been superseded by the Flutter web
+build (N6, ADR-017) as the primary web product. The TS engine and codecs
+are retired frozen transition artifacts. The successor smoke test is
+`flutter_web_smoke.py` which verifies the Flutter web build boots under
+the /ClearFile/ path.
 
-Usage:  python3 scripts/web_smoke.py            (build + serve + drive)
-        python3 scripts/web_smoke.py --no-build (reuse an existing build)
-
-Requires: node, npm, and Python Playwright with its Chromium already
-installed (`pip install playwright && playwright install chromium`).
+This script is retained for provenance only. It will not be maintained.
 """
 
 from __future__ import annotations

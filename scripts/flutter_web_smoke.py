@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Stage 4 boot verification: serve the built Flutter web bundle and prove,
 # in headless Chromium, that the app BOOTS and renders frames. Flutter web
-# (CanvasKit) draws to a <canvas> — DOM text is empty by design, so the
+# (CanvasKit) draws to a <canvas> - DOM text is empty by design, so the
 # disclaimer CONTENT is proven by the widget suite (welcome renders
 # 'Demonstration software'); THIS script proves the deployed page actually
 # boots: no page errors, the Flutter view attaches, the canvas has size,
@@ -11,9 +11,11 @@ import subprocess, sys, time, os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BUILD = Path("/home/z/my-project/clearfile/build")
+# Resolve repo root from script location (scripts/ is one level down from root)
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "clearfile" / "build"
 WEB = BUILD / "web"
-assert (WEB / "index.html").exists(), "build/web missing — build first"
+assert (WEB / "index.html").exists(), f"build/web missing at {WEB} - build first (flutter build web --release --base-href /ClearFile/ --no-web-resources-cdn)"
 # Serve the /ClearFile/ path segment exactly like the real Pages URL.
 link = BUILD / "ClearFile"
 if not link.exists():
