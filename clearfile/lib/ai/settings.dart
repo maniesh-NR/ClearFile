@@ -214,16 +214,35 @@ class AiSettingsStore {
         // its type or value, not just non-empty strings; the file is
         // untrusted input and may be hand-edited). The user re-enters the
         // keys once; there is NO insecure fallback to plaintext (SEC-4/MO-4).
+        // Capture the schema-less state BEFORE rewriting the version field:
+        // fromJson resets sendReturnContext only for files without an integer
+        // schemaVersion, and rewriting it first would smuggle a silently
+        // retained opt-in past the grandfathered-consent reset.
+        final wasSchemaLess = decoded['schemaVersion'] is! int;
         final hasLegacyKeys = decoded.containsKey('googleApiKey') ||
             decoded.containsKey('openrouterApiKey');
-        if (hasLegacyKeys || decoded['schemaVersion'] is! int ||
+        if (hasLegacyKeys || wasSchemaLess ||
             (decoded['schemaVersion'] as int) < AiSettings.schemaVersion) {
           decoded.remove('googleApiKey');
           decoded.remove('openrouterApiKey');
           decoded['schemaVersion'] = AiSettings.schemaVersion;
           await _writeJsonAtomic(decoded);
         }
-        settings = AiSettings.fromJson(decoded);
+        final parsed = wasSchemaLess
+            ? (Map<String, dynamic>.from(decoded)..remove('schemaVersion'))
+            : decoded;
+        settings = AiSettings.fromJson(parsed);
+      } else {
+        // Valid JSON that is not an object (list / string / number / bool).
+        // The file may still carry key bytes, so replace it with a keyless
+        // v3 payload exactly as the corrupt-file path does — never leave it
+        // in place unread.
+        settings = AiSettings();
+        try {
+          await _writeJsonAtomic(settings.toJson());
+        } catch (_) {
+          // Best effort; the next successful save() rewrites keyless anyway.
+        }
       }
     } catch (_) {
       // Corrupt settings fall back to defaults — and the unparseable file is

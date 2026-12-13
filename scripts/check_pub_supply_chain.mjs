@@ -103,14 +103,21 @@ try {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ queries }),
+    // A hung osv.dev must not stall the gate until the job-level timeout;
+    // fail closed promptly instead, consistent with the gate contract.
+    signal: AbortSignal.timeout(30000),
   })
   assert.ok(r.ok, `OSV querybatch HTTP ${r.status}`)
-  results = (await r.json()).results
+  const payload = await r.json()
+  if (!payload || !Array.isArray(payload.results) || payload.results.length !== queries.length) {
+    console.error('FAIL closed: OSV response malformed (missing/short results array) - treating as gate failure, not a pass')
+    process.exit(1)
+  }
+  results = payload.results
 } catch (e) {
-  console.error(`FAIL closed: OSV advisory query failed (${e.message}) — treating as gate failure, not a pass`)
+  console.error(`FAIL closed: OSV advisory query failed (${e.message}) - treating as gate failure, not a pass`)
   process.exit(1)
 }
-assert.equal(results.length, queries.length, 'OSV returned wrong result count')
 let vulnCount = 0
 results.forEach((res, i) => {
   const vulns = res.vulns || []

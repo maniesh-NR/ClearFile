@@ -133,8 +133,9 @@ void main() {
         reason: 'the settings file must be named in-app (D12)');
     expect(aiPrivacyDisclosure, contains('never in the $aiSettingsFileName'),
         reason: 'the disclosure must state keys are NOT in the settings file');
-    expect(aiPrivacyDisclosure, isNot(contains('PLAINTEXT')),
-        reason: 'keys are no longer stored in plaintext anywhere (WP-02)');
+    expect(aiPrivacyDisclosure, contains('any plaintext file'),
+        reason:
+            'the disclosure must affirmatively deny plaintext-file storage (WP-02)');
     expect(aiPrivacyDisclosure, contains('x-goog-api-key'),
         reason: 'the header-only Google key transport must be stated');
     expect(aiPrivacyDisclosure, contains('Authorization'),
@@ -224,6 +225,48 @@ void main() {
     expect(store.settings.openrouterApiKey, isEmpty);
   });
 
+  test('a schema-less legacy file never revives sendReturnContext', () async {
+    // Kilo review finding: rewriting schemaVersion before parsing used to
+    // defeat fromJson's grandfathered-consent reset (ADV-LEGAL Stage-1).
+    final dir = await Directory.systemTemp.createTemp('clearfile-wp02-');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/$aiSettingsFileName');
+    await file.writeAsString(jsonEncode(<String, dynamic>{
+      // no schemaVersion at all - pre-2026-11-14 file, sharing never affirmed
+      'assistantEnabled': true,
+      'sendReturnContext': true,
+      'googleApiKey': 'bbbb-legacy-google-0011',
+    }));
+    final store = AiSettingsStore(file);
+    await store.load();
+    expect(store.settings.sendReturnContext, isFalse,
+        reason: 'schema-less files must not inherit the stale sharing opt-in');
+    expect(store.settings.googleApiKey, isEmpty);
+    final onDisk = await file.readAsString();
+    expect(onDisk.contains('bbbb-legacy-google-0011'), isFalse);
+    expect((jsonDecode(onDisk) as Map<String, dynamic>)['schemaVersion'], 3);
+  });
+
+  test('a valid-JSON non-Map settings file is replaced by a keyless v3 payload',
+      () async {
+    // Kilo review finding: a JSON array/string/number decodes successfully but
+    // carries no object, so the Map branch purge never ran and key bytes in
+    // the file survived on disk forever.
+    final dir = await Directory.systemTemp.createTemp('clearfile-wp02-');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/$aiSettingsFileName');
+    await file.writeAsString('["googleApiKey: cccc-corrupt-array-0012"]');
+    final store = AiSettingsStore(file);
+    await store.load();
+    final onDisk = await file.readAsString();
+    expect(onDisk.contains('cccc-corrupt-array-0012'), isFalse,
+        reason: 'key bytes inside a non-Map JSON file must not survive load');
+    final decoded = jsonDecode(onDisk) as Map<String, dynamic>;
+    expect(decoded['schemaVersion'], 3);
+    expect(store.settings.googleApiKey, isEmpty);
+    expect(store.settings.assistantEnabled, isFalse);
+  });
+
   test('store save writes zero key bytes to the file', () async {
     final dir = await Directory.systemTemp.createTemp('clearfile-wp02-');
     addTearDown(() => dir.delete(recursive: true));
@@ -258,7 +301,25 @@ void main() {
     expect(encoded.contains('ApiKey'), isFalse,
         reason: 'no key-named field may appear in an export');
     expect(encoded.contains('apiKey'), isFalse);
-    expect(encoded.contains('aaaa-fixture-google'), isFalse);
+    // Structural guard: no key-like field name anywhere in the envelope —
+    // the strongest statement the export format can make. (The codec only
+    // ever encodes TaxReturnData, which has no key fields; this pins that
+    // shape so a future field cannot smuggle one in.)
+    final keyName = RegExp(r'(api[-_]?key|secret|token|password)', caseSensitive: false);
+    void walk(Object? node) {
+      if (node is Map) {
+        for (final entry in node.entries) {
+          expect(keyName.hasMatch(entry.key.toString()), isFalse,
+              reason: 'export envelope must not carry a key-like field: ${entry.key}');
+          walk(entry.value);
+        }
+      } else if (node is List) {
+        for (final item in node) {
+          walk(item);
+        }
+      }
+    }
+    walk(jsonDecode(encoded));
   });
 
   test('store load purges key fields of ANY type or value (v3 hand-edited)',
@@ -293,7 +354,7 @@ void main() {
     final store = AiSettingsStore(file);
     await store.load();
     final onDisk = await file.readAsString();
-    expect(onDisk.contains('AIzaSYNTHETIC-corrupt-0008'), isFalse,
+    expect(onDisk.contains('eeee-corrupt-google-0008'), isFalse,
         reason: 'key bytes inside a corrupt file must be purged too');
     expect(onDisk.contains('googleApiKey'), isFalse);
     final decoded = jsonDecode(onDisk) as Map<String, dynamic>;
