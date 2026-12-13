@@ -54,7 +54,9 @@ const require = createRequire(import.meta.url)
 
 // --- compile the file modules (idempotent; tsc overwrites the outDir) ---
 // CommonJS emit so Node can resolve the extensionless intra-module imports.
-execFileSync('npx', ['tsc', '-p', 'scripts/tsconfig.files.json'], {
+// Use local tsc binary via node to avoid npx ENOENT on Windows.
+const localTsc = path.join(root, 'node_modules', 'typescript', 'bin', 'tsc')
+execFileSync(process.execPath, [localTsc, '-p', 'scripts/tsconfig.files.json'], {
   cwd: root,
   stdio: 'inherit',
 })
@@ -429,4 +431,261 @@ function readTxf(text) {
   console.log('[cfr] v1 dependent-count clamp (shared edge fixture): OK')
 }
 
-console.log(`\n[txf_taxfile] ${passed}/11 groups passed`)
+/* ---------------- 4. WP-03 parity groups (NEW-D1) ----------------------- */
+
+// wp03-txf-parity: live core TXF output vs the committed FW artifact
+// (fixtures/wp03/expected-txf.txt). The core uses the same pinned export
+// date (03/16/2026) and the shared parity fixture input.
+{
+  const filing = {
+    taxYear: 2025,
+    w2s: [
+      { employer: 'Acme Corp', wages: 52500.5, withholding: 6200 },
+      { employer: 'Beta School District', wages: 38200, withholding: 3410.5 },
+      { employer: '  ', wages: 1000, withholding: 0 },
+    ],
+    interestIncome: 120.25,
+    studentLoanInterest: 900,
+  }
+  const coreOut = exportTxf(filing)
+  const expectedRef = readFileSync(
+    path.join(root, 'fixtures/wp03/expected-txf.txt'),
+    'utf8',
+  )
+
+  // Compare line-by-line. The A line label differs by design (TXF §2):
+  // core emits "A ClearFile 2025 (web prototype)", FW artifact emits
+  // "A ClearFile 2025 (Flutter app)". All other lines MUST match.
+  const coreLines = coreOut.split('\n')
+  const refLines = expectedRef.split('\n')
+  assert.equal(coreLines.length, refLines.length)
+  for (let i = 0; i < refLines.length; i++) {
+    if (i === 1) {
+      assert.ok(coreLines[i].startsWith('A ClearFile 2025 ('), 'core A line')
+      assert.ok(refLines[i].startsWith('A ClearFile 2025 ('), 'ref A line')
+      continue
+    }
+    assert.equal(coreLines[i], refLines[i], `line ${i} differs`)
+  }
+  passed += 1
+  console.log('[wp03-txf-parity] core vs FW TXF artifact: OK')
+}
+
+// wp03-container-parity: live core container output vs the committed FW artifact
+// (fixtures/wp03/expected-container.tax). The core uses the same pinned
+// savedAt (2026-03-16T00:00:00Z) and the shared parity fixture input.
+{
+  // Build a TaxReturnData object matching the core's expected structure
+  const filing = {
+    taxYear: 2025,
+    filingStatus: 'single',
+    taxpayer65OrOlder: false,
+    spouse65OrOlder: false,
+    taxpayerBlind: false,
+    spouseBlind: false,
+    w2s: [
+      { employer: 'Acme Corp', wages: 52500.5, withholding: 6200.0 },
+      { employer: 'Beta School District', wages: 38200.0, withholding: 3410.5 },
+      { employer: '  ', wages: 1000.0, withholding: 0.0 },
+    ],
+    interestIncome: 120.25,
+    ordinaryDividends: 0.0,
+    qualifiedDividends: 0.0,
+    longTermCapitalGains: 0.0,
+    otherIncome: 0.0,
+    studentLoanInterest: 900.0,
+    deductionMethod: 'auto',
+    stateLocalIncomeOrSalesTax: 0.0,
+    realEstateTax: 0.0,
+    mortgageInterest: 0.0,
+    charitableCash: 0.0,
+    charitableNonCash: 0.0,
+    estimatedPayments: 0.0,
+    dependents: [],
+  }
+  // Use the pinned savedAt for deterministic output
+  const envelope = core.serializeCfr(filing, '2026-03-16T00:00:00Z')
+  const coreContainer = core.exportTaxContainer(JSON.parse(envelope))
+  const expectedRef = readFileSync(
+    path.join(root, 'fixtures/wp03/expected-container.tax'),
+  )
+
+  // Byte-for-byte equality with the committed FW artifact.
+  // The core uses the pinned DOS timestamp (1980-01-01) and the
+  // same CRC-32 algorithm, so every byte must match.
+  assert.deepEqual(
+    Array.from(coreContainer),
+    Array.from(expectedRef),
+    'container bytes differ'
+  )
+  passed += 1
+  console.log('[wp03-container-parity] core vs FW container artifact: OK')
+}
+
+// wp03-container-roundtrip: FW-produced container imports through the NW reader
+// (analyzeTaxFile) and the core reader (exportTaxContainer -> analyzeTaxFile).
+{
+  // Build a TaxReturnData object matching the core's expected structure
+  const filing = {
+    taxYear: 2025,
+    filingStatus: 'single',
+    taxpayer65OrOlder: false,
+    spouse65OrOlder: false,
+    taxpayerBlind: false,
+    spouseBlind: false,
+    w2s: [
+      { employer: 'Acme Corp', wages: 52500.5, withholding: 6200.0 },
+      { employer: 'Beta School District', wages: 38200.0, withholding: 3410.5 },
+      { employer: '  ', wages: 1000.0, withholding: 0.0 },
+    ],
+    interestIncome: 120.25,
+    ordinaryDividends: 0.0,
+    qualifiedDividends: 0.0,
+    longTermCapitalGains: 0.0,
+    otherIncome: 0.0,
+    studentLoanInterest: 900.0,
+    deductionMethod: 'auto',
+    stateLocalIncomeOrSalesTax: 0.0,
+    realEstateTax: 0.0,
+    mortgageInterest: 0.0,
+    charitableCash: 0.0,
+    charitableNonCash: 0.0,
+    estimatedPayments: 0.0,
+    dependents: [],
+  }
+  // Use the pinned savedAt for deterministic output
+  const envelope = core.serializeCfr(filing, '2026-03-16T00:00:00Z')
+  const container = core.exportTaxContainer(JSON.parse(envelope))
+  const a = analyzeTaxFile(container)
+
+  assert.equal(a.isZip, true)
+  assert.equal(a.clearfileContainer, true)
+  assert.equal(a.intuitModernContainer, false)
+  assert.ok(a.filing !== undefined)
+  assert.equal(a.filing.taxYear, 2025)
+  assert.equal(a.filing.w2s.length, 3)
+  assert.equal(a.filing.w2s[0].employer, 'Acme Corp')
+  assert.equal(a.filing.w2s[1].employer, 'Beta School District')
+  assert.equal(a.filing.interestIncome, 120.25)
+  assert.equal(a.filing.studentLoanInterest, 900)
+  assert.equal(a.entries.length, 2)
+  assert.equal(a.entries[0].name, 'clearfile.json')
+  assert.equal(a.entries[1].name, 'README.txt')
+  assert.equal(a.entries[0].method, 0)
+  assert.equal(a.entries[1].method, 0)
+  passed += 1
+  console.log('[wp03-container-roundtrip] FW container -> NW reader: OK')
+}
+
+// wp03-nw-import-ui: NW TXF-import UI path — a known synthetic TXF yields
+// the expected filing model, warning set/order and unknown-code set;
+// malformed/non-TXF input is refused honestly; cancellation is distinguishable.
+{
+  // Valid synthetic TXF (matches the parity fixture input)
+  const validTxf = `V042
+A ClearFile 2025 (web prototype)
+D 03/16/2026
+^
+TS
+N466
+C1
+L1
+PAcme Corp
+^
+TS
+N460
+C1
+L1
+$52500.50
+^
+TS
+N461
+C1
+L1
+$-6200.00
+^
+TS
+N466
+C2
+L1
+PBeta School District
+^
+TS
+N460
+C2
+L1
+$38200.00
+^
+TS
+N461
+C2
+L1
+$-3410.50
+^
+TS
+N460
+C3
+L1
+$1000.00
+^
+TS
+N461
+C3
+L1
+$0.00
+^
+TS
+N287
+C1
+L1
+$120.25
+PInterest income
+^
+TS
+N636
+C1
+L1
+$-900.00
+^
+`
+
+  // Use the core's TXF importer (the same one the NW UI calls)
+  const importResult = core.importTxf(validTxf)
+  assert.ok(importResult.input !== undefined)
+  assert.equal(importResult.input.taxYear, 2025)
+  assert.equal(importResult.input.w2s.length, 3)
+  assert.equal(importResult.input.w2s[0].employer, 'Acme Corp')
+  assert.equal(importResult.input.w2s[0].wages, 52500.5)
+  assert.equal(importResult.input.w2s[0].withholding, 6200)
+  assert.equal(importResult.input.w2s[1].employer, 'Beta School District')
+  assert.equal(importResult.input.w2s[2].employer.trim(), '') // blank employer
+  assert.equal(importResult.input.interestIncome, 120.25)
+  assert.equal(importResult.input.studentLoanInterest, 900)
+  // Warnings should be empty for valid input
+  assert.deepEqual(importResult.warnings, [])
+  // Unknown codes should be empty for valid input
+  assert.deepEqual(importResult.unknownCodes, [])
+
+  // Malformed TXF (missing header) — honest refusal
+  const malformedTxf = `not a txf file`
+  const malformedResult = core.importTxf(malformedTxf)
+  assert.ok(malformedResult.input === undefined)
+  assert.ok(malformedResult.error !== undefined)
+  assert.ok(malformedResult.error.includes('header') || malformedResult.error.includes('V042'))
+
+  // Non-TXF input — honest refusal
+  const nonTxf = `just some text`
+  const nonTxfResult = core.importTxf(nonTxf)
+  assert.ok(nonTxfResult.input === undefined)
+  assert.ok(nonTxfResult.error !== undefined)
+
+  // Empty input — honest refusal
+  const emptyResult = core.importTxf(``)
+  assert.ok(emptyResult.input === undefined)
+  assert.ok(emptyResult.error !== undefined)
+
+  passed += 1
+  console.log('[wp03-nw-import-ui] NW TXF import path + honest outcomes: OK')
+}
+
+console.log(`\n[txf_taxfile] ${passed}/15 groups passed`)

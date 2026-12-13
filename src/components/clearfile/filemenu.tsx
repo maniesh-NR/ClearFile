@@ -93,7 +93,7 @@ export function FileMenu() {
     }
   }
 
-  async function importTxf(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleImportTxf(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
@@ -184,7 +184,7 @@ export function FileMenu() {
         type="file"
         accept=".txf,application/octet-stream"
         className="hidden"
-        onChange={(e) => void importTxf(e)}
+        onChange={(e) => void handleImportTxf(e)}
         aria-hidden
       />
 
