@@ -2893,3 +2893,57 @@ Neither scanner was weakened: no secret-scan allowlist, no disabled rule, no
 pattern change. Only `RE_EXCLUDES` gained the sha256 pin manifest, with the
 reason recorded next to it. Hashes above are final. `2cb9463` is the only
 commit that kept its original hash (it predates the fixture file).
+
+---
+
+## 2026-12-13 — Kilo Code Review findings on WP-02 PR #6 (head `3327ca9`)
+
+**Kilo Code Review bot result (completed 2026-12-13, head `3327ca9`): 6 issues found, 0 CRITICAL, 3 WARNING, 3 SUGGESTION — Recommendation: Address before merge.**
+
+### Kilo findings and dispositions
+
+| ID | File | Line | Severity | Finding | Disposition | Commit |
+|---|---|---|---|---|---|---|
+| K1 | `clearfile/lib/ai/settings.dart` | 223 | WARNING | `schemaVersion` mutated to 3 before `fromJson` defeats the legacy `sendReturnContext` reset to opt-in (grandfathered-consent, ADV-LEGAL Stage-1) | FIXED: capture schema-less state BEFORE rewriting version; parse with the pre-mutation map so fromJson still resets sharing | `3327ca9` |
+| K2 | `clearfile/lib/ai/settings.dart` | 210 | WARNING | Valid-JSON non-Map content (array/string/number) is neither purged nor rewritten; key bytes can remain on disk indefinitely | FIXED: add `else` branch replacing non-Map JSON with a keyless v3 payload (same as corrupt-file path) | `3327ca9` |
+| K3 | `clearfile/test/privacy_test.dart` | 296 | WARNING | Corrupt-file assertion checks absence of `AIzaSYNTHETIC-corrupt-0008`, a token never written to the fixture (actual token: `eeee-corrupt-google-0008`) | FIXED: assertion now checks the token actually written | `3327ca9` |
+| K4 | `clearfile/test/privacy_test.dart` | 261 | SUGGESTION | Export-envelope test never injects the asserted token; assertion is tautological (the codec only encodes TaxReturnData, which has no key fields) | FIXED: replaced with structural no-key-field guard walking the JSON tree and asserting zero key-like field names | `3327ca9` |
+| K5 | `clearfile/test/privacy_test.dart` | 136 | SUGGESTION | Case-sensitive `PLAINTEXT` check misses lowercase disclosure wording ("any plaintext file") | FIXED: assertion now affirmatively checks for the lowercase phrase "any plaintext file" in the disclosure | `3327ca9` |
+| K6 | `scripts/check_pub_supply_chain.mjs` | 102 | SUGGESTION | OSV `fetch` has no timeout/abort signal; malformed `results` payload dereferenced without a shape guard | FIXED: added 30s `AbortSignal.timeout` and payload shape validation (array length match) before dereferencing | `3327ca9` |
+
+### Regression tests added (pinning the two fixed purge defects)
+
+| Test | Purpose | Commit |
+|---|---|---|
+| `a schema-less legacy file never revives sendReturnContext` | K1 fix verification: schema-less file must reset `sendReturnContext` to opt-in, not inherit the stale true value | `3327ca9` |
+| `a valid-JSON non-Map settings file is replaced by a keyless v3 payload` | K2 fix verification: JSON array/string/number is replaced by keyless v3, key bytes purged | `3327ca9` |
+
+### D19 test count update
+
+| Item | Before | After |
+|---|---|---|
+| Declared Dart tests (static declarations) | 134 (117 hand-written + 17 golden) | 136 (119 hand-written + 17 golden) |
+| README test-table row | 134 | 136 |
+| README run-block count | 134 | 136 |
+| STATE.md green count | 134/134 | 136/136 |
+
+All three pins now match the 136 declared tests (119 hand-written + 17 golden fixtures). The harness_check D19 self-check passes on all three.
+
+### Independent delta review + Kilo synthesis
+
+The independent delta review (session `ses_d9374e9d6ffe0tRRwExUqzDB70`, verdict PROCEED-WITH-CONDITIONS, 4 conditions, all closed at commits `47b8ea6`/`f61c2cf`) and the Kilo Code Review (6 issues, all addressed at `3327ca9`) together satisfy the implementation-review requirements for G-S4-02. No blocking finding from either review; Kilo's "Address before merge" recommendation is satisfied by the fixes above.
+
+### G-S4-02 merge-time gate status (after Kilo fixes)
+
+| Prerequisite | Status | Evidence |
+|---|---|---|
+| AC-10(a)–(e) green | SATISFIED | Tests on PR CI; local re-run `3327ca9` |
+| Hygiene 8/8 on merge head | SATISFIED | All 8 required checks green on `3327ca9` |
+| Independent implementation review | SATISFIED | Independent delta review (4/4 conditions closed) + Kilo review (6/6 findings addressed) |
+| Condition references with commit refs | SATISFIED | This CONSENSUS.md ledger |
+| Branch protections | ACTIVE | Required status checks (8), conversation resolution, strict up-to-date |
+| Owner merge decision | VALID | This directive (conditional approval) |
+
+---
+
+**Next step (per this directive):** re-fetch PR state, verify all required checks are green on the final head, verify the exact diff remains authorized, then merge with expected-head-SHA protection. No admin override.
