@@ -27,6 +27,12 @@
 #     provenance classes; the N1/N2-exit reviewer reports (reports are
 #     never edited after filing, ROLES.md); clearfile/.metadata's
 #     Flutter-tool revision ids;
+#   - scripts/pub_supply_chain_allowlist.json — the WP-02 (2026-12-13)
+#     supply-chain pin manifest: one pub.dev archive sha256 per hosted
+#     dependency, i.e. the same class as the lockfile exclusions above
+#     (the gate fails closed if any pinned sha256 stops matching the
+#     lock). Added with the manifest itself; no other change to this
+#     guard's patterns;
 #   - .github/workflows/*.yml — the SHA-pinned third-party ACTIONS class
 #     (supply-chain pins, benign; measured at the T4 gate: the ONLY
 #     full-tree >=32-hex hits outside the re-research set).
@@ -78,6 +84,7 @@ RE_EXCLUDES=(
   ':(exclude)fixtures/palette/README.md'
   ':(exclude)fixtures/palette/cases.json'
   ':(exclude)scripts/palette_tool/test/generate_palette_fixtures.dart'
+  ':(exclude)scripts/pub_supply_chain_allowlist.json'
   ':(exclude)harness/adversarial/reports/2026-11-26-n1exit-engineering.md'
   ':(exclude)harness/adversarial/reports/2026-11-26-n1exit-security.md'
   ':(exclude)harness/adversarial/reports/2026-11-26-n2exit-legal.md'
