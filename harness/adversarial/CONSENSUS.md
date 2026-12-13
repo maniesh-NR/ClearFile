@@ -2827,56 +2827,69 @@ appended at PR closeout on branch `wp-02/od-s2-01-credential-fix`):
   in the same PR, pinned by the disclosure tests.
 
 **WP-02 condition application — commit references (branch
-`wp-02/od-s2-01-credential-fix`, base `82dd3a6c9f653e4a9bcb84cde64bc9a497c3bd9d`):**
+`wp-02/od-s2-01-credential-fix`, base `82dd3a6c`):**
 
 - `2cb9463` — governance: owner rulings A0–A4b recorded append-only
   (DECISIONS.md) + this CONSENSUS entry → SEC-1 / LEGAL-8 / ENG-1 / PROD-1,
   G-S4-01, MO-1/MO-2.
-- `b2b17f3` — web S-2 interim: store v3, migrate deletes legacy key fields,
+- `71cd639` — web S-2 interim: store v3, migrate deletes legacy key fields,
   partialize drops them; settings.tsx disclosure → SEC-3 / MO-4 (web),
-  LEGAL-2 (web), AC-10(a)/(b)/(c) web tests wired in `9ee975d`.
-- `ee09ee7` — native S-1: flutter_secure_storage on non-web, toJson omits
+  LEGAL-2 (web), AC-10(a)/(b)/(c) web tests wired in `9470e79`.
+- `c744634` — native S-1: flutter_secure_storage on non-web, toJson omits
   keys, load purges legacy plaintext at schemaVersion 3, no plaintext
   fallback; disclosure copy + UI comments; allowBackup=false; pubspec +
   lock pins; privacy_test.dart extended → SEC-3/MO-4 (native), SEC-4,
   LEGAL-1/2 (native), AC-10(a)/(b)/(c)/(d) native tests.
-- `9ee975d` — fail-closed pub supply-chain gate + allowlist (78 hosted
+- `9470e79` — fail-closed pub supply-chain gate + allowlist (78 hosted
   packages, licenses detected from sha256-pinned archives, OSV clean
   2026-12-13) in the hygiene suites job, same PR as the dependency →
   SEC-2 / LEGAL-1; wires `scripts/store_privacy_test.mjs` → AC-10(e) input.
-- `ff30547` — SECURITY.md posture update → LEGAL-2 (docs).
-- `b1085e4` — store privacy suite hardened (local tsc fallback; hydration
+- `0bce527` — SECURITY.md posture update → LEGAL-2 (docs).
+- `f4868ca` — store privacy suite hardened (local tsc fallback; hydration
   awaited; zustand v5 write-back-on-migrate pinned).
-- `d656459` — independent delta review (session `ses_d9374e9d6ffe0tRRwExUqzDB70`,
+- `47b8ea6` — independent delta review (session `ses_d9374e9d6ffe0tRRwExUqzDB70`,
   verdict PROCEED-WITH-CONDITIONS) conditions 1–4 applied: unconditional
   migrate purge + merge() strip + forced write-back on web; atomic writes +
   containsKey purge + corrupt-file sanitize on native; both suites extended.
-  Local re-run after the fix: store privacy suite 17/17 PASS, pub gate 158
-  checks PASS.
-- `5d89b86` — defect found during local verification of the forced write-back:
+- `f61c2cf` — defect found during local verification of the forced write-back:
   zustand v5's `toThenable` runs the first hydration chain synchronously
   during module evaluation, so `onRehydrateStorage` referenced `useClearFile`
   before assignment (throw swallowed → `hasHydrated` never true). Write is now
   deferred with `queueMicrotask`; purge-on-load guarantee unchanged.
+- `768fc00` — this condition-to-commit table appended.
+- `8c6e94f` — harness bookkeeping: declared Dart total 126 → 134
+  (117 hand-written + 17 golden) after the 8 new privacy tests — the D19
+  self-check pins README and STATE.md to the static declarations.
+- `d37426d` — RE-tooling guard fix: the synthetic markers in
+  `scripts/store_privacy_test.mjs` were AIza-shaped and matched the repo's own
+  TOKEN_PATTERNS; they are now low-entropy and not credential-shaped, and
+  `scripts/pub_supply_chain_allowlist.json` (a sha256 pin manifest — the
+  lockfile class) joins RE_EXCLUDES with its provenance recorded in the
+  guard's header.
 
-Local verification 2026-12-13 (final): `node scripts/check_pub_supply_chain.mjs`
-exit 0 — 158 checks, 78 hosted packages, OSV clean; `node
-scripts/store_privacy_test.mjs` exit 0 — 17/17 checks (includes v2 key purge,
-hand-edited v3 blob stripped in memory AND purged on disk, non-key data kept,
-export shape = TaxReturnData); store tsconfig compile clean. Full `tsc
---noEmit` and `flutter analyze/test` run on the PR's CI (hygiene suites job) —
+Local verification 2026-12-13 (final, HEAD `d37426d` + this commit):
+`node scripts/check_pub_supply_chain.mjs` exit 0 — 158 checks, 78 hosted
+packages, OSV clean; `node scripts/store_privacy_test.mjs` exit 0 — 17/17
+checks (v2 key purge, hand-edited v3 blob stripped in memory AND purged on
+disk, non-key data kept, export shape = TaxReturnData); `scan_hex_guard.sh`
+clean; `gitleaks git 82dd3a6c..HEAD` 0 findings over 12 commits. Full `tsc
+--noEmit`, `flutter analyze` and `flutter test` run on the PR's CI —
 AC-10(e) / G-S4-02 merge-time.
 
-Branch-history note (2026-12-13): the first CI run on the WP-02 PR failed the
-gitleaks full-history scan on six `generic-api-key` hits — all synthetic
-markers in `clearfile/test/privacy_test.dart` that were shaped like real
-credentials (`AIza…` Google-shaped, `sk-or-…` OpenRouter-shaped). The markers
-were rewritten to deliberately low-entropy, non-credential-shaped values
-(`aaaa-fixture-google-0001`, `bbbb-legacy-openrouter-0004`, …) that can be
-neither mistaken for a live key nor matched by the entropy rule, and the
-feature branch was rebased so no commit in the PR range carries the old
-markers (`gitleaks git 82dd3a6c..HEAD`: 0 findings; 10 commits). The scan was
-NOT weakened and no allowlist was added. The commit hashes in this table are
-the post-rebase hashes (`2cb9463` and `b2b17f3` are unchanged — they never
-touched the fixture file). No merge occurred before or after the rebase; the
-PR remained open throughout.
+Branch-history note (2026-12-13). Two rewrites of this feature branch only —
+`main` was never touched, no merge ever occurred, the PR stayed open:
+
+1. gitleaks full-history failed on six synthetic markers in
+   `clearfile/test/privacy_test.dart` that were `AIza…`/`sk-or-…`-shaped. They
+   were rewritten to low-entropy, non-credential-shaped values
+   (`aaaa-fixture-google-0001`, `bbbb-legacy-openrouter-0004`, …) and the range
+   was rebased so no commit carries the old markers.
+2. The repo's RE-tooling guard then flagged the same class in
+   `scripts/store_privacy_test.mjs` (AIza-shaped) and the new
+   sha256 pin manifest. Markers rewritten as above; the manifest excluded as
+   the recorded lockfile-class pin file; the branch rebased once more.
+
+Neither scanner was weakened: no secret-scan allowlist, no disabled rule, no
+pattern change. Only `RE_EXCLUDES` gained the sha256 pin manifest, with the
+reason recorded next to it. Hashes above are final. `2cb9463` is the only
+commit that kept its original hash (it predates the fixture file).
