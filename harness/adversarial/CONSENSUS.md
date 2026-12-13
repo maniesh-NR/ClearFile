@@ -3153,3 +3153,26 @@ and re-review; the exception does not convert into remediation retroactively.
 **Next step (per this gate):** implement WP-03 under the manifest, obtain an independent
 implementation review, re-run G-S4-02 on the WP-03 PR, publish the eligible PR with all
 required checks and protections intact, and stop at the mandatory owner merge decision.
+
+
+---
+
+### 2026-12-13 — G-S4-12 commit references (append-only binding of the authorization-time conditions)
+
+The authorization-time conditions of the G-S4-12 record above are now bound to their
+commits (WORKFLOW §2: every condition is *applied* — with commit references — or rebutted
+in writing).
+
+| Record | Commit | Content |
+|---|---|---|
+| Panel's four initial reports (filed before any consolidation) | `562b8d2` | `harness/adversarial/reports/2026-12-13-g-s4-12-{security,legal,engineering,product}.md` — verbatim, unedited |
+| G-S4-12 gate record + exception + scope manifest | `60fe721` | the G-S4-12 entry above; the SEC-5 WP-03-only disposition and its correction; the OD-005 WP-03 exception; the NEW-D1 activation; the condition ledger; `docs/governance/WP03_SCOPE_ACCEPTANCE.md`; the canonical appends to `DECISIONS.md`, `DEBT.md`, `ROADMAP.md`, `STATE.md`, `SESSION_LOG.md`, `PROJECT_MEMORY.md` |
+| DECISIONS.md byte restoration (the six em-dashes → their `f61c8e0` bytes) | `60fe721` | applied together with the gate record; `git diff f61c8e0..HEAD -- harness/memory/DECISIONS.md harness/adversarial/CONSENSUS.md` now reports **additions only** (115/0 and 206/0), and `git diff --check` is clean |
+| Owner's S8-WP03-R2 ruling (verbatim preservation copy) | preservation package | SHA-256 `869D220E49C5278F243A94E312BA7E4E3C5EEA2D8E1402D0E80BB8188E0A9907` |
+| Fresh non-secret branch-protection baseline (ADV-SEC condition 3) | preservation package | captured 2026-12-13T09:18:27Z; SHA-256 `90039549BE7F6F0323DA3EBFD94AF77483EC52F4D7FD18B00FA6C08A208A5B94` |
+
+**Authorization-time conditions: APPLIED** (SEC-1..5, LEGAL-1..5, ENG-1..5, PROD-1..6).
+**Implementation-time, merge-time and future-standing conditions: OPEN** and remain tracked
+in the ledger above; they are closed only by the events named there (implementation
+commit references, the independent implementation review, the fresh G-S4-02 re-run, the
+merge record, and the WP-03 closure append).
