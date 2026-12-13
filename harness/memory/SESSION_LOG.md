@@ -2852,3 +2852,53 @@ posture stands: maintenance-only on the frozen program; nothing is owed.
 **Open questions:** unchanged from 2026-12-02 — D30's PAT-rotation item (owner-side) and the action-pin Node-20 deprecation note (a future pin-refresh decision).
 
 **Next step:** unchanged — the owner merges PR #1 (validated; it needs a branch update first under strict protection — the UI's "Update branch" or @dependabot rebase, then the 8 required checks re-run green) or directs otherwise; the T4 session-1 continuation (the REA/Ghidra bench + the slice imports) remains the standing next working session.
+
+
+## 2026-12-13 (the S8-WP03-R2 continuation) - the owner's D30 exception recorded, the real G-S4-12 panel convened and PASSED, NEW-D1 activated for WP-03 only
+
+**What was done.** (1) Resumed from `checkpoint-01-d30-od-s2-12-disposition-20261213T082444Z`;
+verified the live remote `main` (`f61c8e0f976761faad3fc3e1462d457e927ddd41`), the
+production tree untouched (`ce03cc1d` + 21 untracked), the charter SHA-256 MATCH
+(`43287AAD...A6B7B`), and the branch-protection state (8 required checks, strict,
+conversation resolution, 0 approvals, force-push/deletions blocked, `enforce_admins`
+disabled). (2) Recorded the owner's S8-WP03-R2 D30/OD-S2-12 ruling append-only in
+`DECISIONS.md` + `CONSENSUS.md` (`7cf0196`): D30-1..4 deferred/retained, **D30 explicitly
+not remediated**, the exception scoped to WP-03 only, all other gates preserved. (3)
+Convened the real four-role G-S4-12 panel - four concurrent isolated sessions (ADV-SEC,
+ADV-LEGAL, ADV-ENG, ADV-PROD) with no cross-visibility; consensus computed only after
+all four returned; the four initial reports filed unedited before any consolidation
+(`562b8d2`). (4) All four reviewers returned **PROCEED-WITH-CONDITIONS (48 conditions,
+unanimous, no BLOCK)**; the governance finding is that D30-1..4 and OD-S2-12 are
+owner-deferrable requirements whose SEC-5 enforcement needs this renewed review - **no
+charter amendment is required**. (5) Applied the authorization-time conditions: the exact
+SEC-5 WP-03-only disposition (SEC-5 stays OPEN for releases/tags/other exits; no expiry
+claimed; D30 stays open), the separate narrow OD-005 WP-03 exception (CSV/WP-04 excluded),
+the scope + acceptance manifest (`docs/governance/WP03_SCOPE_ACCEPTANCE.md`), the GAP-07
+limit (CAP-006/007/008 only), the acceptance matrix (A1-A13), the implementation seam (a
+Dart format adapter; **no** Flutter-core binding), the fresh protection baseline, and the
+canonical-record appends. (6) Corrected a record-integrity defect found independently by
+all four reviewers: `7cf0196` had normalized six em-dashes to hyphens inside the
+pre-existing WP-02 ruling; the six characters were restored to their exact `f61c8e0`
+bytes and the correction was recorded append-only - both governance files now diff
+against `f61c8e0` as **additions only**.
+
+**Decisions.** NEW-D1 is activated for WP-03 only; the D30/OD-S2-12 exception is
+accepted for that bounded window and expires at WP-03 closure; OD-005 gets its own narrow
+WP-03-only exception; "GAP-07 closed" is recorded as "closed per the recorded WP-03
+limit"; the implementation route is a Dart format adapter verified against the core
+(no G-T5-class binding); the session's closing backup is the feature-branch push + PR
+(never a direct `main` push), recorded as an explicit exception to WORKFLOW 1.
+
+**Open questions.** D30 remains an outstanding administrative risk (PAT rotation/scope/
+expiry deferred by explicit owner decision; the actual expiry state is owner-attested as
+retained and is not independently verifiable). The root charter's own header still says
+"provisional draft" while the adoption record ratified the same SHA-256 text as v1.0 -
+a metadata reconciliation for a separately authorized append-only pass, explicitly outside
+WP-03 (ENG condition 10). The implementation-time and merge-time panel conditions remain
+open and are tracked in the G-S4-12 condition ledger.
+
+**Next step.** Implement WP-03 under the manifest (Flutter TXF export, Flutter
+exchange-container write, NW TXF-import UI, the bridge-suite parity groups), prove the
+acceptance matrix, obtain an independent implementation review, re-run G-S4-02 for
+WP-03, publish the eligible PR with all eight required checks green and the protections
+intact, and stop at the mandatory owner merge decision.

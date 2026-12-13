@@ -1,6 +1,6 @@
 # Current state (snapshot)
 
-**Updated:** 2026-12-03 LATEST (the hardening verification close-out
+**Updated:** 2026-12-13 LATEST - the WP-03 authorization session (the owner’s D30 exception recorded, the real G-S4-12 panel PASSED, NEW-D1 activated for WP-03 only); the 2026-12-13 entry is at the END of this file, and the earlier snapshots follow below in date order. (the hardening verification close-out
 session: ALL FIVE hardening Executions re-verified LIVE per the task's
 own never-assume rule — branch protection REST-GET 200 with every
 recorded field (the 8 exact hygiene check names required, strict,
@@ -462,3 +462,38 @@ oracle; bug/security fixes with regression tests; format-guard
 compliance in the core's envelope codec; dependency security bumps —
 nothing else without a new owner directive (T4 is the owner-funded
 exception, behind its own gate).
+
+
+---
+
+## 2026-12-13 — WP-03 authorization state (NEW-D1 active for WP-03 only)
+
+- **Baseline:** remote `main` = `f61c8e0f976761faad3fc3e1462d457e927ddd41`; the
+  original production tree is untouched (`ce03cc1d` + 21 untracked research files); the
+  ratified charter is byte-for-byte unchanged (SHA-256
+  `43287AAD0AB36122C3C81E14CDF1E6F3D1C4A960E0714101CF7F1BAEE14A6B7B`).
+- **Branch protection (re-verified 2026-12-13T09:18:27Z, non-secret fields only):** 8
+  required status checks (exact hygiene job names), strict up-to-date = true, conversation
+  resolution = true, required approving reviews = 0, force-pushes = blocked, deletions =
+  blocked, `enforce_admins` = **disabled** (the owner's deliberate posture; unchanged).
+- **D30:** **OPEN.** Rotation, permission reduction and expiry changes deferred by
+  explicit owner decision (2026-12-13); `enforce_admins` verified disabled; the residual
+  administrative risk is accepted for the bounded WP-03 window only - **not remediated**.
+  The actual expiry state is owner-attested as retained and is not independently
+  verifiable; no expiry is claimed.
+- **SEC-5:** satisfied for the single WP-03 NEW-D1 authorization by the reviewed,
+  recorded exception; **remains open** for G-S4-09 release activity, any tag activity,
+  every other NEW-D1 freeze exit, and future credential-security requirements.
+- **G-S4-12:** **PASSED** - four real isolated reviewers (ADV-SEC / ADV-LEGAL / ADV-ENG /
+  ADV-PROD), unanimous PROCEED-WITH-CONDITIONS, 48 conditions, no BLOCK; the four initial
+  reports are filed unedited; the gate record and condition ledger are in
+  `harness/adversarial/CONSENSUS.md`.
+- **NEW-D1:** **active for WP-03 only** (Flutter TXF export, Flutter ClearFile
+  exchange-container write, NW TXF-import UI, bridge-suite parity). The scope, contracts,
+  implementation route, acceptance matrix A1-A13 and stop conditions are in
+  `docs/governance/WP03_SCOPE_ACCEPTANCE.md`. Not a blanket freeze exit.
+- **Still excluded:** every other work package, G-T5, T4 Session 2 (NOT AUTHORIZED),
+  D4 (UNSATISFIED), releases/tags/versions, platform retirement, architecture migration,
+  proprietary-format writing/decryption, and any repository-security-setting change.
+- **Next:** implement WP-03, independent implementation review, G-S4-02 re-run for
+  WP-03, publish the eligible PR, stop at the owner merge decision.

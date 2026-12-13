@@ -959,21 +959,21 @@ for WP-02 only**:
 > lift, no other WP, no engine/FFI/envelope/ABI change, no non-demo-use
 > claim, no release, no version bump."
 
-This is a **narrow exception to OD-005 and D12 for WP-02 only** - not a
+This is a **narrow exception to OD-005 and D12 for WP-02 only** — not a
 general freeze exit, migration, feature, or release authorization. D12's
 secure-storage stretch item is thereby brought in scope for WP-02 only.
 Companion rulings recorded the same day (S6-WP02 preservation package,
-`assessment/02-owner-decisions-recorded.md`): **A0 APPROVED** - the four
+`assessment/02-owner-decisions-recorded.md`): **A0 APPROVED** — the four
 isolated single-model S5 reviewer sessions are accepted for binding decision
 purposes, the single-model limitation preserved in the permanent review
 record (CONSENSUS.md 2026-12-13 entry), no counsel requirement and no
 substantive reviewer condition waived, MO-1 resolved accordingly; **A2
-ATTESTATION DEFERRED** - D30 PAT rotation/revocation obligations retained,
+ATTESTATION DEFERRED** — D30 PAT rotation/revocation obligations retained,
 outstanding, does not block WP-02, continues to gate broader freeze
-exits/releases; **A3 APPROVED within documented scope** - append-only doc
-pass, executed separately from WP-02; **A4a APPROVED WITH CONDITIONS** -
+exits/releases; **A3 APPROVED within documented scope** — append-only doc
+pass, executed separately from WP-02; **A4a APPROVED WITH CONDITIONS** —
 scaffold pruning in principle only, separate future WP, never in WP-02;
-**A4b APPROVED** - iOS doc correction only, documentation WP, no iOS build
+**A4b APPROVED** — iOS doc correction only, documentation WP, no iOS build
 or target. OD-005 otherwise unchanged; the maintenance freeze stands.
 
 ---
@@ -1004,3 +1004,89 @@ or target. OD-005 otherwise unchanged; the maintenance freeze stands.
 **Verification:** `enforce_admins` status confirmed **disabled** via GitHub API `GET /repos/maniesh-NR/ClearFile/branches/main/protection/enforce_admins` (2026-12-13).
 
 **Preservation:** This exception is recorded append-only in both `DECISIONS.md` and `CONSENSUS.md`. The ratified charter (`PROJECT_CHARTER.md`) remains byte-for-byte unchanged (SHA-256 `43287AAD0AB36122C3C81E14CDF1E6F3D1C4A960E0714101CF7F1BAEE14A6B7B`).
+
+---
+
+## Record-integrity correction (append-only) — `7cf0196` dash normalization — 2026-12-13
+
+**What happened.** Commit `7cf0196` appended this session's D30/OD-S2-12 exception to this
+file and to `harness/adversarial/CONSENSUS.md`, but it also normalized six em-dash
+characters ("—") to ASCII hyphens ("-") in the pre-existing WP-02 ruling paragraph — the
+lines beginning "This is a **narrow exception to OD-005 and D12 for WP-02 only** — not a…",
+"…**A0 APPROVED** — the four…", "…**ATTESTATION DEFERRED** — D30 PAT rotation…",
+"…**A3 APPROVED within documented scope** — append-only doc…", "…**A4a APPROVED WITH
+CONDITIONS** — scaffold pruning…", and "…**A4b APPROVED** — iOS doc correction…".
+
+**Why it is recorded here.** The `7cf0196` entry stated that the exception was "recorded
+append-only in both `DECISIONS.md` and `CONSENSUS.md`". For `CONSENSUS.md` that was
+literally true (29 additions, 0 deletions). For this file it was not literally true
+(35 additions, 6 deletions — the six dash substitutions). The substitutions were
+non-semantic: no word, disposition, date, decision, or scope changed, and the original
+bytes remain recoverable at parent `f61c8e0`.
+
+**Remediation (forward; no history rewrite).** The six characters were restored to their
+exact `f61c8e0` bytes in the commit that follows the panel's filing of the four initial
+G-S4-12 reports (`562b8d2`). No prior record was semantically edited, no history was
+rewritten, and no force-push was used. After the restoration,
+`git diff f61c8e0..HEAD -- harness/memory/DECISIONS.md` shows **additions only (0
+deletions)**, and `harness/adversarial/CONSENSUS.md` likewise (29 additions, 0 deletions).
+
+**Found by:** the G-S4-12 panel independently — ADV-SEC, ADV-LEGAL, ADV-PROD and ADV-ENG
+each identified the substitution from `git diff`; the orchestrator independently verified
+it against `f61c8e0` before restoring. This correction does not mark D30 remediated, does
+not discharge SEC-5, and changes no prior decision.
+
+---
+
+## NEW-D1 effective — WP-03-only scoped development authorization (G-S4-12 PASSED) — 2026-12-13
+
+**Decision.** NEW-D1 is **activated for WP-03 only**. WP-03 is the single authorized work
+package under the narrowly scoped Scenario 2 development programme: TXF export +
+ClearFile exchange-container write parity in Flutter, and the NW TXF-import UI. The
+G-S4-12 gate (real four-role panel: ADV-SEC, ADV-LEGAL, ADV-ENG, ADV-PROD) returned
+**unanimous PROCEED-WITH-CONDITIONS — no BLOCK**, and the conditions are applied in
+`harness/adversarial/CONSENSUS.md` (G-S4-12 entry, 2026-12-13). The panel's four initial
+reports were filed unedited at `562b8d2` before any consolidation.
+
+**Exception fields (charter §§8.3/15.3 — an exception must identify each of these):**
+
+| Field | Value |
+|---|---|
+| Exact requirement | SEC-5 (recorded owner PAT attestation before any NEW-D1 freeze exit, G-S4-09 release, or tag activity) and the open owner-side D30/OD-S2-12 PAT-hygiene checklist (rotation, permission reduction, expiry, `enforce_admins` decision, attestation record) |
+| Scope | NEW-D1 activation for **WP-03 only** (OP-1 Flutter TXF export, OP-2 Flutter ClearFile exchange-container write, OP-3 NW TXF-import UI, OP-4 bridge-suite parity) — see `docs/governance/WP03_SCOPE_ACCEPTANCE.md` |
+| Duration | From this record until **WP-03 closure** (merge or abandonment of the authorized WP-03 PR); coextensive with the WP-03 development authorization; no carry-forward |
+| Evidence | Owner ruling S8-WP03-R2 (verbatim preservation copy, SHA-256 `869D220E49C5278F243A94E312BA7E4E3C5EEA2D8E1402D0E80BB8188E0A9907`); the four G-S4-12 reports (SHAs in the CONSENSUS entry); the non-secret branch-protection baseline captured 2026-12-13T09:18:27Z (`evidence/protection-baseline-2026-12-13.json`); the scope/acceptance manifest |
+| Residual risk | The owner's existing PAT is retained with its recorded profile (Contents:RW; Actions read/write; repository-settings mutation) and its existing expiry configuration; `enforce_admins` remains disabled (API-verified 2026-12-13). Theft of that credential means full-repository, CI **and** repository-settings compromise; the compensating controls cannot contain an admin-equivalent credential. **This is a deferred, accepted administrative risk — not technical remediation.** |
+| Approving authority | The project owner (charter §§8.1/8.3, 15.1/15.3), by the S8-WP03-R2 ruling of 2026-12-13, whose §7 reaffirms the scoped authorization and whose §3 forbids falsely recording rotation/revocation/permission-reduction/expiry modification |
+| Review / exit conditions | Retrospective review is **immediate and mandatory** on: WP-03 closure (the exception expires there); any change to PAT permissions, PAT expiry, or the repository-protection state; any evidence of credential compromise or disclosure; any scope or duration extension; or any use of the exception outside this WP-03 window. A scope/duration extension requires a **new explicit owner exception plus a renewed gate review**. |
+
+**Classification of the deferred items (the owner's §3 distinction).**
+
+| Item | Class | Disposition |
+|---|---|---|
+| D30-1 PAT rotation | (a) owner-revisable/deferrable + (b) renewed independent review required | Deferred by explicit owner decision; **not performed**; D30 remains open |
+| D30-2 permission reduction | (a) + (b) | Deferred by explicit owner decision; **not performed**; D30 remains open |
+| D30-3 expiry configuration | (a) + (b) | Retained by explicit owner decision; the **actual expiry state is owner-attested as "retained" and is not independently verifiable** without handling a credential value — it is therefore recorded as *not established*, and **no expiry is claimed to have been set**; D30 remains open |
+| D30-4 administrator-enforcement configuration | (a) + (b) | Retained; **actual state verified disabled** via the GitHub branch-protection API on 2026-12-13; no repository security setting was changed |
+| OD-S2-12 PAT attestation checklist | (b) reviewer condition whose WP-03 trigger is satisfied by this reviewed, recorded exception | Checklist **not discharged**; satisfied for this one authorization only by the exception below; SEC-5 otherwise unchanged |
+| SEC-5 | (b) reviewer condition | WP-03-only trigger satisfied by this exception; **remains open** for every other NEW-D1 freeze exit, G-S4-09 release, and tag activity |
+| OD-005 maintenance freeze | binding current posture with a prescribed change path (§1.4) | Narrow **WP-03-only** exception recorded in `CONSENSUS.md`; **not** a blanket freeze exit; the freeze otherwise stands |
+
+**No category-(c) item was found.** None of D30-1..4, OD-S2-12, SEC-5 or the OD-005
+exception requires a charter amendment: the charter itself supplies the exception
+procedure, and the ratified `PROJECT_CHARTER.md` remains byte-for-byte unchanged
+(SHA-256 `43287AAD0AB36122C3C81E14CDF1E6F3D1C4A960E0714101CF7F1BAEE14A6B7B`).
+
+**Not waived by this record.** Release or tag requirements · branch protection · the eight
+required CI checks · independent implementation review · security acceptance criteria ·
+expected-head-SHA merge protection · future credential-security requirements (SEC-5, D30)
+· GPL-3.0-only · demo/non-filing limitations · T4 Session 2 NOT AUTHORIZED · D4 UNSATISFIED ·
+clean-room limits · the original working tree and historical evidence.
+
+**Operational exception recorded for this session (ADV-SEC condition 4).** WORKFLOW §1's
+closing backup pushes `origin/main` directly, and `scripts/sandbox_backup.sh` refuses any
+branch other than `main`. During the WP-03 window that would bypass the reviewed-PR and
+expected-head-SHA controls, so it is **not** run against `main`: this session publishes via
+the feature branch `wp-03/od-s2-03-interop-parity` and a pull request, and merges only the
+reviewed expected head through the normal protected path. The exception is recorded here
+rather than silently omitted, and it ends with the WP-03 window.

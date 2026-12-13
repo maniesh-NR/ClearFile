@@ -228,3 +228,48 @@ MaterialDynamicColors roles) verified by the palette differential corpus
 translation entry; consumed by the Linux app's theme.
 | D45 | ADV-LEGAL N6-exit (2026-11-27) | The first-conveyance LICENSES-manifest trigger is lit: the NEXT tag (even a v1.x patch) owes the web manifest — three rows: the palette module (Apache-2.0, embedded in the .wasm), the statically-linked Rust std (**MIT OR Apache-2.0** — the /MT precedent, first Rust binary with a real distribution path), and the carried MIT shadcn set; the GPL §6 same-tag `--locked` discipline (the .wasm is built from the tagged checkout). | **ENFORCEMENT LANDED 2026-11-28** (the Stage-2 exit gate, ADV-LEGAL's condition 1): the manifest is a tracked file (`LICENSES-web.md` — the three rows + the same-tag `--locked` discipline), and the release job FAILS CLOSED without it and ships it as a release asset — the duty can never be silently missed; what remains is only the first actual tag consuming it (automatic now) |
 | D46 | ADV-LEGAL/PROD N6-exit (2026-11-27) | The release.yml `nextjs-web` job is STALE-BY-DESIGN after the N6 wasm serving: LEGAL's live build probe DISPROVED the fail-LOUD expectation — `npm run build` is GREEN without the .wasm, so a tag would ship a GREEN-built tar.gz whose app cannot boot (the fetch 404s). The protection is the recorded NO-TAG constraint until the web-asset rework (the pre-ruled form: the job's wasm-build steps in LEGAL's narrow shape + the harness_check variant-guard flip in the same commit) — an owner decision at the v2.0.0-GA rework or earlier | **DONE 2026-11-28** (owner-ordered "do that small rework now"): LEGAL's narrow form landed exactly — the wasm steps (the fail-closed rustc >= 1.95 guard + `rustup target add wasm32-unknown-unknown` + the `--locked` wasm32 build + the copy into `public/clearfile-core.wasm` + the import-empty guard) live in the `nextjs-web` job ONLY, and the bundle step gained a fail-closed tar-listing assertion (the boot asset must be IN the tarball — the GREEN-THROUGH-BROKEN class is structurally dead); the harness_check variant guard flipped in the SAME commit to the references-confined-to-nextjs-web state (0 matches outside the job, the confined steps present); locally verified end-to-end (the pinned-toolchain wasm build → public/ → import-empty ok → `npm run build` green WITH the asset → the tar listing carries `standalone/public/clearfile-core.wasm`). D45's LICENSES manifest remains owed at the first tag; the no-tag constraint's rationale is discharged (a tag is again the owner's ordinary decision) |
+
+
+---
+
+## 2026-12-13 — D30 annotation (append-only): the owner deferred the PAT-hygiene acts; D30 stays OPEN
+
+The D30 row above still carries its 2026-12-02 wording ("PAT rotation: STILL
+owner-side - no ruling received"). That is no longer the whole truth, so this
+dated annotation records the newer state **without editing the row**.
+
+**Owner ruling S8-WP03-R2 (2026-12-13).** The owner explicitly decided **not** to rotate,
+revoke, replace, or modify the existing GitHub personal access token at this time; the
+existing PAT configuration is retained; the residual risks (permissions, expiry
+configuration, administrator privileges) are acknowledged; and a formally recorded
+exception to the D30/OD-S2-12 prerequisite was requested for the scoped NEW-D1
+development authorization (WP-03 only). No PAT value was requested, displayed,
+transmitted, modified, or preserved.
+
+| Item | Disposition | State |
+|---|---|---|
+| D30-1 PAT rotation | Deferred by explicit owner decision | **NOT performed**; open |
+| D30-2 permission reduction | Deferred by explicit owner decision | **NOT performed**; open (recorded profile: Contents:RW; Actions read/write; repository-settings mutation) |
+| D30-3 expiry configuration | Retained by explicit owner decision | **NOT modified**; the actual expiry state is owner-attested as "retained" and is **not independently verifiable** without handling a credential value - recorded as *not established*; **no expiry is claimed to have been set**; open |
+| D30-4 administrator-enforcement configuration | Retained by explicit owner decision; actual state verified | `enforce_admins` **disabled** (GitHub branch-protection API, 2026-12-13); no repository security setting was changed; open |
+| OD-S2-12 PAT attestation checklist | Owner requests acceptance of the documented residual administrative risk through the applicable governance exception procedure | Checklist **not discharged**; satisfied for the single WP-03 NEW-D1 authorization by the reviewed exception recorded in `adversarial/CONSENSUS.md` (G-S4-12, 2026-12-13) |
+
+**Risk and scope.** The residual administrative risk is accepted for a bounded,
+WP-03-only development window: theft of the owner's existing PAT means full-repository,
+CI **and** repository-settings compromise (WORKFLOW 5). The compensating controls do not
+contain an admin-equivalent credential. **This is a deferred, accepted administrative
+risk - not technical remediation.** D30 remains an outstanding administrative risk and
+is **not discharged**.
+
+**Review / exit.** The exception expires at WP-03 closure (merge or abandonment of the
+authorized WP-03 PR) and cannot be extended without a new explicit owner exception and a
+renewed gate review. Retrospective review is immediate on: WP-03 closure; any change to
+PAT permissions, PAT expiry, or the repository-protection state; any evidence of
+credential compromise or disclosure; or any scope extension. SEC-5 remains fully in force
+for G-S4-09 release activity, any tag activity, every other NEW-D1 freeze exit, and future
+credential-security requirements.
+
+**Standing consequences.** Rotation of the PAT remains the real mitigation and remains
+owner-side. Branch protection on `main` (8 required checks, strict up-to-date, conversation
+resolution, force-push/deletions blocked) and the other compensating controls stay
+mandatory; they are not waived by this annotation.

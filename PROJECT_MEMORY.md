@@ -199,12 +199,12 @@ final one:**
 From the repo root (`export PATH="$PWD/tools/flutter/bin:$PATH"` first;
 after a recycle run `bash scripts/fetch_flutter_sdk.sh`):
 
-    cd clearfile && flutter analyze && flutter test    # 115/115 (98 + 17 golden)
+    cd clearfile && flutter analyze && flutter test    # 136/136 (119 + 17 golden)
     cd .. && npx tsc --noEmit                          # exit 0
     node scripts/txf_taxfile_test.mjs                  # 11/11 groups
     node scripts/web_parity_test.mjs                    # 17/17 fixtures
     python3 scripts/verify_golden_fixtures.py          # 17/17
-    python3 scripts/web_smoke.py                       # 6/6
+    python3 scripts/flutter_web_smoke.py               # Flutter web smoke (successor to the retired web_smoke.py)
     python3 scripts/test_re_tools.py                   # 23/23 (Stage-2 RE tools)
     python3 scripts/check_binary_blobs.py              # clean (28 allow-listed)
     python3 scripts/lint_format_specs.py               # N/N clean
@@ -467,3 +467,32 @@ STATE.md sync → PROJECT_MEMORY.md zero-noise update →
  7 files changed, 141 insertions(+), 12 deletions(-)
 ```
 
+
+
+## WP-03 active playbook (2026-12-13 — NEW-D1 active for WP-03 only)
+
+The authorized contract is `docs/governance/WP03_SCOPE_ACCEPTANCE.md` (operations and
+surfaces, format contracts, implementation route, acceptance matrix A1-A13, stop
+conditions). Verify in this order; each command's contract is recorded there.
+
+    node scripts/txf_taxfile_test.mjs       # bridge suite incl. the new wp03-* groups
+    node scripts/wasm_parity_test.mjs       # unchanged, must stay green
+    npx tsc --noEmit                        # web type-check (NW TXF-import UI)
+    cd clearfile && flutter analyze && flutter test   # Dart analyze + tests (new writers)
+    cargo test --manifest-path core/Cargo.toml && cargo test --manifest-path core-ffi/Cargo.toml
+    bash scripts/harness_check.sh           # D19 declared-test reconciliation
+
+**WP-03 verification commands (added 2026-12-13).** The Dart side adds the two writer
+modules and their tests; the bridge suite gains the `wp03-*` groups; the declared Dart
+test count, the README test-table row, the README run-block count and the STATE.md green
+count move together (D19). **Acceptance = the manifest's A1-A13** - most importantly A2/A3
+(FW-vs-core byte parity with pinned clocks) and A13 (no wall-clock dependency in any
+compared artifact).
+
+- **2026-12-13 (S8-WP03-R2)** — the owner's D30 exception recorded (D30 stays open; no
+  rotation/permission/expiry change claimed), the real G-S4-12 panel convened and PASSED
+  (unanimous PROCEED-WITH-CONDITIONS, 48 conditions), NEW-D1 activated for WP-03 only,
+  the scope + acceptance manifest published, and the `7cf0196` dash-normalization defect
+  corrected append-only (the six em-dashes restored to their `f61c8e0` bytes). Next:
+  implement WP-03, independent implementation review, G-S4-02 re-run, PR publication,
+  owner merge decision.

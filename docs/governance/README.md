@@ -29,6 +29,7 @@ The ratified charter governs and does not replace:
 - `docs/re-research/2026-12-03-tt-t4-evidence-ledger.md` — stable evidence identifiers and corrections.
 - `SECURITY.md` — private vulnerability-reporting and security-support policy.
 - `docs/return-format.md`, `docs/engine.md`, and `docs/formats/` — active format and engineering specifications.
+- `docs/governance/WP03_SCOPE_ACCEPTANCE.md` — the WP-03 scope, acceptance matrix and implementation contract (in force from the 2026-12-13 G-S4-12 gate record; NEW-D1 is active for WP-03 only).
 
 ## Precedence
 
