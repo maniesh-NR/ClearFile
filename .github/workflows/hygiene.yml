@@ -67,6 +67,7 @@ jobs:
         with:
           node-version: 'lts/*'
           cache: npm
+          cache-dependency-path: package-lock.json
       - run: flutter pub get
         working-directory: clearfile
       # WP-02 (OD-S2-01, SEC-2/LEGAL-1): fail-closed pub supply-chain gate —
