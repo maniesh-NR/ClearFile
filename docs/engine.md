@@ -87,7 +87,7 @@ NIIT thresholds (Form 8960 instructions): 200k single/HoH, 250k MFJ/QSS,
 1. **Unit tests** — `clearfile/test/calculator_test.dart` (19) and the
    parity suite hand-verify each rule at its breakpoints; every named
    parameter has a test that exercises it.
-2. **Shared golden fixtures** — `fixtures/tax/` (16 IRS-pinned
+2. **Shared golden fixtures** - `fixtures/tax/` (17 IRS-pinned
    `(TaxReturnData, TaxResult)` pairs, citation + derivation + tolerance
    per file): Tax Table rows, the instructions' own MFJ Tax-Table
    example, QDIVCG worksheet breakpoints (incl. the flat $300,000 MFS

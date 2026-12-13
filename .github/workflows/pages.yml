@@ -78,9 +78,31 @@ jobs:
           # release.yml's artifact uploads already work around.
           path: clearfile/build/web
 
+  smoke:
+    name: Flutter web boot verification (flutter_web_smoke.py)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: clearfile
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          playwright install chromium
+      - name: Run Flutter web smoke test
+        run: python3 ../scripts/flutter_web_smoke.py
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /home/runner/.cache/ms-playwright
+
   deploy:
     name: Deploy to GitHub Pages
-    needs: build
+    needs: [build, smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
