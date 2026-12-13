@@ -38,6 +38,12 @@ dependencies:
   path_provider: ^2.1.6
   http: ^1.6.0
   url_launcher: ^6.3.3
+  # WP-02 (OD-S2-01, S-1): API keys live in the platform secure credential
+  # store on native; the settings file never holds key material. Pinned to
+  # the version recorded in pubspec.lock and gated by
+  # scripts/check_pub_supply_chain.mjs (fail-closed license allow-list +
+  # sha256 pinning, SEC-2/LEGAL-1) in the same PR.
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:

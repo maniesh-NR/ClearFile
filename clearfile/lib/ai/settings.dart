@@ -2,6 +2,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../models/json_codec.dart';
 
 /// Which provider a model in the fallback chain belongs to.
@@ -66,14 +69,17 @@ const List<AiModelSpec> suggestedModels = [
   AiModelSpec(provider: AiProviderKind.openrouter, modelId: 'openrouter/free'),
 ];
 
-/// The plaintext JSON file (inside the app's documents directory) where
-/// AI settings — including the API keys — are stored. The name is lifted
-/// here so the disclosure copy and the store write the same truth (D12).
+/// The JSON file (inside the app's documents directory) where the NON-SECRET
+/// AI settings are stored. Since WP-02 (OD-S2-01, schemaVersion 3) the API
+/// keys are NEVER written to this file — they live only in the platform
+/// secure credential store (see [AiSettingsStore]). The name is lifted here
+/// so the disclosure copy and the store write the same truth (D12).
 const String aiSettingsFileName = 'ai_settings.json';
 
 /// User-held AI configuration. API keys are bring-your-own, stored only in
-/// the app's private settings file on this device, and never sent anywhere
-/// except directly to the chosen provider.
+/// the device's platform secure credential store (Keychain / Android
+/// Keystore / DPAPI / libsecret) on native — session memory only on web —
+/// and never sent anywhere except directly to the chosen provider.
 class AiSettings {
   AiSettings({
     this.assistantEnabled = false,
@@ -101,11 +107,13 @@ class AiSettings {
         AiProviderKind.openrouter => openrouterApiKey.trim().isNotEmpty,
       };
 
+  /// Settings-file payload. WP-02 (schemaVersion 3): the API keys are
+  /// deliberately ABSENT — they are persisted only via the platform secure
+  /// store ([AiSettingsStore._saveKeys]) and must never appear in this file
+  /// (zero plaintext key bytes at rest — AC-10).
   Map<String, dynamic> toJson() => {
         'schemaVersion': schemaVersion,
         'assistantEnabled': assistantEnabled,
-        'googleApiKey': googleApiKey,
-        'openrouterApiKey': openrouterApiKey,
         'sendReturnContext': sendReturnContext,
         'chain': chain.map((m) => m.toJson()).toList(),
       };
@@ -115,14 +123,19 @@ class AiSettings {
   /// ON — a "grandfathered consent" the user never affirmatively gave
   /// (ADV-LEGAL Stage-1 finding 4). Loading a schema-less (legacy) file
   /// resets the flag to today's opt-in default; explicit files are honored.
-  static const int schemaVersion = 2;
+  /// Version 3 (WP-02, OD-S2-01): the file no longer stores API keys; any
+  /// legacy plaintext key fields are purged on load (re-prompt once).
+  static const int schemaVersion = 3;
 
   static AiSettings fromJson(Map<String, dynamic> json) {
     final legacy = json['schemaVersion'] is! int;
     return AiSettings(
       assistantEnabled: readBool(json, 'assistantEnabled'),
-      googleApiKey: readString(json, 'googleApiKey'),
-      openrouterApiKey: readString(json, 'openrouterApiKey'),
+      // Keys are never read from the file at v3; [AiSettingsStore.load]
+      // reads them from the secure store. Legacy key fields in the file are
+      // purged by the store on load, not honored here.
+      googleApiKey: '',
+      openrouterApiKey: '',
       sendReturnContext: legacy
           ? false
           : readBool(json, 'sendReturnContext', false),
@@ -136,14 +149,25 @@ class AiSettings {
     );
   }
 
-  AiSettings clone() => AiSettings.fromJson(toJson());
+  AiSettings clone() => AiSettings(
+        assistantEnabled: assistantEnabled,
+        googleApiKey: googleApiKey,
+        openrouterApiKey: openrouterApiKey,
+        chain: chain.map((m) => m.copyWith()).toList(),
+        sendReturnContext: sendReturnContext,
+      );
 }
 
 /// Persists [AiSettings] as JSON in the app's private directory.
 ///
-/// The web build has no filesystem: construct it with [AiSettingsStore.inMemory]
-/// and load()/save() become session-scoped no-ops (defaults apply each boot —
-/// keys are re-entered per session; disclosed on the Welcome screen on web).
+/// WP-02 (OD-S2-01, schemaVersion 3): the settings FILE never contains API
+/// keys — `AiSettings.toJson` omits them. On native platforms the keys are
+/// read/written through the platform secure credential store
+/// (flutter_secure_storage: Keychain on iOS/macOS, Android Keystore,
+/// DPAPI on Windows, libsecret on Linux). The web build has no filesystem
+/// and no secure store: construct it with [AiSettingsStore.inMemory] and
+/// load()/save() become session-scoped no-ops (keys are re-entered per
+/// session; disclosed on the Welcome screen on web).
 class AiSettingsStore {
   AiSettingsStore(this.file) : _memoryOnly = false;
 
@@ -152,27 +176,144 @@ class AiSettingsStore {
       : file = null,
         _memoryOnly = true;
 
+  static const FlutterSecureStorage _secure = FlutterSecureStorage();
+  static const String _kGoogleKey = 'clearfile.googleApiKey';
+  static const String _kOpenrouterKey = 'clearfile.openrouterApiKey';
+
   final File? file;
   final bool _memoryOnly;
   AiSettings settings = AiSettings();
 
+  /// Secure key storage exists on native file-backed builds only. The web
+  /// build keeps keys in tab memory (S-2 interim); the in-memory store never
+  /// touches any storage.
+  bool get _canUseSecureStore => !_memoryOnly && !kIsWeb;
+
+  /// Atomic JSON write (temp file + rename): a crash mid-write can never
+  /// truncate the settings file, and the purge rewrite below can never leave
+  /// a half-written file behind (WP-02 review condition 2).
+  Future<void> _writeJsonAtomic(Map<String, dynamic> payload) async {
+    final tmp = File('${file!.path}.tmp');
+    await tmp.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(payload));
+    await tmp.rename(file!.path);
+  }
+
   Future<void> load() async {
     if (_memoryOnly || file == null) return;
-    if (!await file!.exists()) return;
+    if (!await file!.exists()) {
+      await _loadKeysFromSecureStore();
+      return;
+    }
     try {
       final decoded = jsonDecode(await file!.readAsString());
       if (decoded is Map<String, dynamic>) {
-        settings = AiSettings.fromJson(decoded);
+        // WP-02 migration (v2 -> v3): legacy files may carry the API keys in
+        // PLAINTEXT. Purge them now — rewrite the file without the key fields
+        // immediately (active deletion on ANY key field presence, whatever
+        // its type or value, not just non-empty strings; the file is
+        // untrusted input and may be hand-edited). The user re-enters the
+        // keys once; there is NO insecure fallback to plaintext (SEC-4/MO-4).
+        // Capture the schema-less state BEFORE rewriting the version field:
+        // fromJson resets sendReturnContext only for files without an integer
+        // schemaVersion, and rewriting it first would smuggle a silently
+        // retained opt-in past the grandfathered-consent reset.
+        final wasSchemaLess = decoded['schemaVersion'] is! int;
+        final hasLegacyKeys = decoded.containsKey('googleApiKey') ||
+            decoded.containsKey('openrouterApiKey');
+        if (hasLegacyKeys || wasSchemaLess ||
+            (decoded['schemaVersion'] as int) < AiSettings.schemaVersion) {
+          decoded.remove('googleApiKey');
+          decoded.remove('openrouterApiKey');
+          decoded['schemaVersion'] = AiSettings.schemaVersion;
+          await _writeJsonAtomic(decoded);
+        }
+        final parsed = wasSchemaLess
+            ? (Map<String, dynamic>.from(decoded)..remove('schemaVersion'))
+            : decoded;
+        settings = AiSettings.fromJson(parsed);
+      } else {
+        // Valid JSON that is not an object (list / string / number / bool).
+        // The file may still carry key bytes, so replace it with a keyless
+        // v3 payload exactly as the corrupt-file path does — never leave it
+        // in place unread.
+        settings = AiSettings();
+        try {
+          await _writeJsonAtomic(settings.toJson());
+        } catch (_) {
+          // Best effort; the next successful save() rewrites keyless anyway.
+        }
       }
     } catch (_) {
-      // Corrupt settings fall back to defaults.
+      // Corrupt settings fall back to defaults — and the unparseable file is
+      // replaced by a fresh KEYLESS schemaVersion-3 payload, so any key bytes
+      // inside a corrupt file are purged too (WP-02 review condition 3).
+      settings = AiSettings();
+      try {
+        await _writeJsonAtomic(settings.toJson());
+      } catch (_) {
+        // Best effort; the next successful save() rewrites keyless anyway.
+      }
+    }
+    await _loadKeysFromSecureStore();
+  }
+
+  Future<void> _loadKeysFromSecureStore() async {
+    if (!_canUseSecureStore) return;
+    try {
+      settings.googleApiKey = await _secure.read(key: _kGoogleKey) ?? '';
+      settings.openrouterApiKey = await _secure.read(key: _kOpenrouterKey) ?? '';
+    } catch (_) {
+      // Secure store unavailable (no keychain session, platform channel
+      // missing in tests): keys stay empty — the user re-enters them.
+      // Never fall back to reading keys from the plaintext file.
     }
   }
 
   Future<void> save() async {
     if (_memoryOnly || file == null) return;
     await file!.parent.create(recursive: true);
-    await file!.writeAsString(
-        const JsonEncoder.withIndent('  ').convert(settings.toJson()));
+    // The file payload never contains key material (toJson omits it).
+    // Atomic write (temp + rename) — never a truncated settings file.
+    await _writeJsonAtomic(settings.toJson());
+    await _saveKeysToSecureStore();
+  }
+
+  Future<void> _saveKeysToSecureStore() async {
+    if (!_canUseSecureStore) return;
+    try {
+      if (settings.googleApiKey.trim().isEmpty) {
+        await _secure.delete(key: _kGoogleKey);
+      } else {
+        await _secure.write(key: _kGoogleKey, value: settings.googleApiKey);
+      }
+      if (settings.openrouterApiKey.trim().isEmpty) {
+        await _secure.delete(key: _kOpenrouterKey);
+      } else {
+        await _secure.write(
+            key: _kOpenrouterKey, value: settings.openrouterApiKey);
+      }
+    } catch (_) {
+      // Secure-store write failure: the settings file still contains no keys
+      // and the in-memory keys remain usable for the session; the next save
+      // retries. Never write keys to the plaintext file as a fallback.
+    }
+  }
+
+  /// Deletes both keys from everywhere (the "clear keys" action): secure
+  /// store + in-memory + the (keyless) settings file rewrite.
+  Future<void> clearKeys() async {
+    settings.googleApiKey = '';
+    settings.openrouterApiKey = '';
+    if (_canUseSecureStore) {
+      try {
+        await _secure.delete(key: _kGoogleKey);
+        await _secure.delete(key: _kOpenrouterKey);
+      } catch (_) {
+        // Best effort; the file rewrite below still strips nothing because
+        // the file never held keys at v3.
+      }
+    }
+    await save();
   }
 }

@@ -54,6 +54,9 @@ dev.out.log
 # scripts/ai_injection_test.mjs compile src/lib/ai here via
 # scripts/tsconfig.ai.json; rebuildable, never tracked).
 /.ai-build/
+# WP-02: scripts/store_privacy_test.mjs compiles src/lib/store.ts via
+# scripts/tsconfig.store.json; rebuildable, never tracked (same class).
+/.store-build/
 # Python bytecode cache (update_memory.py / oracle runs; rebuildable, never
 # tracked — ADR-018 session, same class as .parity-build).
 __pycache__/

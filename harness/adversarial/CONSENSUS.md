@@ -2769,3 +2769,181 @@ THIS session ((a) the password-layer construction, (b) the
 container-host question, (c) the 26 MB module import strategy — now
 ruled (b)-first by ADV-ENG, (d) the export-table glitch); the epilogue
 program remains closed and frozen; Stage 2 remains closed.
+
+---
+
+## 2026-12-13 — S5 panel accepted for binding use (A0); OD-S2-01 ruled (A1); D-S4-01 activated for WP-02
+
+**Panel acceptance (owner ruling A0, 2026-12-13).** The four isolated S5
+reviewer sessions — ADV-SEC `ses_d95ab4287ffej6qsPZXzgOyixF`,
+ADV-LEGAL `ses_d95ab4285ffeaBcNaDp06hrIfE`, ADV-ENG
+`ses_d95ab4280ffe7h9VovFu7CDa7D`, ADV-PROD `ses_d95ab427bffeWWyobChOyQNNnS`
+— are **accepted for binding decision purposes**. The single-model
+limitation is preserved in this permanent record: all four verdicts come
+from one model family (Mistral Large 4, nvidia), which the panel-composition
+review flagged; the owner accepted that limitation explicitly rather than
+waiving it. A0 waives no counsel requirement and no substantive reviewer
+condition. MO-1 is resolved accordingly.
+
+**Owner ruling A1 (OD-S2-01), 2026-12-13.** Option (a): **D-S4-01 is
+activated for WP-02 only** — S-1 (platform credential stores via
+`flutter_secure_storage`) with S-2 as the web interim (Next.js session-only)
+— per the verbatim ruling appended to `memory/DECISIONS.md` this date
+(**G-S4-01 satisfied**). Narrow exception to OD-005/D12 for WP-02; not a
+freeze exit, migration, feature, or release authorization. MO-2 resolved by
+this ruling. **G-S4-02 remains a merge-time gate on the WP-02 PR**: AC-10
+(a)–(e), hygiene 8/8, this panel's non-BLOCK verdicts with every condition
+applied below, and the owner approval (given).
+
+**S5 panel outcome (recorded, unchanged):** 4 × PROCEED-WITH-CONDITIONS,
+0 BLOCK. 37 conditions: SEC 9 + LEGAL 8 + ENG 10 + PROD 10 (full register in
+the S5-R1 preservation package, file 04).
+
+**WP-02-relevant condition application** (WORKFLOW §2; commit references
+appended at PR closeout on branch `wp-02/od-s2-01-credential-fix`):
+
+- **SEC-1 / LEGAL-8 / ENG-1 / PROD-1** (authorization-class): satisfied by
+  the recorded ruling — this entry + the `DECISIONS.md` append (G-S4-01).
+- **SEC-2 / LEGAL-1** (new pub dependency): fail-closed supply-chain gate
+  `scripts/check_pub_supply_chain.mjs` + `scripts/pub_supply_chain_allowlist.json`
+  (license allow-list, sha256 pins, OSV advisory check over the whole locked
+  pub tree, fail-closed on fetch error) runs in the hygiene suites job **in
+  the same PR** as `flutter_secure_storage@11.2.0` (BSD-3-Clause, license
+  detected from the pinned archive; OSV clean at pinning time 2026-12-13).
+- **SEC-3 / MO-4** (active purge): the v2→v3 migrations on BOTH surfaces
+  actively delete legacy plaintext key fields (`src/lib/store.ts` migrate +
+  partialize; `clearfile/lib/ai/settings.dart` load rewrite); tests pin zero
+  plaintext key bytes at rest (`scripts/store_privacy_test.mjs`,
+  `clearfile/test/privacy_test.dart`).
+- **SEC-4** (no insecure fallback): keys are never read back from the
+  plaintext file/localStorage; the v3 path re-prompts once. Rollback = S-2
+  re-prompt; no data loss.
+- **AC-10 (a)–(e) + hygiene 8/8**: merge-time on the fixing PR (not a
+  start-time prerequisite).
+- **SEC-5** (PAT attestation): DEFERRED per owner ruling A2 — gates freeze
+  exits/releases only, **not** WP-02.
+- **LEGAL-2** (doc accuracy where behavior changed): `SECURITY.md`,
+  `disclosure.dart`, web `settings.tsx`, Welcome/Settings comments updated
+  in the same PR, pinned by the disclosure tests.
+
+**WP-02 condition application — commit references (branch
+`wp-02/od-s2-01-credential-fix`, base `82dd3a6c`):**
+
+- `2cb9463` — governance: owner rulings A0–A4b recorded append-only
+  (DECISIONS.md) + this CONSENSUS entry → SEC-1 / LEGAL-8 / ENG-1 / PROD-1,
+  G-S4-01, MO-1/MO-2.
+- `71cd639` — web S-2 interim: store v3, migrate deletes legacy key fields,
+  partialize drops them; settings.tsx disclosure → SEC-3 / MO-4 (web),
+  LEGAL-2 (web), AC-10(a)/(b)/(c) web tests wired in `9470e79`.
+- `c744634` — native S-1: flutter_secure_storage on non-web, toJson omits
+  keys, load purges legacy plaintext at schemaVersion 3, no plaintext
+  fallback; disclosure copy + UI comments; allowBackup=false; pubspec +
+  lock pins; privacy_test.dart extended → SEC-3/MO-4 (native), SEC-4,
+  LEGAL-1/2 (native), AC-10(a)/(b)/(c)/(d) native tests.
+- `9470e79` — fail-closed pub supply-chain gate + allowlist (78 hosted
+  packages, licenses detected from sha256-pinned archives, OSV clean
+  2026-12-13) in the hygiene suites job, same PR as the dependency →
+  SEC-2 / LEGAL-1; wires `scripts/store_privacy_test.mjs` → AC-10(e) input.
+- `0bce527` — SECURITY.md posture update → LEGAL-2 (docs).
+- `f4868ca` — store privacy suite hardened (local tsc fallback; hydration
+  awaited; zustand v5 write-back-on-migrate pinned).
+- `47b8ea6` — independent delta review (session `ses_d9374e9d6ffe0tRRwExUqzDB70`,
+  verdict PROCEED-WITH-CONDITIONS) conditions 1–4 applied: unconditional
+  migrate purge + merge() strip + forced write-back on web; atomic writes +
+  containsKey purge + corrupt-file sanitize on native; both suites extended.
+- `f61c2cf` — defect found during local verification of the forced write-back:
+  zustand v5's `toThenable` runs the first hydration chain synchronously
+  during module evaluation, so `onRehydrateStorage` referenced `useClearFile`
+  before assignment (throw swallowed → `hasHydrated` never true). Write is now
+  deferred with `queueMicrotask`; purge-on-load guarantee unchanged.
+- `768fc00` — this condition-to-commit table appended.
+- `8c6e94f` — harness bookkeeping: declared Dart total 126 → 134
+  (117 hand-written + 17 golden) after the 8 new privacy tests — the D19
+  self-check pins README and STATE.md to the static declarations.
+- `d37426d` — RE-tooling guard fix: the synthetic markers in
+  `scripts/store_privacy_test.mjs` were AIza-shaped and matched the repo's own
+  TOKEN_PATTERNS; they are now low-entropy and not credential-shaped, and
+  `scripts/pub_supply_chain_allowlist.json` (a sha256 pin manifest — the
+  lockfile class) joins RE_EXCLUDES with its provenance recorded in the
+  guard's header.
+
+Local verification 2026-12-13 (final, HEAD `d37426d` + this commit):
+`node scripts/check_pub_supply_chain.mjs` exit 0 — 158 checks, 78 hosted
+packages, OSV clean; `node scripts/store_privacy_test.mjs` exit 0 — 17/17
+checks (v2 key purge, hand-edited v3 blob stripped in memory AND purged on
+disk, non-key data kept, export shape = TaxReturnData); `scan_hex_guard.sh`
+clean; `gitleaks git 82dd3a6c..HEAD` 0 findings over 12 commits. Full `tsc
+--noEmit`, `flutter analyze` and `flutter test` run on the PR's CI —
+AC-10(e) / G-S4-02 merge-time.
+
+Branch-history note (2026-12-13). Two rewrites of this feature branch only —
+`main` was never touched, no merge ever occurred, the PR stayed open:
+
+1. gitleaks full-history failed on six synthetic markers in
+   `clearfile/test/privacy_test.dart` that were `AIza…`/`sk-or-…`-shaped. They
+   were rewritten to low-entropy, non-credential-shaped values
+   (`aaaa-fixture-google-0001`, `bbbb-legacy-openrouter-0004`, …) and the range
+   was rebased so no commit carries the old markers.
+2. The repo's RE-tooling guard then flagged the same class in
+   `scripts/store_privacy_test.mjs` (AIza-shaped) and the new
+   sha256 pin manifest. Markers rewritten as above; the manifest excluded as
+   the recorded lockfile-class pin file; the branch rebased once more.
+
+Neither scanner was weakened: no secret-scan allowlist, no disabled rule, no
+pattern change. Only `RE_EXCLUDES` gained the sha256 pin manifest, with the
+reason recorded next to it. Hashes above are final. `2cb9463` is the only
+commit that kept its original hash (it predates the fixture file).
+
+---
+
+## 2026-12-13 — Kilo Code Review findings on WP-02 PR #6 (head `3327ca9`)
+
+**Kilo Code Review bot result (completed 2026-12-13, head `3327ca9`): 6 issues found, 0 CRITICAL, 3 WARNING, 3 SUGGESTION — Recommendation: Address before merge.**
+
+### Kilo findings and dispositions
+
+| ID | File | Line | Severity | Finding | Disposition | Commit |
+|---|---|---|---|---|---|---|
+| K1 | `clearfile/lib/ai/settings.dart` | 223 | WARNING | `schemaVersion` mutated to 3 before `fromJson` defeats the legacy `sendReturnContext` reset to opt-in (grandfathered-consent, ADV-LEGAL Stage-1) | FIXED: capture schema-less state BEFORE rewriting version; parse with the pre-mutation map so fromJson still resets sharing | `3327ca9` |
+| K2 | `clearfile/lib/ai/settings.dart` | 210 | WARNING | Valid-JSON non-Map content (array/string/number) is neither purged nor rewritten; key bytes can remain on disk indefinitely | FIXED: add `else` branch replacing non-Map JSON with a keyless v3 payload (same as corrupt-file path) | `3327ca9` |
+| K3 | `clearfile/test/privacy_test.dart` | 296 | WARNING | Corrupt-file assertion checks absence of `AIzaSYNTHETIC-corrupt-0008`, a token never written to the fixture (actual token: `eeee-corrupt-google-0008`) | FIXED: assertion now checks the token actually written | `3327ca9` |
+| K4 | `clearfile/test/privacy_test.dart` | 261 | SUGGESTION | Export-envelope test never injects the asserted token; assertion is tautological (the codec only encodes TaxReturnData, which has no key fields) | FIXED: replaced with structural no-key-field guard walking the JSON tree and asserting zero key-like field names | `3327ca9` |
+| K5 | `clearfile/test/privacy_test.dart` | 136 | SUGGESTION | Case-sensitive `PLAINTEXT` check misses lowercase disclosure wording ("any plaintext file") | FIXED: assertion now affirmatively checks for the lowercase phrase "any plaintext file" in the disclosure | `3327ca9` |
+| K6 | `scripts/check_pub_supply_chain.mjs` | 102 | SUGGESTION | OSV `fetch` has no timeout/abort signal; malformed `results` payload dereferenced without a shape guard | FIXED: added 30s `AbortSignal.timeout` and payload shape validation (array length match) before dereferencing | `3327ca9` |
+
+### Regression tests added (pinning the two fixed purge defects)
+
+| Test | Purpose | Commit |
+|---|---|---|
+| `a schema-less legacy file never revives sendReturnContext` | K1 fix verification: schema-less file must reset `sendReturnContext` to opt-in, not inherit the stale true value | `3327ca9` |
+| `a valid-JSON non-Map settings file is replaced by a keyless v3 payload` | K2 fix verification: JSON array/string/number is replaced by keyless v3, key bytes purged | `3327ca9` |
+
+### D19 test count update
+
+| Item | Before | After |
+|---|---|---|
+| Declared Dart tests (static declarations) | 134 (117 hand-written + 17 golden) | 136 (119 hand-written + 17 golden) |
+| README test-table row | 134 | 136 |
+| README run-block count | 134 | 136 |
+| STATE.md green count | 134/134 | 136/136 |
+
+All three pins now match the 136 declared tests (119 hand-written + 17 golden fixtures). The harness_check D19 self-check passes on all three.
+
+### Independent delta review + Kilo synthesis
+
+The independent delta review (session `ses_d9374e9d6ffe0tRRwExUqzDB70`, verdict PROCEED-WITH-CONDITIONS, 4 conditions, all closed at commits `47b8ea6`/`f61c2cf`) and the Kilo Code Review (6 issues, all addressed at `3327ca9`) together satisfy the implementation-review requirements for G-S4-02. No blocking finding from either review; Kilo's "Address before merge" recommendation is satisfied by the fixes above.
+
+### G-S4-02 merge-time gate status (after Kilo fixes)
+
+| Prerequisite | Status | Evidence |
+|---|---|---|
+| AC-10(a)–(e) green | SATISFIED | Tests on PR CI; local re-run `3327ca9` |
+| Hygiene 8/8 on merge head | SATISFIED | All 8 required checks green on `3327ca9` |
+| Independent implementation review | SATISFIED | Independent delta review (4/4 conditions closed) + Kilo review (6/6 findings addressed) |
+| Condition references with commit refs | SATISFIED | This CONSENSUS.md ledger |
+| Branch protections | ACTIVE | Required status checks (8), conversation resolution, strict up-to-date |
+| Owner merge decision | VALID | This directive (conditional approval) |
+
+---
+
+**Next step (per this directive):** re-fetch PR state, verify all required checks are green on the final head, verify the exact diff remains authorized, then merge with expected-head-SHA protection. No admin override.

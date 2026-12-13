@@ -33,10 +33,16 @@ no need to report them:
 - Release binaries are **unsigned** (no code-signing certificates are
   held for this project). Integrity comes from `SHA256SUMS.txt` attached
   to every release — verify downloads against it.
-- AI provider API keys are stored in cleartext in the app's private
-  on-device settings file; the file's location and format are disclosed
-  in-app. Keys never leave the device except directly to the provider
-  they belong to.
+- AI provider API keys are **not** stored in cleartext. On native builds
+  they live only in the platform secure credential store (Keychain on
+  iOS/macOS, Android Keystore, DPAPI on Windows, libsecret on Linux) via
+  `flutter_secure_storage`; the settings file (`ai_settings.json`,
+  schemaVersion 3) never contains key fields, legacy plaintext keys are
+  deleted on first load (the user re-enters once), and Android
+  `allowBackup` is false. On the web build keys are session-only in tab
+  memory — never written to localStorage or disk, and never stored in the
+  same blob as return data (WP-02, OD-S2-01). Keys never leave the device
+  except directly to the provider they belong to.
 - The optional AI assistant sends de-identified return figures directly
   to the user's own chosen provider (Google AI Studio / OpenRouter) over
   HTTPS. No telemetry of any kind exists.

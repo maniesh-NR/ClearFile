@@ -180,10 +180,11 @@ class WelcomeScreen extends StatelessWidget {
               ),
           ],
           const SizedBox(height: 16),
-          // Stage 5 (D12): the behavior-generated disclosure — native names
-          // the plaintext JSON ai_settings.json storage; the web variant
-          // states keys live only in this tab's memory. Pinned by
-          // privacy_test.dart so it cannot drift from the transport.
+          // Stage 5 (D12) + WP-02 (OD-S2-01): the behavior-generated
+          // disclosure — native names the platform secure credential store
+          // (keys are never in ai_settings.json since schemaVersion 3);
+          // the web variant states keys live only in this tab's memory.
+          // Pinned by privacy_test.dart so it cannot drift from the transport.
           Text(
             kIsWeb ? aiPrivacyDisclosureWeb : aiPrivacyDisclosure,
             textAlign: TextAlign.center,
