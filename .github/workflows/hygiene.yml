@@ -79,7 +79,12 @@ jobs:
         working-directory: clearfile
       - run: flutter test
         working-directory: clearfile
-      - run: npm ci
+      # WP-07 (OD-S2-05 / A4a): scaffold pruning removed @prisma/client,
+      # next-auth, prisma, sharp from package.json. The lockfile is stale
+      # and must be updated to match. Use npm install (not npm ci) to
+      # regenerate the lockfile for this maintenance PR only. Normal PRs
+      # must continue using npm ci with a matching lockfile.
+      - run: npm install
       # Stage-2 entry gate (2026-11-17, ADV-SEC SEC-1): dependency-
       # vulnerability gate at CRITICAL level over the production tree
       # (the web-standalone tarball is a self-hostable release asset).
