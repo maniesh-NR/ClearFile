@@ -2825,3 +2825,44 @@ appended at PR closeout on branch `wp-02/od-s2-01-credential-fix`):
 - **LEGAL-2** (doc accuracy where behavior changed): `SECURITY.md`,
   `disclosure.dart`, web `settings.tsx`, Welcome/Settings comments updated
   in the same PR, pinned by the disclosure tests.
+
+**WP-02 condition application — commit references (branch
+`wp-02/od-s2-01-credential-fix`, base `82dd3a6c9f653e4a9bcb84cde64bc9a497c3bd9d`):**
+
+- `2cb9463` — governance: owner rulings A0–A4b recorded append-only
+  (DECISIONS.md) + this CONSENSUS entry → SEC-1 / LEGAL-8 / ENG-1 / PROD-1,
+  G-S4-01, MO-1/MO-2.
+- `b2b17f3` — web S-2 interim: store v3, migrate deletes legacy key fields,
+  partialize drops them; settings.tsx disclosure → SEC-3 / MO-4 (web),
+  LEGAL-2 (web), AC-10(a)/(b)/(c) web tests wired in `ed8ccfc`.
+- `6eb9e44` — native S-1: flutter_secure_storage on non-web, toJson omits
+  keys, load purges legacy plaintext at schemaVersion 3, no plaintext
+  fallback; disclosure copy + UI comments; allowBackup=false; pubspec +
+  lock pins; privacy_test.dart extended → SEC-3/MO-4 (native), SEC-4,
+  LEGAL-1/2 (native), AC-10(a)/(b)/(c)/(d) native tests.
+- `ed8ccfc` — fail-closed pub supply-chain gate + allowlist (78 hosted
+  packages, licenses detected from sha256-pinned archives, OSV clean
+  2026-12-13) in the hygiene suites job, same PR as the dependency →
+  SEC-2 / LEGAL-1; wires `scripts/store_privacy_test.mjs` → AC-10(e) input.
+- `ffbb013` — SECURITY.md posture update → LEGAL-2 (docs).
+- `065e8a2` — store privacy suite hardened (local tsc fallback; hydration
+  awaited; zustand v5 write-back-on-migrate pinned).
+- `7d6c7ec` — independent delta review (session `ses_d9374e9d6ffe0tRRwExUqzDB70`,
+  verdict PROCEED-WITH-CONDITIONS) conditions 1–4 applied: unconditional
+  migrate purge + merge() strip + forced write-back on web; atomic writes +
+  containsKey purge + corrupt-file sanitize on native; both suites extended.
+  Local re-run after the fix: store privacy suite 17/17 PASS, pub gate 158
+  checks PASS.
+- `105780e` — defect found during local verification of the forced write-back:
+  zustand v5's `toThenable` runs the first hydration chain synchronously
+  during module evaluation, so `onRehydrateStorage` referenced `useClearFile`
+  before assignment (throw swallowed → `hasHydrated` never true). Write is now
+  deferred with `queueMicrotask`; purge-on-load guarantee unchanged.
+
+Local verification 2026-12-13 (final): `node scripts/check_pub_supply_chain.mjs`
+exit 0 — 158 checks, 78 hosted packages, OSV clean; `node
+scripts/store_privacy_test.mjs` exit 0 — 17/17 checks (includes v2 key purge,
+hand-edited v3 blob stripped in memory AND purged on disk, non-key data kept,
+export shape = TaxReturnData); store tsconfig compile clean. Full `tsc
+--noEmit` and `flutter analyze/test` run on the PR's CI (hygiene suites job) —
+AC-10(e) / G-S4-02 merge-time.
