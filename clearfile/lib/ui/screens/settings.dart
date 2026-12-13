@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -6,6 +8,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../ai/disclosure.dart';
 import '../../ai/settings.dart';
 import '../app_state.dart';
+import '../../io/files.dart';
+import '../../io/txf_import.dart';
+import '../../io/txf_export.dart';
+import '../../io/tax_container_export.dart';
 
 /// Settings: AI assistant enablement, provider keys, the editable model
 /// chain, privacy, data management and the about section.
@@ -138,6 +144,26 @@ class SettingsScreen extends StatelessWidget {
                       subtitle: const Text('.clearfile.json - open format'),
                       enabled: state.current != null,
                       onTap: state.exportCurrent,
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.file_upload_outlined),
+                      title: const Text('Export as TXF (tax exchange)'),
+                      subtitle: const Text('.txf - wages, withholding, interest, student loan'),
+                      enabled: state.current != null,
+                      onTap: () => _exportTxf(context, state),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.file_upload_outlined),
+                      title: const Text('Export .tax container (experimental)'),
+                      subtitle: const Text('.tax - ClearFile exchange container (open ZIP)'),
+                      enabled: state.current != null,
+                      onTap: () => _exportTaxContainer(context, state),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.file_download_outlined),
+                      title: const Text('Import TXF (tax exchange)'),
+                      subtitle: const Text('.txf - TurboTax compatible export format'),
+                      onTap: () => _importTxf(context, state),
                     ),
                     ListTile(
                       leading: const Icon(Icons.delete_sweep_outlined),
@@ -386,6 +412,78 @@ class _ChainTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Exports the current return as a TXF (Tax Exchange Format) file.
+Future<void> _exportTxf(BuildContext context, AppState state) async {
+  final r = state.current;
+  if (r == null) return;
+  final txf = exportTxf(r);
+  final bytes = utf8.encode(txf);
+  await ReturnFileIO.exportBytes(
+    fileName: 'clearfile-${r.taxYear}.txf',
+    bytes: bytes,
+    mimeType: 'application/octet-stream',
+    dialogTitle: 'Export TXF',
+  );
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+        content: Text('TXF exported — wages, withholding, interest, student loan')),
+  );
+}
+
+/// Exports the current return as a ClearFile exchange container (.tax).
+Future<void> _exportTaxContainer(BuildContext context, AppState state) async {
+  final r = state.current;
+  if (r == null) return;
+  final container = exportTaxContainer(r);
+  await ReturnFileIO.exportBytes(
+    fileName: 'clearfile-${r.taxYear}-exchange.tax',
+    bytes: container,
+    mimeType: 'application/octet-stream',
+    dialogTitle: 'Export .tax container',
+  );
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+        content:
+            Text('.tax container exported — open ZIP format, re-importable here')),
+  );
+}
+
+/// Imports a TXF (Tax Exchange Format) file.
+Future<void> _importTxf(BuildContext context, AppState state) async {
+  final text = await ReturnFileIO.pickAnyFileText(
+      'Open a TXF (Tax Exchange Format) export');
+  if (text == null) return;
+  try {
+    final parsed = parseTxf(text);
+    final r = parsed.returnData;
+    await state.store.save(r);
+    state.savedReturns = await state.store.listReturns();
+    state._open(r);
+    if (!context.mounted) return;
+    final notes = [...parsed.warnings];
+    if (parsed.unknownCodes.isNotEmpty) {
+      notes.add('Unknown refnums: ${parsed.unknownCodes.join(", ")}');
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+          content: Text(
+              notes.isEmpty ? '${r.w2s.length} W-2 form(s) loaded.' : notes.join('; '))),
+    );
+    if (notes.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Import notes: ${notes.join("; ")}')),
+      );
+    }
+  } on TxfParseException catch (e) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(e.message), backgroundColor: Theme.of(context).colorScheme.error),
     );
   }
 }

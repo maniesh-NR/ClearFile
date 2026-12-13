@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:clearfile/io/tax_container_export.dart';
+import 'package:clearfile/io/tax_inspect.dart';
+import 'package:clearfile/models/tax_return.dart';
+import 'package:clearfile/models/w2.dart';
+
+void main() {
+  group('ClearFile exchange container export (Flutter) - byte parity with core', () {
+    test('exports STORE-only .tax container matching core reference', () {
+      // Shared parity fixture: the core's `export_tax_container` output for
+      // this input is committed at `fixtures/wp03/expected-container.tax`.
+      // We replicate the exact same input (envelope is deterministic
+      // given a pinned savedAt).
+      final filing = TaxReturnData(
+        taxYear: 2025,
+        w2s: [
+          W2Entry(employer: 'Acme Corp', wages: 52500.5, withholding: 6200),
+          W2Entry(employer: 'Beta School District', wages: 38200, withholding: 3410.5),
+          W2Entry(employer: '  ', wages: 1000, withholding: 0),
+        ],
+        interestIncome: 120.25,
+        studentLoanInterest: 900,
+      );
+
+      final container = exportTaxContainer(filing);
+      final expectedRef = File('fixtures/wp03/expected-container.tax').readAsBytesSync();
+
+      // Byte-for-byte equality with the core reference writer.
+      // The core uses the pinned DOS timestamp (1980-01-01) and the
+      // same CRC-32 algorithm, so every byte must match.
+      expect(container, expectedRef);
+    });
+
+    test('round-trips through the Flutter container inspector', () {
+      final filing = TaxReturnData(
+        taxYear: 2025,
+        w2s: [
+          W2Entry(employer: 'Acme Corp', wages: 52500.5, withholding: 6200),
+          W2Entry(employer: 'Beta School District', wages: 38200, withholding: 3410.5),
+        ],
+        interestIncome: 120.25,
+        studentLoanInterest: 900,
+      );
+
+      final container = exportTaxContainer(filing);
+      final insp = analyzeTaxFile(container);
+
+      expect(insp.isZip, isTrue);
+      expect(insp.clearfileContainer, isTrue);
+      expect(insp.filing, isNotNull);
+      expect(insp.filing!.w2s.length, 2);
+      expect(insp.filing!.w2s[0].employer, 'Acme Corp');
+      expect(insp.filing!.w2s[1].employer, 'Beta School District');
+      expect(insp.filing!.interestIncome, 120.25);
+      expect(insp.summary, contains('ClearFile exchange container'));
+    });
+
+    test('container has exactly two entries in correct order', () {
+      final filing = TaxReturnData(taxYear: 2025);
+      final container = exportTaxContainer(filing);
+      final insp = analyzeTaxFile(container);
+
+      expect(insp.entries.length, 2);
+      expect(insp.entries[0].name, 'clearfile.json');
+      expect(insp.entries[1].name, 'README.txt');
+      // Both entries must be STORE (method 0)
+      expect(insp.entries[0].method, 0);
+      expect(insp.entries[1].method, 0);
+    });
+  });
+}

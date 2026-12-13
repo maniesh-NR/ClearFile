@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: GPL-3.0-only
+//! Fixture generation for WP-03 parity (run with `cargo test --test gen_fixtures -- --nocapture`)
+
+use std::{env, fs};
+use clearfile_core::envelope::{ReturnFileCodec, TaxReturnData};
+use clearfile_core::tax_inspect::export_tax_container;
+use clearfile_core::{TaxReturnInput, FilingStatus, W2Entry, DeductionMethod, Dependent};
+
+fn fixture_path(name: &str) -> std::path::PathBuf {
+    let manifest_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let repo_root = manifest_dir.parent().and_then(|p| p.parent()).unwrap();
+    repo_root.join("fixtures").join("wp03").join(name)
+}
+
+#[test]
+fn gen_wp03_txf_fixture() {
+    let input = TaxReturnInput {
+        tax_year: 2025,
+        filing_status: FilingStatus::Single,
+        taxpayer_65_or_older: false,
+        spouse_65_or_older: false,
+        taxpayer_blind: false,
+        spouse_blind: false,
+        w2s: vec![
+            W2Entry { employer: "Acme Corp".to_owned(), wages: 52500.5, withholding: 6200.0 },
+            W2Entry { employer: "Beta School District".to_owned(), wages: 38200.0, withholding: 3410.5 },
+            W2Entry { employer: "  ".to_owned(), wages: 1000.0, withholding: 0.0 },
+        ],
+        interest_income: 120.25,
+        ordinary_dividends: 0.0,
+        qualified_dividends: 0.0,
+        long_term_capital_gains: 0.0,
+        other_income: 0.0,
+        student_loan_interest: 900.0,
+        deduction_method: DeductionMethod::Auto,
+        state_local_income_or_sales_tax: 0.0,
+        real_estate_tax: 0.0,
+        mortgage_interest: 0.0,
+        charitable_cash: 0.0,
+        charitable_non_cash: 0.0,
+        estimated_payments: 0.0,
+        dependents: vec![],
+    };
+
+    let out = clearfile_core::txf::export_txf(&input, 3, 16, 2026);
+    fs::write(fixture_path("expected-txf.txt"), &out).unwrap();
+    println!("Written TXF fixture ({} bytes)", out.len());
+}
+
+#[test]
+fn gen_wp03_container_fixture() {
+    let input = TaxReturnInput {
+        tax_year: 2025,
+        filing_status: FilingStatus::Single,
+        taxpayer_65_or_older: false,
+        spouse_65_or_older: false,
+        taxpayer_blind: false,
+        spouse_blind: false,
+        w2s: vec![
+            W2Entry { employer: "Acme Corp".to_owned(), wages: 52500.5, withholding: 6200.0 },
+            W2Entry { employer: "Beta School District".to_owned(), wages: 38200.0, withholding: 3410.5 },
+            W2Entry { employer: "  ".to_owned(), wages: 1000.0, withholding: 0.0 },
+        ],
+        interest_income: 120.25,
+        ordinary_dividends: 0.0,
+        qualified_dividends: 0.0,
+        long_term_capital_gains: 0.0,
+        other_income: 0.0,
+        student_loan_interest: 900.0,
+        deduction_method: DeductionMethod::Auto,
+        state_local_income_or_sales_tax: 0.0,
+        real_estate_tax: 0.0,
+        mortgage_interest: 0.0,
+        charitable_cash: 0.0,
+        charitable_non_cash: 0.0,
+        estimated_payments: 0.0,
+        dependents: vec![],
+    };
+
+    let filing = TaxReturnData {
+        id: "test-fixture".to_owned(),
+        display_name: "Fixture return".to_owned(),
+        created: "2026-03-16T00:00:00Z".to_owned(),
+        modified: "2026-03-16T00:00:00Z".to_owned(),
+        input,
+    };
+
+    let envelope = ReturnFileCodec::encode(&filing, "2026-03-16T00:00:00Z").unwrap();
+    let container = clearfile_core::tax_inspect::export_tax_container(&envelope).unwrap();
+    fs::write(fixture_path("expected-container.tax"), &container).unwrap();
+    println!("Written container fixture ({} bytes)", container.len());
+}

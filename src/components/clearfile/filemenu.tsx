@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { useToast } from '@/hooks/use-toast'
 import { useClearFile, filingFromStore } from '@/lib/store'
-import { serializeCfr, parseCfr, downloadText, downloadBytes, CfrParseError, exportTxf, analyzeTaxFile, exportTaxContainer, type TaxAnalysis } from '@/lib/wasm/core'
+import { serializeCfr, parseCfr, downloadText, downloadBytes, CfrParseError, exportTxf, importTxf, analyzeTaxFile, exportTaxContainer, type TaxAnalysis } from '@/lib/wasm/core'
 
 export function FileMenu() {
   const { toast } = useToast()
@@ -21,6 +21,7 @@ export function FileMenu() {
 
   const cfrInputRef = React.useRef<HTMLInputElement>(null)
   const taxInputRef = React.useRef<HTMLInputElement>(null)
+  const txfInputRef = React.useRef<HTMLInputElement>(null)
   const [analysis, setAnalysis] = React.useState<TaxAnalysis | null>(null)
   const [analysisOpen, setAnalysisOpen] = React.useState(false)
   const [resetOpen, setResetOpen] = React.useState(false)
@@ -92,6 +93,37 @@ export function FileMenu() {
     }
   }
 
+  async function importTxf(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      const text = await file.text()
+      const { displayName, input: filing, warnings, unknownCodes } = importTxf(text)
+      loadFiling(filing)
+      const notes = [...warnings]
+      if (unknownCodes.length > 0) {
+        notes.push(`Unknown refnums: ${unknownCodes.join(', ')}`)
+      }
+      toast({
+        title: 'TXF imported',
+        description: notes.length ? notes.join('; ') : `${filing.w2s.length} W-2 form(s) loaded.`,
+      })
+      if (notes.length > 0) {
+        toast({
+          title: 'Import notes',
+          description: notes.join('; '),
+        })
+      }
+    } catch (err) {
+      toast({
+        title: 'Could not import TXF',
+        description: err instanceof Error ? err.message : 'Unexpected file contents.',
+        variant: 'destructive',
+      })
+    }
+  }
+
   return (
     <>
       <DropdownMenu>
@@ -121,6 +153,9 @@ export function FileMenu() {
           <DropdownMenuItem onClick={() => taxInputRef.current?.click()}>
             <FileSearch className="size-4" aria-hidden /> Analyze a .tax file…
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => txfInputRef.current?.click()}>
+            <FileUp className="size-4" aria-hidden /> Import TXF…
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setResetOpen(true)} className="text-md-error focus:text-md-error">
             <RotateCcw className="size-4" aria-hidden /> Start over (clear all)
@@ -142,6 +177,14 @@ export function FileMenu() {
         accept=".tax,.tax2026,.tax2025,.tax2024,application/octet-stream"
         className="hidden"
         onChange={(e) => void analyzeTax(e)}
+        aria-hidden
+      />
+      <input
+        ref={txfInputRef}
+        type="file"
+        accept=".txf,application/octet-stream"
+        className="hidden"
+        onChange={(e) => void importTxf(e)}
         aria-hidden
       />
 
