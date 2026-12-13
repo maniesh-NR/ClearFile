@@ -308,7 +308,14 @@ export const useClearFile = create<ClearFileStore>()(
         // does not call migrate and does not write back) is purged ON DISK
         // at load, not only at the next state change. partialize drops the
         // key fields, so this write can never contain key material.
-        useClearFile.setState((s) => ({ ...s }))
+        //
+        // Deferred via queueMicrotask: zustand's toThenable runs the FIRST
+        // hydration chain synchronously during module evaluation, i.e. before
+        // this module's `useClearFile` binding is assigned — calling into it
+        // here directly would throw (swallowed by the middleware, leaving
+        // hasHydrated false). The microtask runs after evaluation; every
+        // later rehydrate() sees the binding assigned already.
+        queueMicrotask(() => useClearFile.setState((s) => ({ ...s })))
       },
       partialize: (s) => ({
         taxYear: s.taxYear,
