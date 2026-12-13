@@ -35,7 +35,8 @@ void main() {
       // The `A` line label is informational (TXF §2) and differs:
       // core emits "A ClearFile 2025 (web prototype)", Flutter emits
       // "A ClearFile 2025 (Flutter app)". All other bytes MUST match.
-      final expectedRef = File('fixtures/wp03/expected-txf.txt').readAsStringSync();
+      // Path is relative to the test file location (clearfile/test/ -> repo root is ../..).
+      final expectedRef = File('../../fixtures/wp03/expected-txf.txt').readAsStringSync();
       final txfLines = txf.split('\n');
       final refLines = expectedRef.split('\n');
       expect(txfLines.length, refLines.length);

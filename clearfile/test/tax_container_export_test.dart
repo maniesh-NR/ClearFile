@@ -27,7 +27,8 @@ void main() {
       );
 
       final container = exportTaxContainer(filing);
-      final expectedRef = File('fixtures/wp03/expected-container.tax').readAsBytesSync();
+      // Path is relative to the test file location (clearfile/test/ -> repo root is ../..).
+      final expectedRef = File('../../fixtures/wp03/expected-container.tax').readAsBytesSync();
 
       // Byte-for-byte equality with the core reference writer.
       // The core uses the pinned DOS timestamp (1980-01-01) and the
