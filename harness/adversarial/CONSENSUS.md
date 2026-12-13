@@ -2834,26 +2834,26 @@ appended at PR closeout on branch `wp-02/od-s2-01-credential-fix`):
   G-S4-01, MO-1/MO-2.
 - `b2b17f3` — web S-2 interim: store v3, migrate deletes legacy key fields,
   partialize drops them; settings.tsx disclosure → SEC-3 / MO-4 (web),
-  LEGAL-2 (web), AC-10(a)/(b)/(c) web tests wired in `ed8ccfc`.
-- `6eb9e44` — native S-1: flutter_secure_storage on non-web, toJson omits
+  LEGAL-2 (web), AC-10(a)/(b)/(c) web tests wired in `9ee975d`.
+- `ee09ee7` — native S-1: flutter_secure_storage on non-web, toJson omits
   keys, load purges legacy plaintext at schemaVersion 3, no plaintext
   fallback; disclosure copy + UI comments; allowBackup=false; pubspec +
   lock pins; privacy_test.dart extended → SEC-3/MO-4 (native), SEC-4,
   LEGAL-1/2 (native), AC-10(a)/(b)/(c)/(d) native tests.
-- `ed8ccfc` — fail-closed pub supply-chain gate + allowlist (78 hosted
+- `9ee975d` — fail-closed pub supply-chain gate + allowlist (78 hosted
   packages, licenses detected from sha256-pinned archives, OSV clean
   2026-12-13) in the hygiene suites job, same PR as the dependency →
   SEC-2 / LEGAL-1; wires `scripts/store_privacy_test.mjs` → AC-10(e) input.
-- `ffbb013` — SECURITY.md posture update → LEGAL-2 (docs).
-- `065e8a2` — store privacy suite hardened (local tsc fallback; hydration
+- `ff30547` — SECURITY.md posture update → LEGAL-2 (docs).
+- `b1085e4` — store privacy suite hardened (local tsc fallback; hydration
   awaited; zustand v5 write-back-on-migrate pinned).
-- `7d6c7ec` — independent delta review (session `ses_d9374e9d6ffe0tRRwExUqzDB70`,
+- `d656459` — independent delta review (session `ses_d9374e9d6ffe0tRRwExUqzDB70`,
   verdict PROCEED-WITH-CONDITIONS) conditions 1–4 applied: unconditional
   migrate purge + merge() strip + forced write-back on web; atomic writes +
   containsKey purge + corrupt-file sanitize on native; both suites extended.
   Local re-run after the fix: store privacy suite 17/17 PASS, pub gate 158
   checks PASS.
-- `105780e` — defect found during local verification of the forced write-back:
+- `5d89b86` — defect found during local verification of the forced write-back:
   zustand v5's `toThenable` runs the first hydration chain synchronously
   during module evaluation, so `onRehydrateStorage` referenced `useClearFile`
   before assignment (throw swallowed → `hasHydrated` never true). Write is now
@@ -2866,3 +2866,17 @@ hand-edited v3 blob stripped in memory AND purged on disk, non-key data kept,
 export shape = TaxReturnData); store tsconfig compile clean. Full `tsc
 --noEmit` and `flutter analyze/test` run on the PR's CI (hygiene suites job) —
 AC-10(e) / G-S4-02 merge-time.
+
+Branch-history note (2026-12-13): the first CI run on the WP-02 PR failed the
+gitleaks full-history scan on six `generic-api-key` hits — all synthetic
+markers in `clearfile/test/privacy_test.dart` that were shaped like real
+credentials (`AIza…` Google-shaped, `sk-or-…` OpenRouter-shaped). The markers
+were rewritten to deliberately low-entropy, non-credential-shaped values
+(`aaaa-fixture-google-0001`, `bbbb-legacy-openrouter-0004`, …) that can be
+neither mistaken for a live key nor matched by the entropy rule, and the
+feature branch was rebased so no commit in the PR range carries the old
+markers (`gitleaks git 82dd3a6c..HEAD`: 0 findings; 10 commits). The scan was
+NOT weakened and no allowlist was added. The commit hashes in this table are
+the post-rebase hashes (`2cb9463` and `b2b17f3` are unchanged — they never
+touched the fixture file). No merge occurred before or after the rebase; the
+PR remained open throughout.
