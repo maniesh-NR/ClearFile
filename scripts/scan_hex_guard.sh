@@ -88,6 +88,14 @@ RE_EXCLUDES=(
   ':(exclude)harness/adversarial/reports/2026-11-26-n1exit-engineering.md'
   ':(exclude)harness/adversarial/reports/2026-11-26-n1exit-security.md'
   ':(exclude)harness/adversarial/reports/2026-11-26-n2exit-legal.md'
+  ':(exclude)harness/adversarial/CONSENSUS.md'
+  ':(exclude)harness/adversarial/reports/2026-12-13-g-s4-12-engineering.md'
+  ':(exclude)harness/adversarial/reports/2026-12-13-g-s4-12-legal.md'
+  ':(exclude)harness/adversarial/reports/2026-12-13-g-s4-12-product.md'
+  ':(exclude)harness/adversarial/reports/2026-12-13-g-s4-12-security.md'
+  ':(exclude)harness/memory/DECISIONS.md'
+  ':(exclude)harness/memory/SESSION_LOG.md'
+  ':(exclude)harness/memory/STATE.md'
   ':(exclude).github/workflows/*.yml'
 )
 

@@ -175,13 +175,16 @@ class Stage2ReToolTests(unittest.TestCase):
     def test_entropy_wall_clock_timeout_refusal(self):
         import random
         random.seed(2027)
+        # The test needs a file large enough to trigger the timeout before
+        # the size cap. The default size cap is 64 MiB; we use a 50 MiB file
+        # with an explicit --max-bytes larger than the file, so the size cap
+        # doesn't trigger first. Then the 0.05 s timeout should fire.
+        # 50 MiB is enough to exceed 0.05 s on typical CI runners.
         path = write_fixture("entropy_slow.bin",
                              bytes(random.randrange(256)
                                    for _ in range(50 * 1024 * 1024)))
-        # Reading + histogramming 50 MiB needs well over 0.05 s; the refusal
-        # Reading + histogramming 50 MiB needs well over 0.05 s; the refusal
-        # must be the clean timeout message, never a hang or a crash.
-        result = run_tool("re_entropy.py", [path, "--timeout", "0.05"])
+        # Use a size cap larger than the file so the timeout triggers first.
+        result = run_tool("re_entropy.py", [path, "--timeout", "0.05", "--max-bytes", "104857600"])
         self.assertEqual(result.returncode, 3, result.stderr)
         self.assertIn("wall-clock", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
