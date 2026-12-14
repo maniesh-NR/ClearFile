@@ -56,17 +56,27 @@ class ReturnFileCodec {
   /// Serializes [r] as the unified envelope (pretty-printed JSON).
   /// [savedAt] is optional; if omitted, the current UTC time is used.
   /// Tests should pass a pinned timestamp for deterministic output.
+  /// The timestamp is formatted to match the core's format exactly:
+  /// `YYYY-MM-DDTHH:MM:SSZ` (no fractional seconds).
   static String encode(TaxReturnData r, {DateTime? savedAt}) {
     // The model's own flat serialization carries its legacy markers; the
     // envelope is the single place the format identity lives now.
     final filing = Map<String, dynamic>.from(r.toJson())
       ..remove('format')
       ..remove('formatVersion');
+    final dt = (savedAt ?? DateTime.now()).toUtc();
+    // Format to match core's format exactly: YYYY-MM-DDTHH:MM:SSZ (no fractional seconds)
+    final savedAtStr = '${dt.year.toString().padLeft(4, '0')}-'
+        '${dt.month.toString().padLeft(2, '0')}-'
+        '${dt.day.toString().padLeft(2, '0')}T'
+        '${dt.hour.toString().padLeft(2, '0')}:'
+        '${dt.minute.toString().padLeft(2, '0')}:'
+        '${dt.second.toString().padLeft(2, '0')}Z';
     return const JsonEncoder.withIndent('  ').convert(<String, dynamic>{
       'format': format,
       'version': version,
       'app': app,
-      'savedAt': (savedAt ?? DateTime.now()).toUtc().toIso8601String(),
+      'savedAt': savedAtStr,
       'filing': filing,
     });
   }
