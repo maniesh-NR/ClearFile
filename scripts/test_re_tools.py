@@ -176,15 +176,14 @@ class Stage2ReToolTests(unittest.TestCase):
         import random
         random.seed(2027)
         # The test needs a file large enough to trigger the timeout before
-        # the size cap. The default size cap is 64 MiB; we use a 50 MiB file
-        # with an explicit --max-bytes larger than the file, so the size cap
-        # doesn't trigger first. Then the 0.05 s timeout should fire.
-        # 50 MiB is enough to exceed 0.05 s on typical CI runners.
+        # the block cap. Use a 200 MiB file with a 64 KiB block size
+        # and explicit caps to ensure the timeout triggers first.
+        # 200 MiB / 64 KiB = 3200 blocks (under the 16384 block cap).
         path = write_fixture("entropy_slow.bin",
                              bytes(random.randrange(256)
-                                   for _ in range(50 * 1024 * 1024)))
-        # Use a size cap larger than the file so the timeout triggers first.
-        result = run_tool("re_entropy.py", [path, "--timeout", "0.05", "--max-bytes", "104857600"])
+                                   for _ in range(200 * 1024 * 1024)))
+        # Use 64 KiB block size and caps to ensure timeout triggers first.
+        result = run_tool("re_entropy.py", [path, "--timeout", "0.05", "--max-bytes", "419430400", "--block", "65536", "--max-blocks", "10000"])
         self.assertEqual(result.returncode, 3, result.stderr)
         self.assertIn("wall-clock", result.stderr)
         self.assertNotIn("Traceback", result.stderr)

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +16,7 @@ void main() {
       // We replicate the exact same input (envelope is deterministic
       // given a pinned savedAt).
       // Use pinned timestamp for all date fields to match core fixture exactly.
-      const pinnedDate = DateTime.utc(2026, 3, 16);
+      final pinnedDate = DateTime.utc(2026, 3, 16);
       final filing = TaxReturnData(
         taxYear: 2025,
         w2s: [
@@ -44,7 +43,7 @@ void main() {
     });
 
     test('round-trips through the Flutter container inspector', () {
-      const pinnedDate = DateTime.utc(2026, 3, 16);
+      final pinnedDate = DateTime.utc(2026, 3, 16);
       final filing = TaxReturnData(
         taxYear: 2025,
         w2s: [
@@ -72,7 +71,7 @@ void main() {
     });
 
     test('container has exactly two entries in correct order', () {
-      const pinnedDate = DateTime.utc(2026, 3, 16);
+      final pinnedDate = DateTime.utc(2026, 3, 16);
       final filing = TaxReturnData(taxYear: 2025, created: pinnedDate, modified: pinnedDate);
       final container = exportTaxContainer(filing, savedAt: pinnedDate);
       final insp = analyzeTaxFile(container);
