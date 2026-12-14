@@ -27,7 +27,8 @@ void main() {
         studentLoanInterest: 900,
       );
 
-      final container = exportTaxContainer(filing);
+      // Use the pinned timestamp matching the core fixture generator (2026-03-16T00:00:00Z).
+      final container = exportTaxContainer(filing, savedAt: DateTime(2026, 3, 16));
       // Path is relative to the flutter test working directory (clearfile/ -> repo root is ..).
       final expectedRef = File('../fixtures/wp03/expected-container.tax').readAsBytesSync();
 
@@ -48,7 +49,8 @@ void main() {
         studentLoanInterest: 900,
       );
 
-      final container = exportTaxContainer(filing);
+      // Use pinned timestamp for deterministic output.
+      final container = exportTaxContainer(filing, savedAt: DateTime(2026, 3, 16));
       final insp = analyzeTaxFile(container);
 
       expect(insp.isZip, isTrue);
@@ -63,7 +65,7 @@ void main() {
 
     test('container has exactly two entries in correct order', () {
       final filing = TaxReturnData(taxYear: 2025);
-      final container = exportTaxContainer(filing);
+      final container = exportTaxContainer(filing, savedAt: DateTime(2026, 3, 16));
       final insp = analyzeTaxFile(container);
 
       expect(insp.entries.length, 2);

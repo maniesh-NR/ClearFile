@@ -85,8 +85,10 @@ int _crc32(List<int> data) {
 /// two entries, in order — `clearfile.json` then `README.txt`).
 ///
 /// Returns the container bytes ready for download via the file picker.
-Uint8List exportTaxContainer(TaxReturnData filing) {
-  final envelope = ReturnFileCodec.encode(filing);
+/// [savedAt] is optional; if omitted, the current UTC time is used.
+/// For parity testing, pass the pinned timestamp `DateTime(2026, 3, 16)`.
+Uint8List exportTaxContainer(TaxReturnData filing, {DateTime? savedAt}) {
+  final envelope = ReturnFileCodec.encode(filing, savedAt: savedAt);
   return _makeZip([
     _ZipEntry('clearfile.json', utf8.encode(envelope)),
     _ZipEntry('README.txt', utf8.encode(taxContainerReadme)),

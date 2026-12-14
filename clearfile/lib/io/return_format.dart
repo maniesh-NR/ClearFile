@@ -54,7 +54,9 @@ class ReturnFileCodec {
   static const String app = 'ClearFile 1.0.1';
 
   /// Serializes [r] as the unified envelope (pretty-printed JSON).
-  static String encode(TaxReturnData r) {
+  /// [savedAt] is optional; if omitted, the current UTC time is used.
+  /// Tests should pass a pinned timestamp for deterministic output.
+  static String encode(TaxReturnData r, {DateTime? savedAt}) {
     // The model's own flat serialization carries its legacy markers; the
     // envelope is the single place the format identity lives now.
     final filing = Map<String, dynamic>.from(r.toJson())
@@ -64,7 +66,7 @@ class ReturnFileCodec {
       'format': format,
       'version': version,
       'app': app,
-      'savedAt': DateTime.now().toUtc().toIso8601String(),
+      'savedAt': (savedAt ?? DateTime.now()).toUtc().toIso8601String(),
       'filing': filing,
     });
   }
