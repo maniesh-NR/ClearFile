@@ -464,7 +464,7 @@ Future<void> _importTxf(BuildContext context, AppState state) async {
     final r = parsed.returnData;
     await state.store.save(r);
     state.savedReturns = await state.store.listReturns();
-    state._open(r);
+    state.openReturn(r);
     if (!context.mounted) return;
     final notes = [...parsed.warnings];
     if (parsed.unknownCodes.isNotEmpty) {
