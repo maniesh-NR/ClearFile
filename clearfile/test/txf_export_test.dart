@@ -26,9 +26,10 @@ void main() {
       );
 
       // Pinned export date: the core test uses 03/16/2026 (month=3, day=16, year=2026)
+      // Use DateTime.utc to avoid local timezone interpretation of month/day/year.
       final txf = exportTxf(
         filing,
-        exportDate: DateTime(2026, 3, 16),
+        exportDate: DateTime.utc(2026, 3, 16),
       );
 
       // Load the core reference output and compare line-by-line.
@@ -61,7 +62,7 @@ void main() {
 
       final txf = exportTxf(
         filing,
-        exportDate: DateTime(2025, 6, 30),
+        exportDate: DateTime.utc(2025, 6, 30),
       );
 
       expect(txf.split('\n')[0], 'V042');
