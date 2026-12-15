@@ -8,6 +8,7 @@ import 'w2.dart';
 
 /// Formats a UTC DateTime as ISO 8601 without fractional seconds.
 /// Matches the core's timestamp format: YYYY-MM-DDTHH:MM:SSZ
+/// Used specifically for exchange-container export to match core reference.
 String _formatDateTimeUtcNoMillis(DateTime dt) {
   final utc = dt.toUtc();
   return '${utc.year.toString().padLeft(4, '0')}-'
@@ -155,8 +156,8 @@ class TaxReturnData {
         'charitableNonCash': charitableNonCash,
         'estimatedPayments': estimatedPayments,
         'dependents': dependents.map((d) => d.toJson()).toList(),
-        'created': _formatDateTimeUtcNoMillis(created),
-        'modified': _formatDateTimeUtcNoMillis(modified),
+        'created': created.toIso8601String(),
+        'modified': modified.toIso8601String(),
       };
 
   static TaxReturnData fromJson(Map<String, dynamic> json) => TaxReturnData(

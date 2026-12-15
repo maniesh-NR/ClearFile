@@ -34,7 +34,7 @@ import 'return_format.dart';
 /// The fixed honest-labeling text inside every exported exchange container.
 /// Verbatim from `core/src/tax_inspect.rs` `TAX_CONTAINER_README`.
 const String taxContainerReadme = '''ClearFile exchange container
-=================================
+================================
 
 This file uses the .tax extension but it is NOT Intuit's proprietary
 TurboTax .tax format. It is an open ZIP container written by the ClearFile
@@ -116,8 +116,32 @@ dynamic _normalizeJsonNumbers(dynamic value) {
 /// Returns the container bytes ready for download via the file picker.
 /// [savedAt] is optional; if omitted, the current UTC time is used.
 /// For parity testing, pass the pinned timestamp `DateTime(2026, 3, 16)`.
+/// The container uses canonical timestamp format (YYYY-MM-DDTHH:MM:SSZ, no fractional seconds)
+/// to match the core reference writer.
 Uint8List exportTaxContainer(TaxReturnData filing, {DateTime? savedAt}) {
-  final envelope = ReturnFileCodec.encode(filing, savedAt: savedAt);
+  // Build the filing JSON with canonical timestamps (no fractional seconds) for container parity.
+  final filingJson = Map<String, dynamic>.from(filing.toJson())
+    ..remove('format')
+    ..remove('formatVersion');
+  filingJson['created'] = _formatDateTimeUtcNoMillis(filing.created);
+  filingJson['modified'] = _formatDateTimeUtcNoMillis(filing.modified);
+
+  final dt = (savedAt ?? DateTime.now()).toUtc();
+  final savedAtStr = '${dt.year.toString().padLeft(4, '0')}-'
+      '${dt.month.toString().padLeft(2, '0')}-'
+      '${dt.day.toString().padLeft(2, '0')}T'
+      '${dt.hour.toString().padLeft(2, '0')}:'
+      '${dt.minute.toString().padLeft(2, '0')}:'
+      '${dt.second.toString().padLeft(2, '0')}Z';
+
+  final envelope = const JsonEncoder.withIndent('  ').convert(<String, dynamic>{
+    'format': 'clearfile-return',
+    'version': 2,
+    'app': 'ClearFile 1.0.1',
+    'savedAt': savedAtStr,
+    'filing': filingJson,
+  });
+
   // Normalize numeric values in the JSON payload before encoding to match
   // the Rust reference's ECMAScript-compatible number representation
   // (integral doubles become integers, negative zero becomes 0).
