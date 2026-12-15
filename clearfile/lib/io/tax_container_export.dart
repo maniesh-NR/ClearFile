@@ -120,8 +120,9 @@ Uint8List exportTaxContainer(TaxReturnData filing, {DateTime? savedAt}) {
   // Normalize numeric values in the JSON payload before encoding to match
   // the Rust reference's ECMAScript-compatible number representation
   // (integral doubles become integers, negative zero becomes 0).
-  final normalizedEnvelope = _normalizeJsonNumbers(
-      const JsonDecoder().convert(envelope)) as String;
+  final envelopeMap = const JsonDecoder().convert(envelope) as Map<String, dynamic>;
+  final normalizedMap = _normalizeJsonNumbers(envelopeMap) as Map<String, dynamic>;
+  final normalizedEnvelope = const JsonEncoder.withIndent('  ').convert(normalizedMap);
   return _makeZip([
     _ZipEntry('clearfile.json', utf8.encode(normalizedEnvelope)),
     _ZipEntry('README.txt', utf8.encode(taxContainerReadme)),
