@@ -3183,7 +3183,7 @@ merge record, and the WP-03 closure append).
 
 Fresh WP-03 G-S4-02 entry (WP-02 satisfaction is not inherited). PR #8
 `wp-03/od-s2-03-interop-parity`, base `f61c8e0f976761faad3fc3e1462d457e927ddd41`.
-Evidence head `4fee43176b72dcf326dedc909ddee048c9cee6fc`; GitHub run
+Evidence head `4fee431`; GitHub run
 `49575213990` on that head: 8/8 required checks green. Test suites job
 `152651264153`: every step success — flutter pub get, pub supply-chain
 gate, flutter analyze, flutter test, npm ci, npm audit (critical),
