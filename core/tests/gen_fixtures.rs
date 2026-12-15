@@ -1,15 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! Fixture generation for WP-03 parity (run with `cargo test --test gen_fixtures -- --nocapture`)
+//! WP-03 parity reference checks. Ordinary tests compare only; explicit
+//! regeneration: CLEARFILE_REGENERATE_WP03=1 cargo test --test gen_fixtures -- --nocapture (from core/).
 
-use std::{env, fs};
+use std::fs;
 use clearfile_core::envelope::{ReturnFileCodec, TaxReturnData};
-use clearfile_core::tax_inspect::export_tax_container;
-use clearfile_core::{TaxReturnInput, FilingStatus, W2Entry, DeductionMethod, Dependent};
+use clearfile_core::{TaxReturnInput, FilingStatus, W2Entry, DeductionMethod};
 
 fn fixture_path(name: &str) -> std::path::PathBuf {
     let manifest_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let repo_root = manifest_dir.parent().and_then(|p| p.parent()).unwrap();
+    let repo_root = manifest_dir.parent().expect("core crate must be inside repository root");
     repo_root.join("fixtures").join("wp03").join(name)
+}
+
+fn verify_or_regenerate(name: &str, bytes: &[u8]) {
+    let path = fixture_path(name);
+    if std::env::var("CLEARFILE_REGENERATE_WP03").as_deref() == Ok("1") {
+        fs::write(&path, bytes).expect("explicit WP-03 fixture generation");
+    } else {
+        let expected = fs::read(&path).expect("committed WP-03 reference");
+        assert_eq!(bytes, expected.as_slice(), "reference mismatch: {name}");
+    }
 }
 
 #[test]
@@ -43,8 +53,7 @@ fn gen_wp03_txf_fixture() {
     };
 
     let out = clearfile_core::txf::export_txf(&input, 3, 16, 2026);
-    fs::write(fixture_path("expected-txf.txt"), &out).unwrap();
-    println!("Written TXF fixture ({} bytes)", out.len());
+    verify_or_regenerate("expected-txf.txt", out.as_bytes());
 }
 
 #[test]
@@ -87,6 +96,5 @@ fn gen_wp03_container_fixture() {
 
     let envelope = ReturnFileCodec::encode(&filing, "2026-03-16T00:00:00Z").unwrap();
     let container = clearfile_core::tax_inspect::export_tax_container(&envelope).unwrap();
-    fs::write(fixture_path("expected-container.tax"), &container).unwrap();
-    println!("Written container fixture ({} bytes)", container.len());
+    verify_or_regenerate("expected-container.tax", &container);
 }

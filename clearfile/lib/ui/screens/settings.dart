@@ -9,7 +9,6 @@ import '../../ai/disclosure.dart';
 import '../../ai/settings.dart';
 import '../app_state.dart';
 import '../../io/files.dart';
-import '../../io/txf_import.dart';
 import '../../io/txf_export.dart';
 import '../../io/tax_container_export.dart';
 
@@ -158,12 +157,6 @@ class SettingsScreen extends StatelessWidget {
                       subtitle: const Text('.tax - ClearFile exchange container (open ZIP)'),
                       enabled: state.current != null,
                       onTap: () => _exportTaxContainer(context, state),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.file_download_outlined),
-                      title: const Text('Import TXF (tax exchange)'),
-                      subtitle: const Text('.txf - TurboTax compatible export format'),
-                      onTap: () => _importTxf(context, state),
                     ),
                     ListTile(
                       leading: const Icon(Icons.delete_sweep_outlined),
@@ -422,16 +415,16 @@ Future<void> _exportTxf(BuildContext context, AppState state) async {
   if (r == null) return;
   final txf = exportTxf(r);
   final bytes = utf8.encode(txf);
-  await ReturnFileIO.exportBytes(
+  final destination = await ReturnFileIO.exportBytes(
     fileName: 'clearfile-${r.taxYear}.txf',
     bytes: bytes,
     mimeType: 'application/octet-stream',
     dialogTitle: 'Export TXF',
   );
-  if (!context.mounted) return;
+  if (destination == null || !context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(
-        content: Text('TXF exported — wages, withholding, interest, student loan')),
+        content: Text('TXF demo subset exported — verify the import in the receiving software.')),
   );
 }
 
@@ -440,52 +433,18 @@ Future<void> _exportTaxContainer(BuildContext context, AppState state) async {
   final r = state.current;
   if (r == null) return;
   final container = exportTaxContainer(r);
-  await ReturnFileIO.exportBytes(
+  final destination = await ReturnFileIO.exportBytes(
     fileName: 'clearfile-${r.taxYear}-exchange.tax',
     bytes: container,
     mimeType: 'application/octet-stream',
     dialogTitle: 'Export .tax container',
   );
-  if (!context.mounted) return;
+  if (destination == null || !context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(
         content:
-            Text('.tax container exported — open ZIP format, re-importable here')),
+            Text('ClearFile exchange container exported — not Intuit’s proprietary TurboTax .tax format.')),
   );
-}
-
-/// Imports a TXF (Tax Exchange Format) file.
-Future<void> _importTxf(BuildContext context, AppState state) async {
-  final text = await ReturnFileIO.pickAnyFileText(
-      'Open a TXF (Tax Exchange Format) export');
-  if (text == null) return;
-  try {
-    final parsed = parseTxf(text);
-    final r = parsed.returnData;
-    await state.store.save(r);
-    state.savedReturns = await state.store.listReturns();
-    state.openReturn(r);
-    if (!context.mounted) return;
-    final notes = [...parsed.warnings];
-    if (parsed.unknownCodes.isNotEmpty) {
-      notes.add('Unknown refnums: ${parsed.unknownCodes.join(", ")}');
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-          content: Text(
-              notes.isEmpty ? '${r.w2s.length} W-2 form(s) loaded.' : notes.join('; '))),
-    );
-    if (notes.isNotEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Import notes: ${notes.join("; ")}')),
-      );
-    }
-  } on TxfParseException catch (e) {
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(e.message), backgroundColor: Theme.of(context).colorScheme.error),
-    );
-  }
 }
 
 Future<void> _openLink(BuildContext context, String url) async {

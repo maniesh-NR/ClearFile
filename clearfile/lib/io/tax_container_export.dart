@@ -84,7 +84,8 @@ int _crc32(List<int> data) {
 /// Recursively normalizes JSON numbers for canonical serialization:
 /// - Integral finite doubles become integers (e.g., 6200.0 -> 6200)
 /// - Negative zero becomes 0
-/// - Non-integral doubles, non-finite values, and other types pass through unchanged
+/// - Non-integral finite doubles and other types pass through unchanged
+/// - Non-finite doubles are refused
 /// This matches the Rust reference's ECMAScript-compatible number representation.
 dynamic _normalizeJsonNumbers(dynamic value) {
   if (value is double) {
@@ -110,44 +111,41 @@ dynamic _normalizeJsonNumbers(dynamic value) {
   return value;
 }
 
+/// Preserve ISO-8601 metadata (including fractional seconds and local/UTC
+/// semantics). A UTC instant with no fractional component uses the same
+/// whole-second spelling as the pinned core reference; no precision is lost.
+String _formatExportTimestamp(DateTime dt) {
+  final iso = dt.toIso8601String();
+  if (dt.isUtc && dt.millisecond == 0 && dt.microsecond == 0) {
+    return iso.replaceFirst(RegExp(r'\.000Z$'), 'Z');
+  }
+  return iso;
+}
+
 /// Writes the ClearFile exchange container (STORE-only ZIP with exactly
 /// two entries, in order — `clearfile.json` then `README.txt`).
 ///
 /// Returns the container bytes ready for download via the file picker.
 /// [savedAt] is optional; if omitted, the current UTC time is used.
-/// For parity testing, pass the pinned timestamp `DateTime(2026, 3, 16)`.
-/// The container uses canonical timestamp format (YYYY-MM-DDTHH:MM:SSZ, no fractional seconds)
-/// to match the core reference writer.
+/// For parity testing, pass the pinned timestamp `DateTime.utc(2026, 3, 16)`.
+/// Whole-second UTC metadata matches the reference spelling; fractional
+/// seconds and local filing metadata are preserved.
 Uint8List exportTaxContainer(TaxReturnData filing, {DateTime? savedAt}) {
-  // Build the filing JSON with canonical timestamps (no fractional seconds) for container parity.
   final filingJson = Map<String, dynamic>.from(filing.toJson())
     ..remove('format')
     ..remove('formatVersion');
-  filingJson['created'] = _formatDateTimeUtcNoMillis(filing.created);
-  filingJson['modified'] = _formatDateTimeUtcNoMillis(filing.modified);
+  filingJson['created'] = _formatExportTimestamp(filing.created);
+  filingJson['modified'] = _formatExportTimestamp(filing.modified);
 
-  final dt = (savedAt ?? DateTime.now()).toUtc();
-  final savedAtStr = '${dt.year.toString().padLeft(4, '0')}-'
-      '${dt.month.toString().padLeft(2, '0')}-'
-      '${dt.day.toString().padLeft(2, '0')}T'
-      '${dt.hour.toString().padLeft(2, '0')}:'
-      '${dt.minute.toString().padLeft(2, '0')}:'
-      '${dt.second.toString().padLeft(2, '0')}Z';
-
-  final envelope = const JsonEncoder.withIndent('  ').convert(<String, dynamic>{
-    'format': 'clearfile-return',
-    'version': 2,
-    'app': 'ClearFile 1.0.1',
-    'savedAt': savedAtStr,
+  final envelope = <String, dynamic>{
+    'format': ReturnFileCodec.format,
+    'version': ReturnFileCodec.version,
+    'app': ReturnFileCodec.app,
+    'savedAt': _formatExportTimestamp((savedAt ?? DateTime.now()).toUtc()),
     'filing': filingJson,
-  });
-
-  // Normalize numeric values in the JSON payload before encoding to match
-  // the Rust reference's ECMAScript-compatible number representation
-  // (integral doubles become integers, negative zero becomes 0).
-  final envelopeMap = const JsonDecoder().convert(envelope) as Map<String, dynamic>;
-  final normalizedMap = _normalizeJsonNumbers(envelopeMap) as Map<String, dynamic>;
-  final normalizedEnvelope = const JsonEncoder.withIndent('  ').convert(normalizedMap);
+  };
+  final normalizedEnvelope = const JsonEncoder.withIndent('  ')
+      .convert(_normalizeJsonNumbers(envelope));
   return _makeZip([
     _ZipEntry('clearfile.json', utf8.encode(normalizedEnvelope)),
     _ZipEntry('README.txt', utf8.encode(taxContainerReadme)),

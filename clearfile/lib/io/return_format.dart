@@ -54,7 +54,6 @@ class ReturnFileCodec {
   static const String app = 'ClearFile 1.0.1';
 
   /// Serializes [r] as the unified envelope (pretty-printed JSON).
-  /// The timestamp is formatted using ISO 8601 with fractional seconds preserved.
   static String encode(TaxReturnData r) {
     // The model's own flat serialization carries its legacy markers; the
     // envelope is the single place the format identity lives now.

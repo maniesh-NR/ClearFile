@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,6 +45,16 @@ void main() {
       // The core uses the pinned DOS timestamp (1980-01-01) and the
       // same CRC-32 algorithm, so every byte must match.
       expect(container, expectedRef);
+      expect(exportTaxContainer(filing, savedAt: pinnedDate), expectedRef);
+      // Inspect just the first STORE payload, not the binary ZIP headers.
+      final header = ByteData.sublistView(container);
+      final offset = 30 + header.getUint16(26, Endian.little) +
+          header.getUint16(28, Endian.little);
+      final size = header.getUint32(18, Endian.little);
+      final payload = utf8.decode(container.sublist(offset, offset + size));
+      expect(payload, isNot(contains('"aiKey"')));
+      expect(payload, isNot(contains('"consent"')));
+      expect(taxContainerReadme, contains("NOT Intuit's proprietary"));
     });
 
     test('round-trips through the Flutter container inspector', () {
@@ -73,6 +85,30 @@ void main() {
       expect(insp.filing!.w2s[1].employer, 'Beta School District');
       expect(insp.filing!.interestIncome, 120.25);
       expect(insp.summary, contains('ClearFile exchange container'));
+
+      // Ordinary and exported metadata must not lose fractional precision.
+      final precise = DateTime.utc(2026, 3, 16, 1, 2, 3, 456, 789);
+      final local = DateTime(2026, 3, 16, 1, 2, 3, 456, 789);
+      final withPrecision = TaxReturnData(
+        created: local,
+        modified: precise,
+        interestIncome: -0.0,
+      );
+      final preciseBytes = exportTaxContainer(withPrecision, savedAt: precise);
+      final preciseResult = analyzeTaxFile(preciseBytes);
+      expect(preciseResult.filing!.created, local);
+      expect(preciseResult.filing!.modified, precise);
+      final preciseHeader = ByteData.sublistView(preciseBytes);
+      final preciseOffset = 30 + preciseHeader.getUint16(26, Endian.little) +
+          preciseHeader.getUint16(28, Endian.little);
+      final preciseSize = preciseHeader.getUint32(18, Endian.little);
+      final preciseJson = jsonDecode(utf8.decode(
+        preciseBytes.sublist(preciseOffset, preciseOffset + preciseSize),
+      )) as Map<String, dynamic>;
+      expect(preciseJson['savedAt'], precise.toIso8601String());
+      expect((preciseJson['filing'] as Map)['interestIncome'], 0);
+      expect(() => exportTaxContainer(TaxReturnData(interestIncome: double.nan)),
+          throwsArgumentError);
     });
 
     test('container has exactly two entries in correct order', () {
