@@ -151,8 +151,11 @@ decrypted) and `[tax] low-entropy textual entry`.
 
 | Side | Writer | Reader / analyzer |
 | --- | --- | --- |
-| Web | `src/lib/files/taxfile.ts` — `makeZip` (STORE-only ZIP), `exportTaxContainer` (the two entries), `TAX_CONTAINER_README` | same file — `readZip`, `analyzeTaxFile`, `shannonEntropy` |
-| Flutter | (no writer — the app exports `.clearfile.json` directly) | `clearfile/lib/io/tax_inspect.dart` — `analyzeTaxFile`, `_readZipDirectory`, `_looksZip`, `_entropy` |
+| Web | `core/src/tax_inspect.rs` — `export_tax_container` (`TAX_CONTAINER_README`, STORE-only two-entry ZIP), via `src/lib/wasm/core.ts` `exportTaxContainer` | same core via WASM — `analyzeTaxFile` |
+| Flutter | `clearfile/lib/io/tax_container_export.dart` — `exportTaxContainer` (STORE-only; byte-identical to the core reference on the shared parity fixture) | `clearfile/lib/io/tax_inspect.dart` — `analyzeTaxFile`, `_readZipDirectory`, `_looksZip`, `_entropy` |
+
+The frozen TS artifact `src/lib/files/taxfile.ts` is retained
+byte-frozen (ADR-016) and is not a live writer.
 
 Both analyzers consume the same envelope via their unified codecs
 (`parseCfr` / `ReturnFileCodec.decode`), so one container reads on both

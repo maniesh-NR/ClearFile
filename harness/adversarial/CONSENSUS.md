@@ -3176,3 +3176,82 @@ in writing).
 in the ledger above; they are closed only by the events named there (implementation
 commit references, the independent implementation review, the fresh G-S4-02 re-run, the
 merge record, and the WP-03 closure append).
+
+---
+
+## 2026-12-15 — G-S4-02 (WP-03) fresh re-run — technical acceptance evidence
+
+Fresh WP-03 G-S4-02 entry (WP-02 satisfaction is not inherited). PR #8
+`wp-03/od-s2-03-interop-parity`, base `f61c8e0f976761faad3fc3e1462d457e927ddd41`.
+Evidence head `4fee43176b72dcf326dedc909ddee048c9cee6fc`; GitHub run
+`49575213990` on that head: 8/8 required checks green. Test suites job
+`152651264153`: every step success — flutter pub get, pub supply-chain
+gate, flutter analyze, flutter test, npm ci, npm audit (critical),
+tsc --noEmit, store privacy, golden fixtures, wasm32 import-empty
+guard, wasm parity, TXF bridge, AI cascade/injection, tag guard,
+license check, cargo test --locked. No step skipped on the evidence head.
+
+### AC-10(a)-(e) (re-run for the WP-03 delta)
+
+Satisfied on the evidence head by the unchanged WP-02 suites running
+green in the Test suites job above (web privacy in
+`scripts/store_privacy_test.mjs`, native privacy in
+`clearfile/test/privacy_test.dart` via flutter test, pub supply-chain
+gate step). No WP-02 credential code changed in this PR
+(`git diff f61c8e0..HEAD` over pubspec/store/credential settings is empty).
+
+### A1-A13 (WP03_SCOPE_ACCEPTANCE.md §5)
+
+| ID | Disposition | Evidence |
+|---|---|---|
+| A1 | PASS | Linux/Windows/macOS/Android app jobs green, run 49575213990 |
+| A2 | PASS | Dart TXF == core reference except pinned A-line label; `txf_export_test.dart` + bridge `wp03-txf-parity`, CI green |
+| A3 | PASS | Dart container == `fixtures/wp03/expected-container.tax` byte-for-byte (2,039 bytes, SHA-256 `BB112072…AAA`); container number spelling now ECMAScript/Rust incl. 1e16/1e21/1e-7/1.5e22 (`4fee431` test) |
+| A4 | PASS | Dart inspector round-trip + bridge `wp03-container-roundtrip`; NW WASM reader accepted the actual Dart-produced container (3 W-2s, interest 120.25, student-loan 900) |
+| A5 | PASS | Bridge `wp03-nw-import-ui`; suite 15/15 groups in America/Los_Angeles and Pacific/Kiritimati; production-build browser run (Edge, 2026-12-15, evidence-head tree): cancellation, >5 MiB refusal, malformed refusal, warning, Keep, confirmed Replace |
+| A6 | PASS | One menu entry per surface (Flutter settings export tiles; NW File > Import TXF…), source-wiring assertions in the bridge suite |
+| A7 | PASS | Envelope/filing key-set pins in `tax_container_export_test.dart`; TXF subset pins; privacy suites green |
+| A8 | PASS | 5 MiB guard before read; core caps unchanged; read/parse/cancel failures distinguished in UI; stale-selection guard (`2fd6445`) |
+| A9 | PASS | Not-Intuit container disclosure before Flutter export; TXF demo-subset + verify-import text; NW dialog scopes to the demo importer subset and names the file |
+| A10 | PASS | WP-02 suites green in CI (above); no credential-code diff vs base |
+| A11 | PASS | gitleaks job green; pub supply-chain + license steps green; no dependency diff vs base |
+| A12 | PASS | D19 job green; 143 = 126 hand-written + 17 golden in README (row + run block), STATE.md, PROJECT_MEMORY.md |
+| A13 | PASS | Pinned clocks in Dart tests and bridge (scoped test clock; 2026-03-16 TXF date); no material field normalized away |
+
+### G-S4-12 implementation/merge conditions (commit references)
+
+- Data minimization (SEC-6): applied — key/consent absence and exact envelope/filing key sets pinned in Dart tests; writers serialize filing data only (`99a9932`).
+- Bounded honest I/O (SEC-7): applied — 5 MiB pre-read guard, distinct read/parse toasts, staged import replaced only on explicit confirmation naming the file, stale-selection invalidation, Flutter export failure vs cancellation distinguished (`99a9932`, `2fd6445`, `4fee431` confirming the counter lives in the TXF handler).
+- WP-02/license posture (SEC-8): applied — no credential or dependency diff vs base; suites green.
+- Eight checks + this re-run (SEC-9, ENG-8): applied on evidence head (run `49575213990`); to be re-confirmed on the head carrying this append.
+- Independent review (SEC-10, PROD-11): first isolated review BLOCK at `bfe1b5f`/`99a9932` (numeric parity beyond the fixture, stale selections, UI evidence; RE-test scope and mode drift also removed). Fresh isolated re-review (session `ses_d85a858d9ffe6Mw0nHfbtXg8I0`) at `4fee431`: **NON-BLOCK (code + scope)**, conditional only on this ledger append, the format-anchor fixes in the same docs commit (PROD-10: `docs/formats/txf.md` §5/§6, `docs/formats/tax-exchange-container.md` §5), and merge-time protections.
+- Expected-head merge (SEC-11, LEGAL-11): OPEN — mandatory owner merge decision; merge only the exact final head with expected-head-SHA protection, no override. `main` is protected (API `protected=true`, sha `f61c8e0`); detailed protection fields were not re-fetched (unauthenticated API 401) and are recorded here as not independently re-verified at this append; `enforce_admins=false` stands as recorded at G-S4-12 and is unchanged by this PR.
+- G-S4-04 limited: WP-03 half demonstrated (CAP-006/007/008; AC-03 extended per A1–A5). CAP-011 / GAP-08 / full G-S4-04 / MS-3 remain open, not passed.
+
+### Platform evidence recording (LEGAL-10 phrasing, dispositioned honestly)
+
+LEGAL-10's report phrasing "bridge suites green on Flutter web and
+native Windows" is **not** recorded as a pass. Per ENG verification-plan
+item 6 (record FW+NW byte parity "without claiming OS coverage that was
+not run") and manifest §5/§6, the recorded evidence is: (i) hygiene
+(ubuntu) `flutter analyze`/`flutter test` plus the Node/WASM bridge
+(15/15), chained through the shared golden — Dart writer equals the
+committed core golden in flutter test, live core/NW equals the same
+golden in the bridge, and the NW reader accepts the Dart artifact;
+(ii) the A1 OS lanes are the native-app lanes (Linux/Windows/macOS/
+Android app jobs), not Flutter runs; (iii) the local Edge/NW
+production-build UI evidence at (A5). Explicitly **not performed** at
+the evidence head: any Flutter-web-target run and any Windows-target
+Flutter run. Rationale recorded by the independent review: canonical
+gate text is FW+NW (surfaces, not OS targets); the byte-producing
+writers are pure Dart with no platform branches, and the file-picker
+save sits outside byte production.
+
+### Gate state
+
+Technical acceptance is complete on the evidence head subject to 8/8
+green on the head carrying this append. This entry stops at the
+mandatory owner merge decision; it does not merge. D30 stays OPEN
+(WP-03-only SEC-5 exception, expiring at WP-03 closure); OD-005 remains
+binding outside WP-03; T4 Session 2 NOT AUTHORIZED; D4 UNSATISFIED;
+CAP-011/GAP-08/G-S4-04-full remain not passed.
