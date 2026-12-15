@@ -100,11 +100,12 @@ dynamic _normalizeJsonNumbers(dynamic value) {
     }
     return value;
   }
-  if (value is List<dynamic>) {
-    return value.map<dynamic>((e) => _normalizeJsonNumbers(e)).toList();
+  if (value is List) {
+    return value.map((e) => _normalizeJsonNumbers(e)).toList();
   }
-  if (value is Map<String, dynamic>) {
-    return value.map<String, dynamic>((key, value) => MapEntry(key, _normalizeJsonNumbers(value)));
+  if (value is Map) {
+    // JSON decoder returns Map<String, dynamic>; preserve key type
+    return (value as Map<String, dynamic>).map((key, v) => MapEntry(key, _normalizeJsonNumbers(v)));
   }
   return value;
 }
