@@ -15,9 +15,13 @@ void main() {
       // this input is committed at `fixtures/wp03/expected-container.tax`.
       // We replicate the exact same input (envelope is deterministic
       // given a pinned savedAt).
-      // Use pinned timestamp for all date fields to match core fixture exactly.
-      final pinnedDate = DateTime.utc(2026, 3, 16);
+      // Core fixture uses: id="test-fixture", displayName="Fixture return",
+      // created="2026-03-16T00:00:00Z", modified="2026-03-16T00:00:00Z",
+      // savedAt="2026-03-16T00:00:00Z"
+      const pinnedDate = DateTime.utc(2026, 3, 16);
       final filing = TaxReturnData(
+        id: 'test-fixture',
+        displayName: 'Fixture return',
         taxYear: 2025,
         w2s: [
           W2Entry(employer: 'Acme Corp', wages: 52500.5, withholding: 6200),
@@ -31,8 +35,7 @@ void main() {
       );
 
       // Use the pinned timestamp matching the core fixture generator (2026-03-16T00:00:00Z).
-      // Use DateTime.utc to avoid local timezone interpretation.
-      final container = exportTaxContainer(filing, savedAt: DateTime.utc(2026, 3, 16));
+      final container = exportTaxContainer(filing, savedAt: pinnedDate);
       // Path is relative to the flutter test working directory (clearfile/ -> repo root is ..).
       final expectedRef = File('../fixtures/wp03/expected-container.tax').readAsBytesSync();
 
@@ -43,8 +46,10 @@ void main() {
     });
 
     test('round-trips through the Flutter container inspector', () {
-      final pinnedDate = DateTime.utc(2026, 3, 16);
+      const pinnedDate = DateTime.utc(2026, 3, 16);
       final filing = TaxReturnData(
+        id: 'test-fixture',
+        displayName: 'Fixture return',
         taxYear: 2025,
         w2s: [
           W2Entry(employer: 'Acme Corp', wages: 52500.5, withholding: 6200),
@@ -71,8 +76,14 @@ void main() {
     });
 
     test('container has exactly two entries in correct order', () {
-      final pinnedDate = DateTime.utc(2026, 3, 16);
-      final filing = TaxReturnData(taxYear: 2025, created: pinnedDate, modified: pinnedDate);
+      const pinnedDate = DateTime.utc(2026, 3, 16);
+      final filing = TaxReturnData(
+        id: 'test-fixture',
+        displayName: 'Fixture return',
+        taxYear: 2025,
+        created: pinnedDate,
+        modified: pinnedDate,
+      );
       final container = exportTaxContainer(filing, savedAt: pinnedDate);
       final insp = analyzeTaxFile(container);
 
