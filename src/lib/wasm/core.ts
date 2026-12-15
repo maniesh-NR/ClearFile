@@ -528,10 +528,12 @@ export function analyzeTaxFile(buf: Uint8Array): TaxAnalysis {
 /** Export a ClearFile exchange container (the `.tax` STORE-only ZIP): the
  * envelope serializes through the core's own writer, then the binary
  * container bytes ride the caller-allocated length-out channel (the ONE
- * binary export — never the NUL-terminated CString returns). */
-export function exportTaxContainer(filing: TaxReturnData): Uint8Array {
+ * binary export — never the NUL-terminated CString returns).
+ * [savedAt] is optional; if omitted, the current UTC time is used.
+ * For parity testing, pass a pinned timestamp. */
+export function exportTaxContainer(filing: TaxReturnData, savedAt?: string): Uint8Array {
   const w = assertReady()
-  const envelopeBytes = encoder.encode(serializeCfr(filing))
+  const envelopeBytes = encoder.encode(serializeCfr(filing, savedAt))
   return withInput(envelopeBytes, (eptr, elen) => {
     // The length-out slot: 4 bytes on wasm32 (a uintptr_t).
     const lenSlot = mapped(() => w.clearfile_alloc(4))

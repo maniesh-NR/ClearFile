@@ -119,6 +119,37 @@ function makeZip(entries) {
 }
 let passed = 0
 
+// Helper to create a complete TaxReturnData object with defaults for required fields
+function makeFiling(overrides = {}) {
+  return {
+    taxYear: 2025,
+    filingStatus: 'single',
+    taxpayer65OrOlder: false,
+    spouse65OrOlder: false,
+    taxpayerBlind: false,
+    spouseBlind: false,
+    w2s: [],
+    interestIncome: 0,
+    ordinaryDividends: 0,
+    qualifiedDividends: 0,
+    longTermCapitalGains: 0,
+    otherIncome: 0,
+    studentLoanInterest: 0,
+    deductionMethod: 'auto',
+    stateLocalIncomeOrSalesTax: 0,
+    realEstateTax: 0,
+    mortgageInterest: 0,
+    charitableCash: 0,
+    charitableNonCash: 0,
+    estimatedPayments: 0,
+    dependents: [],
+    ...overrides,
+  }
+}
+
+// Pinned export date for deterministic TXF output (matches core fixture: 3/16/2026)
+const PINNED_EXPORT_DATE = new Date('2026-03-16T00:00:00Z')
+
 /* ---------------- tiny spec-shaped TXF reader (verification mirror) ---- */
 
 function readTxf(text) {
@@ -151,8 +182,7 @@ function readTxf(text) {
 /* ---------------- 1. exporter verification ------------------------------ */
 
 {
-  const filing = {
-    taxYear: 2025,
+  const filing = makeFiling({
     w2s: [
       { employer: 'Acme Corp', wages: 52500.5, withholding: 6200 },
       { employer: 'Beta School District', wages: 38200, withholding: 3410.5 },
@@ -160,8 +190,8 @@ function readTxf(text) {
     ],
     interestIncome: 120.25,
     studentLoanInterest: 900,
-  }
-  const out = exportTxf(filing)
+  })
+  const out = exportTxf(filing, PINNED_EXPORT_DATE)
   const lines = out.split('\n')
 
   // header per spec §VIII
@@ -207,12 +237,12 @@ function readTxf(text) {
 
 {
   // Empty return: header only, still a valid TXF file.
-  const out = exportTxf({
-    taxYear: 2025,
+  const filing = makeFiling({
     w2s: [],
     interestIncome: 0,
     studentLoanInterest: 0,
   })
+  const out = exportTxf(filing, PINNED_EXPORT_DATE)
   const records = readTxf(out)
   assert.equal(records.length, 0)
   assert.equal(out.split('\n')[0], 'V042')
@@ -227,11 +257,10 @@ function readTxf(text) {
   // (the adapter's most intricate dance: the envelope serialization + the
   // length-out binary channel — pinned here; the N6-exit riders' fix,
   // matching CONSENSUS's (d) record) — then analyzed back.
-  const filing = {
-    taxYear: 2025,
+  const filing = makeFiling({
     w2s: [{ employer: 'Acme Corp', wages: 52500, withholding: 6200 }],
     interestIncome: 120,
-  }
+  })
   const bytes = core.exportTaxContainer(filing)
   const a = analyzeTaxFile(bytes)
   assert.equal(a.isZip, true)
@@ -304,14 +333,13 @@ function readTxf(text) {
 
 {
   // Envelope round-trip: what the app writes, the app reads back.
-  const filing = {
-    taxYear: 2025,
+  const filing = makeFiling({
     filingStatus: 'marriedJoint',
     w2s: [{ employer: 'Acme Corp', wages: 52500.5, withholding: 6200 }],
     interestIncome: 120.25,
     qualifiedDividends: 400,
     studentLoanInterest: 900,
-  }
+  })
   const text = serializeCfr(filing)
   const envelope = JSON.parse(text)
   assert.equal(envelope.format, 'clearfile-return')
@@ -476,13 +504,8 @@ function readTxf(text) {
 // savedAt (2026-03-16T00:00:00Z) and the shared parity fixture input.
 {
   // Build a TaxReturnData object matching the core's expected structure
-  const filing = {
-    taxYear: 2025,
+  const filing = makeFiling({
     filingStatus: 'single',
-    taxpayer65OrOlder: false,
-    spouse65OrOlder: false,
-    taxpayerBlind: false,
-    spouseBlind: false,
     w2s: [
       { employer: 'Acme Corp', wages: 52500.5, withholding: 6200.0 },
       { employer: 'Beta School District', wages: 38200.0, withholding: 3410.5 },
@@ -502,10 +525,9 @@ function readTxf(text) {
     charitableNonCash: 0.0,
     estimatedPayments: 0.0,
     dependents: [],
-  }
+  })
   // Use the pinned savedAt for deterministic output
-  const envelope = core.serializeCfr(filing, '2026-03-16T00:00:00Z')
-  const coreContainer = core.exportTaxContainer(JSON.parse(envelope))
+  const coreContainer = core.exportTaxContainer(filing, '2026-03-16T00:00:00Z')
   const expectedRef = readFileSync(
     path.join(root, 'fixtures/wp03/expected-container.tax'),
   )
@@ -526,13 +548,8 @@ function readTxf(text) {
 // (analyzeTaxFile) and the core reader (exportTaxContainer -> analyzeTaxFile).
 {
   // Build a TaxReturnData object matching the core's expected structure
-  const filing = {
-    taxYear: 2025,
+  const filing = makeFiling({
     filingStatus: 'single',
-    taxpayer65OrOlder: false,
-    spouse65OrOlder: false,
-    taxpayerBlind: false,
-    spouseBlind: false,
     w2s: [
       { employer: 'Acme Corp', wages: 52500.5, withholding: 6200.0 },
       { employer: 'Beta School District', wages: 38200.0, withholding: 3410.5 },
@@ -552,10 +569,9 @@ function readTxf(text) {
     charitableNonCash: 0.0,
     estimatedPayments: 0.0,
     dependents: [],
-  }
+  })
   // Use the pinned savedAt for deterministic output
-  const envelope = core.serializeCfr(filing, '2026-03-16T00:00:00Z')
-  const container = core.exportTaxContainer(JSON.parse(envelope))
+  const container = core.exportTaxContainer(filing, '2026-03-16T00:00:00Z')
   const a = analyzeTaxFile(container)
 
   assert.equal(a.isZip, true)
