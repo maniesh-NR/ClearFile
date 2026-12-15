@@ -81,34 +81,117 @@ int _crc32(List<int> data) {
   return (c ^ 0xFFFFFFFF) & 0xFFFFFFFF;
 }
 
-/// Recursively normalizes JSON numbers for canonical serialization:
-/// - Integral finite doubles become integers (e.g., 6200.0 -> 6200)
-/// - Negative zero becomes 0
-/// - Non-integral finite doubles and other types pass through unchanged
-/// - Non-finite doubles are refused
-/// These rules cover the shared parity fixture and the tested monetary cases.
-dynamic _normalizeJsonNumbers(dynamic value) {
-  if (value is double) {
-    if (!value.isFinite) {
-      throw ArgumentError('Non-finite JSON number');
-    }
-    if (value == 0) {
-      return 0;
-    }
+/// Number spelling for the exchange container, matching the Rust core
+/// reference (`core/src/json.rs` `write_number`): ECMAScript
+/// `Number#toString` — plain decimal for `1e-6 <= |x| < 1e21`, exponent
+/// form (`1e+21`, `1.5e-7`) outside that band, `0` for both zeroes, and
+/// no trailing `.0` on whole values. Dart's `jsonEncode` diverges here
+/// (it appends `.0` to whole doubles, e.g. at `1e16`), so this writer —
+/// used only for the container payload, never by the ordinary v2 codec,
+/// whose persistence semantics are unchanged — re-emits the shortest
+/// round-tripping digits of Dart's `double.toString()` under the
+/// ECMAScript placement rules. Non-finite values are refused.
+String _formatContainerNumber(num value) {
+  if (value is int) {
     const maxSafeInteger = 9007199254740991;
-    if (value.abs() <= maxSafeInteger && value.truncateToDouble() == value) {
-      return value.toInt();
+    if (value.abs() <= maxSafeInteger) {
+      return value.toString();
     }
-    return value;
+    // Beyond the safe-integer range the reference holds numbers as f64.
+    return _formatContainerNumber(value.toDouble());
   }
+  final d = value.toDouble();
+  if (!d.isFinite) {
+    throw ArgumentError('Non-finite JSON number');
+  }
+  if (d == 0) {
+    return '0';
+  }
+  var text = d.toString();
+  final negative = text.startsWith('-');
+  if (negative) {
+    text = text.substring(1);
+  }
+  // Parse Dart's shortest digits into (digits, first-digit exponent E),
+  // where the value is digits followed by placing the point after E+1
+  // digits, and digits carries no leading/trailing zeroes.
+  final int ePos = text.indexOf('e');
+  final mantissa = ePos >= 0 ? text.substring(0, ePos) : text;
+  final expPart = ePos >= 0 ? int.parse(text.substring(ePos + 1)) : 0;
+  final dotPos = mantissa.indexOf('.');
+  final intPart = dotPos >= 0 ? mantissa.substring(0, dotPos) : mantissa;
+  final fracPart = dotPos >= 0 ? mantissa.substring(dotPos + 1) : '';
+  final rawDigits = intPart + fracPart;
+  final exponentAdjust = expPart - fracPart.length;
+  var first = 0;
+  while (first < rawDigits.length && rawDigits[first] == '0') {
+    first++;
+  }
+  var last = rawDigits.length;
+  while (last > first && rawDigits[last - 1] == '0') {
+    last--;
+  }
+  final digits = rawDigits.substring(first, last);
+  final firstExponent = exponentAdjust + (rawDigits.length - 1 - first);
+  final n = firstExponent + 1; // decimal point position from the first digit
+  final k = digits.length;
+  final String body;
+  if (k <= n && n <= 21) {
+    body = digits + '0' * (n - k);
+  } else if (0 < n && n <= 21) {
+    body = '${digits.substring(0, n)}.${digits.substring(n)}';
+  } else if (-6 < n && n <= 0) {
+    body = '0.${'0' * (-n)}$digits';
+  } else if (k == 1) {
+    final sign = firstExponent >= 0 ? '+' : '';
+    body = '${digits}e$sign$firstExponent';
+  } else {
+    final sign = firstExponent >= 0 ? '+' : '';
+    body = '${digits[0]}.${digits.substring(1)}e$sign$firstExponent';
+  }
+  return negative ? '-$body' : body;
+}
+
+/// Pretty JSON emission for the container payload only: two-space
+/// indent, `": "` separators, `{}`/`[]` for empty containers — the
+/// shape `JsonEncoder.withIndent('  ')` and the Rust `write_pretty`
+/// both produce. String escaping is delegated to `jsonEncode`; number
+/// spelling follows [_formatContainerNumber].
+String _encodeContainerJson(dynamic value, int depth) {
+  if (value == null) {
+    return 'null';
+  }
+  if (value is bool) {
+    return value ? 'true' : 'false';
+  }
+  if (value is num) {
+    return _formatContainerNumber(value);
+  }
+  if (value is String) {
+    return jsonEncode(value);
+  }
+  final indent = '  ' * depth;
+  final childIndent = '  ' * (depth + 1);
   if (value is List) {
-    return value.map((e) => _normalizeJsonNumbers(e)).toList();
+    if (value.isEmpty) {
+      return '[]';
+    }
+    final items = value.map(
+      (e) => '$childIndent${_encodeContainerJson(e, depth + 1)}',
+    );
+    return '[\n${items.join(',\n')}\n$indent]';
   }
   if (value is Map) {
-    // JSON decoder returns Map<String, dynamic>; preserve key type
-    return (value as Map<String, dynamic>).map((key, v) => MapEntry(key, _normalizeJsonNumbers(v)));
+    if (value.isEmpty) {
+      return '{}';
+    }
+    final items = value.entries.map(
+      (e) => '$childIndent${jsonEncode(e.key)}: '
+          '${_encodeContainerJson(e.value, depth + 1)}',
+    );
+    return '{\n${items.join(',\n')}\n$indent}';
   }
-  return value;
+  throw ArgumentError('Unsupported JSON value: ${value.runtimeType}');
 }
 
 /// Preserve ISO-8601 metadata (including fractional seconds and local/UTC
@@ -144,8 +227,7 @@ Uint8List exportTaxContainer(TaxReturnData filing, {DateTime? savedAt}) {
     'savedAt': _formatExportTimestamp((savedAt ?? DateTime.now()).toUtc()),
     'filing': filingJson,
   };
-  final normalizedEnvelope = const JsonEncoder.withIndent('  ')
-      .convert(_normalizeJsonNumbers(envelope));
+  final normalizedEnvelope = _encodeContainerJson(envelope, 0);
   return _makeZip([
     _ZipEntry('clearfile.json', utf8.encode(normalizedEnvelope)),
     _ZipEntry('README.txt', utf8.encode(taxContainerReadme)),

@@ -142,5 +142,37 @@ void main() {
       expect(insp.entries[0].method, 0);
       expect(insp.entries[1].method, 0);
     });
+
+    test('number spelling matches the core outside the safe-integer range', () {
+      // Dart's jsonEncode appends `.0` to whole doubles such as 1e16; the
+      // Rust reference (ECMAScript Number#toString) does not. Plain form
+      // holds below 1e21 and exponent form at/above it and below 1e-6.
+      final filing = TaxReturnData(
+        interestIncome: 1e16,
+        ordinaryDividends: 1e21,
+        qualifiedDividends: 1e-7,
+        longTermCapitalGains: 1.5e22,
+        otherIncome: 1234.56,
+        studentLoanInterest: 0.000001,
+      );
+      final container = exportTaxContainer(filing, savedAt: DateTime.utc(2026, 3, 16));
+      final header = ByteData.sublistView(container);
+      final offset = 30 + header.getUint16(26, Endian.little) +
+          header.getUint16(28, Endian.little);
+      final size = header.getUint32(18, Endian.little);
+      final payload = utf8.decode(container.sublist(offset, offset + size));
+      expect(payload, contains('"interestIncome": 10000000000000000'));
+      expect(payload, contains('"ordinaryDividends": 1e+21'));
+      expect(payload, contains('"qualifiedDividends": 1e-7'));
+      expect(payload, contains('"longTermCapitalGains": 1.5e+22'));
+      expect(payload, contains('"otherIncome": 1234.56'));
+      expect(payload, contains('"studentLoanInterest": 0.000001'));
+      expect(payload, isNot(contains('10000000000000000.0')));
+      final decoded = (jsonDecode(payload) as Map<String, dynamic>)['filing']
+          as Map<String, dynamic>;
+      expect(decoded['interestIncome'], 1e16);
+      expect(decoded['ordinaryDividends'], 1e21);
+      expect(decoded['qualifiedDividends'], 1e-7);
+    });
   });
 }

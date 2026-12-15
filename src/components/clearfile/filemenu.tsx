@@ -46,7 +46,6 @@ export function FileMenu() {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    const selection = ++txfSelection.current
     try {
       const text = await file.text()
       const { filing, warnings } = parseCfr(text)
@@ -103,6 +102,7 @@ export function FileMenu() {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
+    const selection = ++txfSelection.current
     if (file.size > 5 * 1024 * 1024) {
       toast({ title: 'TXF file is too large', description: 'Choose a TXF file of 5 MiB or less.', variant: 'destructive' })
       return

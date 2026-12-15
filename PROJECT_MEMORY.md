@@ -199,7 +199,7 @@ final one:**
 From the repo root (`export PATH="$PWD/tools/flutter/bin:$PATH"` first;
 after a recycle run `bash scripts/fetch_flutter_sdk.sh`):
 
-    cd clearfile && flutter analyze && flutter test    # 142/142 (119 + 17 golden)
+    cd clearfile && flutter analyze && flutter test    # 143/143 (126 + 17 golden)
     cd .. && npx tsc --noEmit                          # exit 0
     node scripts/txf_taxfile_test.mjs                  # 15/15 groups (11 original + 4 wp03-*)
     node scripts/web_parity_test.mjs                    # 17/17 fixtures
