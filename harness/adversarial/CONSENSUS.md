@@ -3255,3 +3255,68 @@ mandatory owner merge decision; it does not merge. D30 stays OPEN
 (WP-03-only SEC-5 exception, expiring at WP-03 closure); OD-005 remains
 binding outside WP-03; T4 Session 2 NOT AUTHORIZED; D4 UNSATISFIED;
 CAP-011/GAP-08/G-S4-04-full remain not passed.
+
+---
+
+## 2026-12-15 — G-S4-02 supplemental (WP-03-KR) — Kilo findings disposition
+
+Append-only supplement to the WP-03 G-S4-02 entry above; no previous
+evidence is rewritten. Delta over accepted head `63cfdb0`:
+`137cac2` (KR-01), `179a35b` (KR-02), `36b8d44` (KR-03), `f03fa3f`
+(D19 count reconciliation). GitHub run `49594029262` on `f03fa3f`:
+8/8 required checks success — Test suites job `152720700260`
+(flutter analyze + flutter test incl. the new KR tests, tsc, privacy,
+goldens, wasm guards/parity, bridge, cargo), D19, RE tooling (blob
+checker in its post-KR-03 form), gitleaks, all four app lanes. The
+Kilo re-review completed successfully with no new threads beyond the
+original three, each dispositioned below and by reply on PR #8.
+
+- **KR-01 FIXED (`137cac2`).** `exportTxf` validates W-2 wages,
+  W-2 withholding, interest income and student-loan interest
+  unconditionally (`!isFinite` refuse) before any record is built, so
+  NaN/±infinity — incl. on the optional fields whose `> 0` emit test
+  NaN would silently fail — throws `ArgumentError`. The settings path
+  evaluates `exportTxf` inside its existing try/catch before
+  `exportBytes`, so refusal surfaces as the existing honest
+  "Could not export TXF." failure: no picker, no file, no success
+  toast. Model/persistence untouched; finite behavior incl. negative
+  zero preserved and pinned. Tests pin every field, the
+  decoded-return-data path (`TaxReturnData.fromJson`), and `-0.0`.
+- **KR-02 FIXED for the WP-03 Flutter writer (`179a35b`); Rust/NW
+  residual dispositioned, not changed.** A trimmed employer containing
+  embedded CR, LF or CRLF is refused (`ArgumentError`), never
+  sanitized; single-line/Unicode names pass verbatim and the
+  blank-employer (no-`466`) behavior is unchanged. The equivalent
+  defect is pre-existing in `core/src/txf.rs` `export_txf` (untouched
+  by WP-03; the NW pathway inherits it via WASM). It is out of this
+  manifest's scope (no core/adapter/signature changes) and a proper
+  fix needs an API decision, since `export_txf` returns an infallible
+  `String`. Proposed separate narrow authorization: validate in
+  `core/src/txf.rs` (`export_txf`/`ts_record`, refuse CR/LF employer;
+  consider the finite-money guard too), surface a typed error through
+  `src/lib/wasm/core.ts` `exportTxf` to the NW honest-failure path,
+  and pin refusal in `core/tests/txf_port.rs`. Until then, Flutter
+  deliberately diverges from the core only on invalid
+  multiline-employer inputs; A2/A3 parity fixtures (valid inputs) are
+  unaffected and remain green.
+- **KR-03 FIXED (`36b8d44`).** `fixtures/wp03/expected-txf.txt`
+  removed from the binary allow-list in
+  `scripts/check_binary_blobs.py`; the genuine binary container
+  exemption retained. Checker clean on the real tree; a synthetic
+  binary payload at the text path in a throwaway repo was REFUSED,
+  and text content there passed. Golden artifacts untouched.
+
+A8 reconfirmed and strengthened (invalid exports refuse before any
+picker/file). A11 reconfirmed and strengthened (narrower allow-list;
+gitleaks + blob jobs green). All other acceptance criteria unaffected:
+the guards are pure predicates and valid-input emission is unchanged
+byte-for-byte. D19 counts reconciled 143 -> 148 (131 hand-written +
+17 golden) in `f03fa3f`. Fresh isolated delta review of
+`63cfdb0..f03fa3f`: **NON-BLOCK**, no blocking items.
+
+Gate state unchanged: this supplement stops at the mandatory owner
+merge decision; it does not merge. D30 OPEN (WP-03-only SEC-5
+exception); OD-005 binding outside WP-03; T4 Session 2 NOT AUTHORIZED;
+D4 UNSATISFIED; CAP-011/GAP-08/G-S4-04-full not passed. The Rust/NW
+KR-02 residual above remains open under the proposed separate
+authorization and is not claimed closed by this supplement.
