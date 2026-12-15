@@ -183,5 +183,63 @@ void main() {
       expect(txf, contains('N461\nC1\nL1\n\$0.00'));
       expect(txf, isNot(contains('-0.00')));
     });
+
+    test('employer text with embedded CR/LF is refused (KR-02)', () {
+      TaxReturnData filingWithEmployer(String employer) => TaxReturnData(
+            taxYear: 2025,
+            w2s: [W2Entry(employer: employer, wages: 100, withholding: 10)],
+          );
+      final date = DateTime.utc(2026, 3, 16);
+      for (final bad in [
+        'Acme\nCorp',
+        'Acme\rCorp',
+        'Acme\r\nCorp',
+        'Acme\nTS\nN287\n\$999.00', // would inject a forged record if emitted
+      ]) {
+        expect(
+          () => exportTxf(filingWithEmployer(bad), exportDate: date),
+          throwsArgumentError,
+          reason: 'employer ${bad.replaceAll('\n', r'\n').replaceAll('\r', r'\r')}',
+        );
+      }
+    });
+
+    test('ordinary employer names are unchanged (KR-02)', () {
+      final date = DateTime.utc(2026, 3, 16);
+      // Single-line names pass through verbatim, trimmed at the edges.
+      final plain = exportTxf(
+        TaxReturnData(
+          taxYear: 2025,
+          w2s: [
+            W2Entry(employer: '  Acme Corp  ', wages: 100, withholding: 10)
+          ],
+        ),
+        exportDate: date,
+      );
+      expect(plain, contains('PAcme Corp\n'));
+      // Ordinary Unicode is supported unchanged.
+      const unicodeName = 'Zürich Ünïcödé — Café ☕';
+      final unicode = exportTxf(
+        TaxReturnData(
+          taxYear: 2025,
+          w2s: [W2Entry(employer: unicodeName, wages: 100, withholding: 10)],
+        ),
+        exportDate: date,
+      );
+      expect(unicode, contains('P$unicodeName\n'));
+      // Existing blank-employer behavior preserved: whitespace-only names
+      // (including newline-only, which trims to empty) emit no 466 record.
+      for (final blank in ['  ', '\n', ' \r\n ']) {
+        final txf = exportTxf(
+          TaxReturnData(
+            taxYear: 2025,
+            w2s: [W2Entry(employer: blank, wages: 100, withholding: 10)],
+          ),
+          exportDate: date,
+        );
+        expect(txf, isNot(contains('N466')), reason: 'blank employer <$blank>');
+        expect(txf, contains('N460'));
+      }
+    });
   });
 }

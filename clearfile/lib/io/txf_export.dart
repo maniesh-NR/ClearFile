@@ -44,6 +44,12 @@ const String txfFlutterProgramLabel = 'Flutter app';
 /// a NaN would otherwise fail the `> 0` emit test and silently disappear
 /// from the export. Callers surface the throw as the ordinary honest
 /// export failure; no file is written.
+///
+/// Also throws [ArgumentError] when a (trimmed) employer name contains an
+/// embedded CR or LF: TXF is line-oriented, so such text would corrupt
+/// the record structure and could inject additional records. The name is
+/// refused, never sanitized. Edge whitespace is still trimmed first, so
+/// the blank-employer behavior (no `466` record) is unchanged.
 String exportTxf(TaxReturnData filing, {DateTime? exportDate}) {
   _requireFiniteMoney(filing.interestIncome, 'interestIncome');
   _requireFiniteMoney(filing.studentLoanInterest, 'studentLoanInterest');
@@ -62,6 +68,7 @@ String exportTxf(TaxReturnData filing, {DateTime? exportDate}) {
     final copy = i + 1;
     final w2 = filing.w2s[i];
     final employer = w2.employer.trim();
+    _requireSingleLineEmployer(employer);
     if (employer.isNotEmpty) {
       lines.addAll(_record(466, null, copy, 1, employer));
     }
@@ -169,6 +176,19 @@ void _requireFiniteMoney(double value, String field) {
       value,
       field,
       'TXF export requires a finite monetary value',
+    );
+  }
+}
+
+/// Refuses employer text with an embedded CR/LF (see [exportTxf]).
+/// [employer] is the already-trimmed value, so edge whitespace (including
+/// a wholly blank name) keeps its existing behavior.
+void _requireSingleLineEmployer(String employer) {
+  if (employer.contains('\r') || employer.contains('\n')) {
+    throw ArgumentError.value(
+      employer,
+      'employer',
+      'TXF payer name must be a single line',
     );
   }
 }
