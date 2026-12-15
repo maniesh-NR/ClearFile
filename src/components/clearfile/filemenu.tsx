@@ -22,10 +22,14 @@ export function FileMenu() {
   const cfrInputRef = React.useRef<HTMLInputElement>(null)
   const taxInputRef = React.useRef<HTMLInputElement>(null)
   const txfInputRef = React.useRef<HTMLInputElement>(null)
+  const txfSelection = React.useRef(0)
   const [analysis, setAnalysis] = React.useState<TaxAnalysis | null>(null)
   const [analysisOpen, setAnalysisOpen] = React.useState(false)
   const [resetOpen, setResetOpen] = React.useState(false)
-  const [pendingTxf, setPendingTxf] = React.useState<ReturnType<typeof importTxf> | null>(null)
+  const [pendingTxf, setPendingTxf] = React.useState<{
+    name: string
+    result: ReturnType<typeof importTxf>
+  } | null>(null)
 
   function snapshot() {
     const s = useClearFile.getState()
@@ -42,6 +46,7 @@ export function FileMenu() {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
+    const selection = ++txfSelection.current
     try {
       const text = await file.text()
       const { filing, warnings } = parseCfr(text)
@@ -106,11 +111,13 @@ export function FileMenu() {
     try {
       text = await file.text()
     } catch {
+      if (selection !== txfSelection.current) return
       toast({ title: 'Could not read TXF file', variant: 'destructive' })
       return
     }
+    if (selection !== txfSelection.current) return
     try {
-      setPendingTxf(importTxf(text))
+      setPendingTxf({ name: file.name, result: importTxf(text) })
     } catch (err) {
       toast({
         title: 'Could not import TXF',
@@ -263,16 +270,16 @@ export function FileMenu() {
           <AlertDialogHeader>
             <AlertDialogTitle>Replace the current return with this TXF?</AlertDialogTitle>
             <AlertDialogDescription>
-              This replaces your current return with the fields supported by the TXF demo importer.
-              {pendingTxf?.warnings.length ? ` ${pendingTxf.warnings.join(' ')}` : ''}
+              This replaces your current return with the fields supported by the TXF demo importer from {pendingTxf?.name}.
+              {pendingTxf?.result.warnings.length ? ` ${pendingTxf.result.warnings.join(' ')}` : ''}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep my return</AlertDialogCancel>
             <AlertDialogAction onClick={() => {
               if (!pendingTxf) return
-              loadFiling(pendingTxf.input)
-              toast({ title: 'TXF imported', description: `${pendingTxf.input.w2s.length} W-2 form(s) loaded.` })
+              loadFiling(pendingTxf.result.input)
+              toast({ title: 'TXF imported', description: `${pendingTxf.result.input.w2s.length} W-2 form(s) loaded.` })
             }}>Replace return</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

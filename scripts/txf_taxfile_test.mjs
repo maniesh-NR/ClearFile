@@ -568,8 +568,8 @@ const wp03ContainerReference = readFileSync(path.join(root, 'fixtures/wp03/expec
   assert.match(menu, /onChange=\{\(e\) => void handleImportTxf\(e\)\}/)
   assert.match(menu, /async function handleImportTxf[\s\S]*?if \(!file\) return[\s\S]*?importTxf\(text\)/)
   assert.match(menu, /if \(file\.size > 5 \* 1024 \* 1024\)[\s\S]*?return[\s\S]*?await file\.text\(\)/)
-  assert.match(menu, /setPendingTxf\(importTxf\(text\)\)/)
-  assert.match(menu, /<AlertDialogAction onClick=\{\(\) => \{[\s\S]*?loadFiling\(pendingTxf\.input\)[\s\S]*?Replace return/)
+  assert.match(menu, /if \(selection !== txfSelection\.current\) return\s+try \{\s+setPendingTxf\(\{ name: file\.name, result: importTxf\(text\) \}\)/)
+  assert.match(menu, /<AlertDialogAction onClick=\{\(\) => \{[\s\S]*?loadFiling\(pendingTxf\.result\.input\)[\s\S]*?Replace return/)
   passed += 1
   console.log('[wp03-nw-import-ui] importer outcomes + static menu/cancellation wiring: OK')
 }
