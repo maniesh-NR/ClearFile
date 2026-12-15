@@ -89,5 +89,99 @@ void main() {
       expect(txfMoney(2.675), '2.67'); // V8 tie-to-larger
       expect(txfMoney(-3410.5), '-3410.50');
     });
+
+    test('non-finite monetary inputs are refused (KR-01)', () {
+      TaxReturnData filingWith({
+        double wages = 100,
+        double withholding = 10,
+        double interestIncome = 0,
+        double studentLoanInterest = 0,
+      }) =>
+          TaxReturnData(
+            taxYear: 2025,
+            w2s: [
+              W2Entry(employer: 'Acme', wages: wages, withholding: withholding)
+            ],
+            interestIncome: interestIncome,
+            studentLoanInterest: studentLoanInterest,
+          );
+      final date = DateTime.utc(2026, 3, 16);
+      expect(() => exportTxf(filingWith(wages: double.nan), exportDate: date),
+          throwsArgumentError);
+      expect(
+          () => exportTxf(filingWith(wages: double.infinity),
+              exportDate: date),
+          throwsArgumentError);
+      expect(
+          () => exportTxf(filingWith(withholding: double.infinity),
+              exportDate: date),
+          throwsArgumentError);
+      expect(
+          () => exportTxf(filingWith(withholding: double.negativeInfinity),
+              exportDate: date),
+          throwsArgumentError);
+      // Optional fields: NaN/-infinity fail the `> 0` emit test, so without
+      // unconditional validation they would silently vanish from the export.
+      expect(
+          () => exportTxf(filingWith(interestIncome: double.nan),
+              exportDate: date),
+          throwsArgumentError);
+      expect(
+          () => exportTxf(filingWith(interestIncome: double.negativeInfinity),
+              exportDate: date),
+          throwsArgumentError);
+      expect(
+          () => exportTxf(filingWith(studentLoanInterest: double.nan),
+              exportDate: date),
+          throwsArgumentError);
+      expect(
+          () => exportTxf(filingWith(studentLoanInterest: double.infinity),
+              exportDate: date),
+          throwsArgumentError);
+    });
+
+    test('non-finite values from decoded return data are refused (KR-01)',
+        () {
+      final interestMap = TaxReturnData(
+        taxYear: 2025,
+        w2s: [W2Entry(employer: 'Acme', wages: 100, withholding: 10)],
+        interestIncome: 5,
+      ).toJson()
+        ..['interestIncome'] = double.nan;
+      final decodedInterest = TaxReturnData.fromJson(interestMap);
+      expect(decodedInterest.interestIncome.isNaN, isTrue);
+      expect(
+        () => exportTxf(decodedInterest, exportDate: DateTime.utc(2026, 3, 16)),
+        throwsArgumentError,
+      );
+
+      final wageMap = TaxReturnData(
+        taxYear: 2025,
+        w2s: [W2Entry(employer: 'Acme', wages: 100, withholding: 10)],
+      ).toJson();
+      ((wageMap['w2s'] as List).single as Map<String, dynamic>)['wages'] =
+          double.infinity;
+      final decodedWages = TaxReturnData.fromJson(wageMap);
+      expect(decodedWages.w2s.single.wages.isInfinite, isTrue);
+      expect(
+        () => exportTxf(decodedWages, exportDate: DateTime.utc(2026, 3, 16)),
+        throwsArgumentError,
+      );
+    });
+
+    test('negative-zero withholding stays a plain zero (finite behavior kept)',
+        () {
+      final txf = exportTxf(
+        TaxReturnData(
+          taxYear: 2025,
+          w2s: [
+            W2Entry(employer: 'Acme', wages: 100, withholding: -0.0)
+          ],
+        ),
+        exportDate: DateTime.utc(2026, 3, 16),
+      );
+      expect(txf, contains('N461\nC1\nL1\n\$0.00'));
+      expect(txf, isNot(contains('-0.00')));
+    });
   });
 }

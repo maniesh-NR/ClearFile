@@ -36,7 +36,21 @@ const String txfFlutterProgramLabel = 'Flutter app';
 /// passes `DateTime.now()`. Tests pass a pinned instant so the output is
 /// deterministic — the Flutter UI never relies on wall-clock for
 /// cross-implementation comparisons.
+///
+/// Throws [ArgumentError] (before any output is produced) when a monetary
+/// input this writer consumes — W-2 wages/withholding, interest income,
+/// or student-loan interest — is non-finite (NaN or ±infinity). The
+/// optional interest/student-loan fields are validated unconditionally:
+/// a NaN would otherwise fail the `> 0` emit test and silently disappear
+/// from the export. Callers surface the throw as the ordinary honest
+/// export failure; no file is written.
 String exportTxf(TaxReturnData filing, {DateTime? exportDate}) {
+  _requireFiniteMoney(filing.interestIncome, 'interestIncome');
+  _requireFiniteMoney(filing.studentLoanInterest, 'studentLoanInterest');
+  for (final w2 in filing.w2s) {
+    _requireFiniteMoney(w2.wages, 'wages');
+    _requireFiniteMoney(w2.withholding, 'withholding');
+  }
   final date = exportDate ?? DateTime.now();
   final lines = <String>[
     'V042',
@@ -145,6 +159,18 @@ String ecmaToFixed2(double x) {
   final whole = n ~/ hundred;
   final frac = (n % hundred).toInt();
   return '$whole.${frac.toString().padLeft(2, '0')}';
+}
+
+/// Refuses a non-finite monetary input (NaN/±infinity) by field name.
+/// Finite behavior is untouched, including negative zero.
+void _requireFiniteMoney(double value, String field) {
+  if (!value.isFinite) {
+    throw ArgumentError.value(
+      value,
+      field,
+      'TXF export requires a finite monetary value',
+    );
+  }
 }
 
 String _pad2(int v) => v.toString().padLeft(2, '0');
