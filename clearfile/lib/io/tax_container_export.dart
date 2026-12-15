@@ -81,6 +81,34 @@ int _crc32(List<int> data) {
   return (c ^ 0xFFFFFFFF) & 0xFFFFFFFF;
 }
 
+/// Recursively normalizes JSON numbers for canonical serialization:
+/// - Integral finite doubles become integers (e.g., 6200.0 -> 6200)
+/// - Negative zero becomes 0
+/// - Non-integral doubles, non-finite values, and other types pass through unchanged
+/// This matches the Rust reference's ECMAScript-compatible number representation.
+Object? _normalizeJsonNumbers(Object? value) {
+  if (value is double) {
+    if (!value.isFinite) {
+      throw ArgumentError('Non-finite JSON number');
+    }
+    if (value == 0) {
+      return 0;
+    }
+    const maxSafeInteger = 9007199254740991;
+    if (value.abs() <= maxSafeInteger && value.truncateToDouble() == value) {
+      return value.toInt();
+    }
+    return value;
+  }
+  if (value is List) {
+    return value.map(_normalizeJsonNumbers).toList();
+  }
+  if (value is Map<String, dynamic>) {
+    return value.map((key, value) => MapEntry(key, _normalizeJsonNumbers(value)));
+  }
+  return value;
+}
+
 /// Writes the ClearFile exchange container (STORE-only ZIP with exactly
 /// two entries, in order — `clearfile.json` then `README.txt`).
 ///
@@ -89,8 +117,13 @@ int _crc32(List<int> data) {
 /// For parity testing, pass the pinned timestamp `DateTime(2026, 3, 16)`.
 Uint8List exportTaxContainer(TaxReturnData filing, {DateTime? savedAt}) {
   final envelope = ReturnFileCodec.encode(filing, savedAt: savedAt);
+  // Normalize numeric values in the JSON payload before encoding to match
+  // the Rust reference's ECMAScript-compatible number representation
+  // (integral doubles become integers, negative zero becomes 0).
+  final normalizedEnvelope = _normalizeJsonNumbers(
+      const JsonDecoder().convert(envelope)) as String;
   return _makeZip([
-    _ZipEntry('clearfile.json', utf8.encode(envelope)),
+    _ZipEntry('clearfile.json', utf8.encode(normalizedEnvelope)),
     _ZipEntry('README.txt', utf8.encode(taxContainerReadme)),
   ]);
 }

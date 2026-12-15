@@ -155,8 +155,8 @@ class TaxReturnData {
         'charitableNonCash': charitableNonCash,
         'estimatedPayments': estimatedPayments,
         'dependents': dependents.map((d) => d.toJson()).toList(),
-        'created': _formatDateTimeUtcNoMillis(created),
-        'modified': _formatDateTimeUtcNoMillis(modified),
+        'created': created.toIso8601String(),
+        'modified': modified.toIso8601String(),
       };
 
   static TaxReturnData fromJson(Map<String, dynamic> json) => TaxReturnData(
