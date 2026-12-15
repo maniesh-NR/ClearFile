@@ -260,8 +260,8 @@ void main() {
       final legacy = TaxReturnData(
         displayName: 'Legacy autosave',
         interestIncome: 42,
-        created: DateTime(2020, 1, 1),
-        modified: DateTime(2020, 1, 2),
+        created: DateTime.utc(2020, 1, 1),
+        modified: DateTime.utc(2020, 1, 2),
       );
       File('${returnsDir.path}/legacy.json')
           .writeAsStringSync(jsonEncode(legacy.toJson()));
@@ -272,7 +272,7 @@ void main() {
       expect(listed, hasLength(1)); // corrupt file skipped, not fatal
       expect(listed.first.displayName, 'Legacy autosave');
       expect(listed.first.interestIncome, 42);
-      expect(listed.first.created, DateTime(2020, 1, 1));
+      expect(listed.first.created, DateTime.utc(2020, 1, 1));
     });
   });
 }
