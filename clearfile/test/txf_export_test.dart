@@ -40,12 +40,16 @@ void main() {
       final expectedRef = File('../fixtures/wp03/expected-txf.txt').readAsStringSync();
       final txfLines = txf.split('\n');
       final refLines = expectedRef.split('\n');
+      expect(
+        txfLines.where((line) => line.startsWith('N')).toSet(),
+        {'N460', 'N461', 'N466', 'N287', 'N636'},
+      );
       expect(txfLines.length, refLines.length);
       for (var i = 0; i < refLines.length; i++) {
         if (i == 1) {
           // A line: informational label differs by design.
-          expect(txfLines[i].startsWith('A ClearFile 2025 ('), isTrue);
-          expect(refLines[i].startsWith('A ClearFile 2025 ('), isTrue);
+          expect(txfLines[i], 'A ClearFile 2025 (Flutter app)');
+          expect(refLines[i], 'A ClearFile 2025 (web prototype)');
           continue;
         }
         expect(txfLines[i], refLines[i], reason: 'line $i differs');

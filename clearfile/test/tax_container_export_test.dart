@@ -54,6 +54,18 @@ void main() {
       final payload = utf8.decode(container.sublist(offset, offset + size));
       expect(payload, isNot(contains('"aiKey"')));
       expect(payload, isNot(contains('"consent"')));
+      final envelope = jsonDecode(payload) as Map<String, dynamic>;
+      expect(envelope.keys, ['format', 'version', 'app', 'savedAt', 'filing']);
+      final fields = envelope['filing'] as Map<String, dynamic>;
+      expect(fields.keys, [
+        'id', 'displayName', 'taxYear', 'filingStatus', 'taxpayer65OrOlder',
+        'spouse65OrOlder', 'taxpayerBlind', 'spouseBlind', 'w2s',
+        'interestIncome', 'ordinaryDividends', 'qualifiedDividends',
+        'longTermCapitalGains', 'otherIncome', 'studentLoanInterest',
+        'deductionMethod', 'stateLocalIncomeOrSalesTax', 'realEstateTax',
+        'mortgageInterest', 'charitableCash', 'charitableNonCash',
+        'estimatedPayments', 'dependents', 'created', 'modified',
+      ]);
       expect(taxContainerReadme, contains("NOT Intuit's proprietary"));
     });
 

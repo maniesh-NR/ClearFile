@@ -86,7 +86,7 @@ int _crc32(List<int> data) {
 /// - Negative zero becomes 0
 /// - Non-integral finite doubles and other types pass through unchanged
 /// - Non-finite doubles are refused
-/// This matches the Rust reference's ECMAScript-compatible number representation.
+/// These rules cover the shared parity fixture and the tested monetary cases.
 dynamic _normalizeJsonNumbers(dynamic value) {
   if (value is double) {
     if (!value.isFinite) {

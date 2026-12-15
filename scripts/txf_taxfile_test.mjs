@@ -54,7 +54,10 @@ const require = createRequire(import.meta.url)
 
 // --- compile the file modules (idempotent; tsc overwrites the outDir) ---
 // CommonJS emit so Node can resolve the extensionless intra-module imports.
-execFileSync('npx', ['tsc', '-p', 'scripts/tsconfig.files.json'], {
+execFileSync(process.execPath, [
+  path.join(root, 'node_modules', 'typescript', 'bin', 'tsc'),
+  '-p', 'scripts/tsconfig.files.json',
+], {
   cwd: root,
   stdio: 'inherit',
 })
@@ -564,7 +567,9 @@ const wp03ContainerReference = readFileSync(path.join(root, 'fixtures/wp03/expec
   assert.match(menu, /ref=\{txfInputRef\}/)
   assert.match(menu, /onChange=\{\(e\) => void handleImportTxf\(e\)\}/)
   assert.match(menu, /async function handleImportTxf[\s\S]*?if \(!file\) return[\s\S]*?importTxf\(text\)/)
-  assert.match(menu, /loadFiling\(filing\)/)
+  assert.match(menu, /if \(file\.size > 5 \* 1024 \* 1024\)[\s\S]*?return[\s\S]*?await file\.text\(\)/)
+  assert.match(menu, /setPendingTxf\(importTxf\(text\)\)/)
+  assert.match(menu, /<AlertDialogAction onClick=\{\(\) => \{[\s\S]*?loadFiling\(pendingTxf\.input\)[\s\S]*?Replace return/)
   passed += 1
   console.log('[wp03-nw-import-ui] importer outcomes + static menu/cancellation wiring: OK')
 }

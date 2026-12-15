@@ -154,7 +154,7 @@ class SettingsScreen extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.file_upload_outlined),
                       title: const Text('Export .tax container (experimental)'),
-                      subtitle: const Text('.tax - ClearFile exchange container (open ZIP)'),
+                      subtitle: const Text('ClearFile open ZIP — not Intuit’s proprietary TurboTax .tax format'),
                       enabled: state.current != null,
                       onTap: () => _exportTaxContainer(context, state),
                     ),
@@ -413,14 +413,22 @@ class _ChainTile extends StatelessWidget {
 Future<void> _exportTxf(BuildContext context, AppState state) async {
   final r = state.current;
   if (r == null) return;
-  final txf = exportTxf(r);
-  final bytes = utf8.encode(txf);
-  final destination = await ReturnFileIO.exportBytes(
-    fileName: 'clearfile-${r.taxYear}.txf',
-    bytes: bytes,
-    mimeType: 'application/octet-stream',
-    dialogTitle: 'Export TXF',
-  );
+  final String? destination;
+  try {
+    destination = await ReturnFileIO.exportBytes(
+      fileName: 'clearfile-${r.taxYear}.txf',
+      bytes: utf8.encode(exportTxf(r)),
+      mimeType: 'application/octet-stream',
+      dialogTitle: 'Export TXF',
+    );
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not export TXF.')),
+      );
+    }
+    return;
+  }
   if (destination == null || !context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(
@@ -432,13 +440,22 @@ Future<void> _exportTxf(BuildContext context, AppState state) async {
 Future<void> _exportTaxContainer(BuildContext context, AppState state) async {
   final r = state.current;
   if (r == null) return;
-  final container = exportTaxContainer(r);
-  final destination = await ReturnFileIO.exportBytes(
-    fileName: 'clearfile-${r.taxYear}-exchange.tax',
-    bytes: container,
-    mimeType: 'application/octet-stream',
-    dialogTitle: 'Export .tax container',
-  );
+  final String? destination;
+  try {
+    destination = await ReturnFileIO.exportBytes(
+      fileName: 'clearfile-${r.taxYear}-exchange.tax',
+      bytes: exportTaxContainer(r),
+      mimeType: 'application/octet-stream',
+      dialogTitle: 'Export .tax container',
+    );
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not export the ClearFile exchange container.')),
+      );
+    }
+    return;
+  }
   if (destination == null || !context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(
