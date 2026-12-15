@@ -321,7 +321,7 @@ pass).
   **thirteenth-recycle mode flips (205 files 644→755, zero content
   delta, no unpushed amend)** — normalized with `git restore .` BEFORE
   any edits (quirk 19 held).
-- Test suite: **143/143 green** (Dart; 126 hand-written + 17 golden) -
+- Test suite: **148/148 green** (Dart; 131 hand-written + 17 golden) -
   WP-02 / S6-WP02 (2026-12-13): +8 privacy tests for the credential-at-rest
   fix (v2→v3 plaintext-key purge on load, atomic writes, hand-edited v3 blob,
   corrupt-file sanitize, native + web disclosure pins). CI on the WP-02 PR is
