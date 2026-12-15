@@ -18,7 +18,7 @@ void main() {
       // Core fixture uses: id="test-fixture", displayName="Fixture return",
       // created="2026-03-16T00:00:00Z", modified="2026-03-16T00:00:00Z",
       // savedAt="2026-03-16T00:00:00Z"
-      const pinnedDate = DateTime.utc(2026, 3, 16);
+      final pinnedDate = DateTime.utc(2026, 3, 16);
       final filing = TaxReturnData(
         id: 'test-fixture',
         displayName: 'Fixture return',
@@ -46,7 +46,7 @@ void main() {
     });
 
     test('round-trips through the Flutter container inspector', () {
-      const pinnedDate = DateTime.utc(2026, 3, 16);
+      final pinnedDate = DateTime.utc(2026, 3, 16);
       final filing = TaxReturnData(
         id: 'test-fixture',
         displayName: 'Fixture return',
@@ -76,7 +76,7 @@ void main() {
     });
 
     test('container has exactly two entries in correct order', () {
-      const pinnedDate = DateTime.utc(2026, 3, 16);
+      final pinnedDate = DateTime.utc(2026, 3, 16);
       final filing = TaxReturnData(
         id: 'test-fixture',
         displayName: 'Fixture return',
