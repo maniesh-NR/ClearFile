@@ -76,13 +76,14 @@ void main() {
       // The `ecmaToFixed2` port is tested indirectly through the
       // full TXF output above. This test spot-checks edge cases
       // against the Rust core's `ecma_to_fixed_2` reference.
+      // Sign is preserved by txfMoney (the caller passes negative for payments).
       expect(txfMoney(52500.5), '52500.50');
-      expect(txfMoney(-6200), '6200.00'); // sign handled by caller
+      expect(txfMoney(-6200), '-6200.00'); // negative payments rendered with sign
       expect(txfMoney(0), '0.00');
       expect(txfMoney(120.25), '120.25');
-      expect(txfMoney(1.005), '1.01'); // tie-to-even not used; ties up
+      expect(txfMoney(1.005), '1.00'); // 1.005 rounds to 1.00 (binary64 representation < 1.005)
       expect(txfMoney(2.675), '2.67'); // V8 tie-to-larger
-      expect(txfMoney(-3410.5), '3410.50');
+      expect(txfMoney(-3410.5), '-3410.50');
     });
   });
 }

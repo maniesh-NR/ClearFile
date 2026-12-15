@@ -6,6 +6,18 @@ import 'filing_status.dart';
 import 'json_codec.dart';
 import 'w2.dart';
 
+/// Formats a UTC DateTime as ISO 8601 without fractional seconds.
+/// Matches the core's timestamp format: YYYY-MM-DDTHH:MM:SSZ
+String _formatDateTimeUtcNoMillis(DateTime dt) {
+  final utc = dt.toUtc();
+  return '${utc.year.toString().padLeft(4, '0')}-'
+      '${utc.month.toString().padLeft(2, '0')}-'
+      '${utc.day.toString().padLeft(2, '0')}T'
+      '${utc.hour.toString().padLeft(2, '0')}:'
+      '${utc.minute.toString().padLeft(2, '0')}:'
+      '${utc.second.toString().padLeft(2, '0')}Z';
+}
+
 /// How the taxpayer wants their deduction determined.
 ///
 /// [auto] lets ClearFile pick whichever produces the lower tax, mirroring the
@@ -143,8 +155,8 @@ class TaxReturnData {
         'charitableNonCash': charitableNonCash,
         'estimatedPayments': estimatedPayments,
         'dependents': dependents.map((d) => d.toJson()).toList(),
-        'created': created.toIso8601String(),
-        'modified': modified.toIso8601String(),
+        'created': _formatDateTimeUtcNoMillis(created),
+        'modified': _formatDateTimeUtcNoMillis(modified),
       };
 
   static TaxReturnData fromJson(Map<String, dynamic> json) => TaxReturnData(
