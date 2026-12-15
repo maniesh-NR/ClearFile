@@ -86,7 +86,7 @@ int _crc32(List<int> data) {
 /// - Negative zero becomes 0
 /// - Non-integral doubles, non-finite values, and other types pass through unchanged
 /// This matches the Rust reference's ECMAScript-compatible number representation.
-Object? _normalizeJsonNumbers(Object? value) {
+dynamic _normalizeJsonNumbers(dynamic value) {
   if (value is double) {
     if (!value.isFinite) {
       throw ArgumentError('Non-finite JSON number');
