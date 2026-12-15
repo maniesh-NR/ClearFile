@@ -34,7 +34,7 @@ import 'return_format.dart';
 /// The fixed honest-labeling text inside every exported exchange container.
 /// Verbatim from `core/src/tax_inspect.rs` `TAX_CONTAINER_README`.
 const String taxContainerReadme = '''ClearFile exchange container
-================================
+=================================
 
 This file uses the .tax extension but it is NOT Intuit's proprietary
 TurboTax .tax format. It is an open ZIP container written by the ClearFile
