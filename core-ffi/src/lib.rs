@@ -392,7 +392,7 @@ pub extern "C" fn clearfile_export_txf(
         let text = as_utf8(bytes)?;
         let parsed = parse_json(text)?;
         let filing = TaxReturnData::from_json_map(&parsed);
-        let exported = export_txf(&filing.input, month, day, year);
+        let exported = export_txf(&filing.input, month, day, year).map_err(|e| e.to_string())?;
         Ok(std::ffi::CString::new(exported)
             .map_err(|_| "The TXF export could not be written.".to_string())?
             .into_raw())
