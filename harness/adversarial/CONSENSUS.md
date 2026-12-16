@@ -3320,3 +3320,65 @@ exception); OD-005 binding outside WP-03; T4 Session 2 NOT AUTHORIZED;
 D4 UNSATISFIED; CAP-011/GAP-08/G-S4-04-full not passed. The Rust/NW
 KR-02 residual above remains open under the proposed separate
 authorization and is not claimed closed by this supplement.
+
+---
+
+## 2026-12-16 — WP-03 closure (post-merge) — NEW-D1 / SEC-5 expiry
+
+Owner merge authorization 2026-12-16 (S8-WP03-M), approving the WP-03
+implementation, recorded independent reviews, the supplemental G-S4-02
+acceptance, and the KR-01–KR-03 dispositions, with the pre-existing
+Rust/NW TXF validation residual acknowledged and deferred under a
+separate authorization (not waived indefinitely).
+
+Reviewed candidate: head `b45c181` over base `f61c8e0` (41 commits,
+29 files). Pre-merge evidence at that exact head: run `49595853983`
+8/8 required checks success (Test suites job `152725509655`), Kilo
+Code Review successful, all three Kilo threads resolved, isolated
+reviews NON-BLOCK (initial WP-03 review and KR delta review), and
+checkpoint `checkpoint-s8-wp03-kr` read-back verified (hashes,
+bundle recovery to the exact head, unchanged goldens). Preflight
+re-verified the charter hash and the protected status of `main`;
+detailed protection fields were not independently re-fetched
+(unauthenticated API 401) and are not claimed here.
+
+Merge result: PR #8 merged 2026-12-16T02:46:54Z as merge commit
+`f8bc92a` (parents `f61c8e0` + `b45c181`; tree identical to the
+reviewed head, short tree `c45c1ea`). Remote `main` verified at
+`f8bc92a`; golden hashes on main unchanged (container `BB112072…AAA`,
+TXF `930A5285…AF8C7`, charter `43287AAD…A6B7B`); WP-02 credential
+protections and scanner posture intact (no diff vs base in those
+surfaces; blob checker clean on the main tree).
+
+Post-merge CI: hygiene run `49704462013` on `f8bc92a` — 8/8 required
+jobs success (flutter analyze/test, tsc, privacy, goldens, wasm
+guards/parity, bridge, cargo, app lanes, RE tooling, gitleaks, D19).
+The separate Pages workflow (run `49704462128`) shows the Flutter web
+boot-verification step failing with deploy skipped — the identical
+signature exists at the pre-WP-03 base `f61c8e0` (run `49084785582`:
+build success, boot verification failure, deploy skipped), so it is
+pre-existing on `main`, not introduced by WP-03, and is not one of
+the eight required checks. It remains an open standing issue outside
+WP-03.
+
+Final dispositions: **A1–A13 PASS** as recorded in the G-S4-02 entry
+above, with KR strengthening A8 (refusals before any file/picker) and
+A11 (narrower blob allow-list). **KR-01** fixed (`137cac2`):
+non-finite monetary inputs refuse at the writer boundary.
+**KR-02** fixed for the Flutter writer (`179a35b`): embedded CR/LF
+employer text refuses; the equivalent Rust/NW defect is pre-existing
+and deferred under the separate-authorization proposal recorded in
+the KR supplement (files `core/src/txf.rs`, `src/lib/wasm/core.ts`,
+`core/tests/txf_port.rs`) — it is not closed by this entry.
+**KR-03** fixed (`36b8d44`): text golden removed from the binary
+allow-list.
+
+**NEW-D1 and the WP-03-only SEC-5 exception expire at this closure**
+and do not travel: the WP-03 development authorization ends here and
+nothing in this entry extends it. D30 remains OPEN and SEC-5 remains
+required for any other freeze exit, release, or tag activity; the
+OD-005 WP-03 exception likewise ends, restoring the maintenance
+posture outside the completed authorization. T4 Session 2 remains
+NOT AUTHORIZED; D4 UNSATISFIED; CAP-011 / GAP-08 / full G-S4-04 /
+MS-3 remain not passed. **WP-03 is CLOSED (merged).** The Rust/NW
+residual proceeds only under a future separate authorization.
