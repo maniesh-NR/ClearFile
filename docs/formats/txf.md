@@ -147,6 +147,11 @@ The exported demo scope is disclosed in-app: only W-2
 wages/withholding/payers, interest and student-loan interest leave the
 app, and the UI says to verify the import in the receiving software.
 
+Both writers refuse non-finite monetary inputs and employer text with
+embedded CR/LF (Flutter KR-01/KR-02; Rust/NW S9-1) — a refusal, never a
+sanitization — and the apps surface it as the ordinary honest export
+failure. Valid-input output is unaffected.
+
 Verified by: `scripts/txf_taxfile_test.mjs` section 1 — the exporter is
 read back by an independent spec-shaped reader (`readTxf`) asserting the
 header shape, summary-only records, payer format-2 (no amounts), copy

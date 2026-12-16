@@ -463,6 +463,22 @@ export function serializeCfr(filing: TaxReturnData, savedAt = new Date().toISOSt
 
 /** Export TXF text (the export date is today's, as the retired writer). */
 export function exportTxf(f: TaxReturnData, now = new Date()): string {
+  // S9-1 (export-specific): JSON marshaling would turn NaN/±Infinity into
+  // null and the core would silently default them to 0, so refuse
+  // non-finite consumed money fields here — before marshaling. The shared
+  // marshaling (`inputJson`) is deliberately untouched.
+  const money: Array<[string, unknown]> = [
+    ['interest income', f.interestIncome],
+    ['student loan interest', f.studentLoanInterest],
+  ]
+  for (const w of f.w2s ?? []) {
+    money.push(['wages', w.wages], ['withholding', w.withholding])
+  }
+  for (const [label, v] of money) {
+    if (typeof v === 'number' && !Number.isFinite(v)) {
+      throw new CoreError(`TXF export requires a finite monetary value (${label}).`)
+    }
+  }
   const w = assertReady()
   const filingBytes = encoder.encode(inputJson(f))
   return withInput(filingBytes, (ptr, len) => {

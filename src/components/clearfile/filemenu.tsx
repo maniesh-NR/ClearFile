@@ -65,7 +65,18 @@ export function FileMenu() {
 
   function exportTxfAction() {
     const { filing } = snapshot()
-    downloadText(`clearfile-${filing.taxYear}.txf`, exportTxf(filing), 'application/octet-stream')
+    let text: string
+    try {
+      text = exportTxf(filing)
+    } catch {
+      toast({
+        title: 'Could not export TXF.',
+        description: 'Check the amounts and employer names, then try again.',
+        variant: 'destructive',
+      })
+      return
+    }
+    downloadText(`clearfile-${filing.taxYear}.txf`, text, 'application/octet-stream')
     toast({
       title: 'TXF exported',
       description: 'Wages and federal withholding only (demo scope). Verify after importing into the receiving software.',
