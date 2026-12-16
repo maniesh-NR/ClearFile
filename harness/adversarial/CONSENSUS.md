@@ -2947,3 +2947,376 @@ The independent delta review (session `ses_d9374e9d6ffe0tRRwExUqzDB70`, verdict 
 ---
 
 **Next step (per this directive):** re-fetch PR state, verify all required checks are green on the final head, verify the exact diff remains authorized, then merge with expected-head-SHA protection. No admin override.
+
+---
+
+## 2026-12-13 — D30/OD-S2-12 Exception for WP-03 NEW-D1 Authorization
+
+**Owner ruling recorded 2026-12-13.** The owner has explicitly decided **not to rotate, revoke, replace, or modify** the existing GitHub personal access token at this time.
+
+**Owner decisions recorded:**
+
+- **D30-1 (PAT rotation):** Deferred by explicit owner decision. The existing PAT configuration is retained.
+- **D30-2 (Permission reduction):** Deferred by explicit owner decision. The existing token permissions (Contents:RW + Actions:RW + repo-settings) are retained.
+- **D30-3 (Expiry configuration):** Retained. The existing token expiry configuration is retained.
+- **D30-4 (Administrator enforcement):** Retained. The existing administrator-enforcement configuration is retained. **Verified:** `enforce_admins` is **disabled** (confirmed via GitHub API 2026-12-13).
+- **OD-S2-12:** Owner requests acceptance of the documented residual administrative risk through the applicable governance exception procedure for the scoped NEW-D1 development authorization (WP-03 only).
+
+**Governance reconciliation:**
+
+- This is a **narrow exception to the D30/OD-S2-12 prerequisite** for the scoped NEW-D1 development authorization (WP-03 only).
+- The exception applies **only to enabling NEW-D1 and WP-03 development**.
+- It does **not** waive: release/tag requirements, branch protection, required CI checks, independent implementation review, security acceptance criteria, expected-head-SHA merge protection, or future credential-security requirements.
+- D30 is **not marked technically remediated**. It is recorded as **deferred with a documented owner exception** for the scoped WP-03 authorization.
+- The residual administrative risk is acknowledged and documented.
+- The exception is **scoped to WP-03 NEW-D1 activation only** and does not extend to releases, tagging, freeze exits, or other governance gates.
+- `enforce_admins` verified **disabled** via GitHub API (2026-12-13), matching owner statement.
+- SEC-5 condition (PAT attestation before NEW-D1/G-S4-09) is revised for WP-03: exception recorded per owner ruling; residual risk documented; exception limited to WP-03 NEW-D1 activation. G-S4-12 must assess the exception and residual risks.
+
+**Verification:** `enforce_admins` status confirmed **disabled** via GitHub API `GET /repos/maniesh-NR/ClearFile/branches/main/protection/enforce_admins` (2026-12-13).
+
+**Preservation:** This exception is recorded append-only in both `DECISIONS.md` and `CONSENSUS.md`. The ratified charter (`PROJECT_CHARTER.md`) remains byte-for-byte unchanged (SHA-256 `43287AAD0AB36122C3C81E14CDF1E6F3D1C4A960E0714101CF7F1BAEE14A6B7B`).
+
+---
+
+## 2026-12-13 — G-S4-12 (binding architecture decision gate, S5): WP-03 NEW-D1 + the D30/OD-S2-12 exception
+
+**Gate.** G-S4-12 — "real 4-role panel unanimous non-BLOCK + owner approval recorded";
+blocks "any binding architecture change"; maps to charter §4.2, WORKFLOW §2, NEW-D2
+(`execution-s4/assessment/registers/gates.csv`, row G-S4-12).
+
+**Panel — real, isolated, concurrent.** Four reviewer sessions ran concurrently in
+isolated contexts; none could see another's report; consensus was computed only after all
+four returned (WORKFLOW §2).
+
+| Reviewer | Verdict | Conditions | Initial report (filed unedited before this consolidation) | SHA-256 |
+|---|---|---|---|---|
+| ADV-SEC (Red Team / Security) | PROCEED-WITH-CONDITIONS | 12 | `reports/2026-12-13-g-s4-12-security.md` | `1B0822984576DD9315B7CB64B2BE15D454CB7943DF9F961030135D689DA3D23C` |
+| ADV-LEGAL (Counsel / Compliance) | PROCEED-WITH-CONDITIONS | 12 | `reports/2026-12-13-g-s4-12-legal.md` | `484543A46399DD909F0DE15501809CB478353322F749A918B8BA3436846EBC2E` |
+| ADV-ENG (Staff Engineer / Quality) | PROCEED-WITH-CONDITIONS | 10 | `reports/2026-12-13-g-s4-12-engineering.md` | `1079E0CB3DC1CFF9F59DC24312D1796906D0BEA4E39489343824FA42C2369DF7` |
+| ADV-PROD (Product Strategist / Roadmap) | PROCEED-WITH-CONDITIONS | 14 | `reports/2026-12-13-g-s4-12-product.md` | `2CA80AAD557CDE986AA84FEEB8C4F845EE88EB0F0399812E36AB65DD1A5DB8CD` |
+
+**Result: unanimous non-BLOCK — the gate passes.** 48 conditions in total; every one is
+applied or explicitly dispositioned below. No reviewer approval was fabricated and no
+substantive objection was suppressed. (A0 limitation: these are isolated single-model
+sessions, accepted for binding use with the limitation permanently recorded; no counsel
+requirement and no substantive reviewer condition was waived.)
+
+**Owner approval.** The owner ruling "S8-WP03-R2 — Owner D30 Exception and Development
+Continuation" (2026-12-13) is the approving authority under charter §§8.1/8.3 and
+15.1/15.3: it explicitly decides not to rotate/revoke/replace/modify the PAT, acknowledges
+the residual risk, requests the formal exception, reaffirms the narrowly scoped Scenario 2
+programme covering WP-03, and excludes releases, security controls, and unrelated work.
+Its §7 makes NEW-D1 activation conditional on this gate plus the exception — both now
+satisfied. The ruling is preserved verbatim (SHA-256
+`869D220E49C5278F243A94E312BA7E4E3C5EEA2D8E1402D0E80BB8188E0A9907`).
+
+**Governance finding (unanimous).** D30-1..D30-4 and OD-S2-12 are **(a) owner-revisable /
+deferrable** requirements whose enforcement through SEC-5 is **(b) a reviewer condition
+requiring renewed independent review** — this panel. **None is (c) a binding charter
+provision requiring an amendment**: the charter supplies the exception route (§§8.3/15.3
+and §18.3), and OD-005's freeze is "a governed and changeable project status" (§1.4).
+Consequently the WP-03-only exception is validly available **without amending the ratified
+charter**, and the mechanism is: (1) the owner's recorded risk acceptance; (2) this
+four-role panel's unanimous non-BLOCK review; (3) the append-only record below; (4) the
+WP-03-only NEW-D1 activation; (5) canonical-record updates after approval, without
+rewriting history (charter §4.2 item 7).
+
+### SEC-5 disposition — WP-03-only exception (append-only; effective on this gate record)
+
+SEC-5 is **not** generally revised, deleted, waived, or treated as completed, and the
+existing PAT is **not** recorded as remediated. D30-1 (rotation), D30-2 (permission
+reduction), and D30-3 (expiry configuration) remain deferred/unchanged under the owner's
+S8-WP03-R2 ruling; D30-4 remains at the retained administrator-enforcement posture, with
+`enforce_admins` **disabled** (API-verified 2026-12-13); D30 remains **open** in the
+canonical debt register. The D30-3 actual expiry state is **owner-attested as "retained"
+and is not independently verifiable** without handling a credential value, so it is
+recorded as *not established* — **no expiry is claimed to have been set**. By the owner's
+S8-WP03-R2 risk acceptance and this G-S4-12 panel's unanimous non-BLOCK review, the
+**WP-03-only NEW-D1 sub-trigger** in SEC-5 is satisfied by this narrow exception. The
+exception authorizes only NEW-D1 activation and WP-03 implementation from this record
+through merge or abandonment of the authorized WP-03 PR; it **expires on that event** and
+cannot be extended without a new owner ruling and renewed gate review. SEC-5 **remains
+fully in force** for G-S4-09 release activity, any tag activity, every other NEW-D1 freeze
+exit, and future credential-security requirements. The residual risk is theft of the
+owner's existing PAT (recorded profile: Contents:RW; Actions read/write;
+repository-settings mutation), whose consequence is full-repository, CI **and**
+repository-settings compromise; the compensating controls recorded here must remain in
+force. "Exception accepted" means only that the stated residual risk is accepted for the
+stated bounded window; it never means PAT rotation, revocation, permission reduction,
+expiry modification, or administrator enforcement was performed.
+
+**Correction to the `7cf0196` wording (append-only).** The sentence at
+`harness/memory/DECISIONS.md`:1002 and `CONSENSUS.md`:2974 stating that "SEC-5 … is
+revised for WP-03" described a **proposed** disposition: at `7cf0196` the owner had
+requested the exception and this panel had not yet reviewed it. SEC-5 remained OPEN until
+this record; only now is the WP-03-only disposition above effective. This correction does
+not mark D30 remediated and does not discharge SEC-5 outside WP-03.
+
+### OD-005 exception — WP-03 only (2026-12-13)
+
+Notwithstanding the maintenance-freeze posture in `PROJECT_CHARTER.md` §1.4 / OD-005 and
+the retained ADR-016/017 restrictions, the owner authorizes **only WP-03 development**:
+(a) a Flutter TXF exporter implementing the published TXF V042 profile in
+`docs/formats/txf.md`; (b) an independently implemented Flutter writer for ClearFile's
+owner-authored STORE-only exchange container in `docs/formats/tax-exchange-container.md`;
+(c) the NW TXF-import UI integration; and (d) the bridge-suite parity tests that prove
+the claim. Existing shared-core and envelope-v2 contracts are reused; **no replacement of
+the pinned stack, interface, format, dependency posture, platform target, or verification
+contract is authorized**. CSV import (CAP-011) and WP-04, WP-08, WP-12/13, WP-14, T4
+Session 2, G-T5, releases/tags/versions, architecture/platform retirement or migration,
+and all unrelated work remain outside this exception. This is **not** a blanket freeze exit
+or a transition out of maintenance mode; it begins on this record and expires at WP-03
+closure unless a new explicit owner exception and applicable gate are recorded.
+
+### NEW-D1 activation
+
+**NEW-D1 is activated for WP-03 only** (the operation/surface pairs, the format contracts,
+the implementation route, the acceptance matrix, and the stop conditions are in
+`docs/governance/WP03_SCOPE_ACCEPTANCE.md`). The activation is bounded by that manifest
+and by the non-waiver list below. It is **not** an umbrella Scenario-2 authorization: every
+other work package, the release/tag path, platform retirement, G-T5, and research remain
+outside it.
+
+### Condition ledger (48 conditions — applied or dispositioned)
+
+**Authorization-time conditions — APPLIED in this record (commit references follow the
+record):**
+
+| ID | Condition | Disposition | Evidence |
+|---|---|---|---|
+| SEC-1 | Append the formal exception; activate NEW-D1 for WP-03 only | APPLIED | this entry + `DECISIONS.md` (NEW-D1 effective) |
+| SEC-2 | Append-only correction to the canonical D30 record | APPLIED | `harness/memory/DEBT.md` D30 annotation |
+| SEC-3 | Fresh non-secret protection baseline before activation | APPLIED | captured 2026-12-13T09:18:27Z: 8 required checks (exact names), strict=true, conversation resolution=true, 0 required approvals, force-push=false, deletions=false, `enforce_admins=false`, `main`=`f61c8e0f976761faad3fc3e1462d457e927ddd41`; preserved as `evidence/protection-baseline-2026-12-13.json` (SHA-256 `90039549BE7F6F0323DA3EBFD94AF77483EC52F4D7FD18B00FA6C08A208A5B94`) |
+| SEC-4 | Feature branch/PR only; no direct `main` push; no new PAT use class; explicit recorded exception for the backup flow | APPLIED | recorded exception in `DECISIONS.md` (NEW-D1 entry, final paragraph) |
+| SEC-5 | Keep WP-03 to approved UI wiring and contracts; no frozen-TS edit; no new engine/platform/envelope/dependency/architecture | APPLIED | manifest §1–§3; re-verified at implementation review |
+| SEC-6 | Export data minimization and key exclusion, with regression assertions | OPEN → implementation-time | acceptance A7/A10 (manifest §5) |
+| SEC-7 | Non-destructive, bounded, honest I/O; preserve caps and refusals | OPEN → implementation-time | acceptance A5/A8/A9 |
+| SEC-8 | Preserve WP-02 credential protections and license posture | OPEN → implementation-time | acceptance A10/A11 |
+| SEC-9 | Full security/regression gate green on the final PR head (8 checks, gitleaks, guards) | OPEN → merge-time | PR check-runs |
+| SEC-10 | Actual WP-03 independent implementation review + G-S4-02 re-run + conditions recorded with commit references | OPEN → merge-time | implementation-review report + this ledger's merge-time block |
+| SEC-11 | Merge only the reviewed expected head; no override; owner merge decision recorded | OPEN → merge-time | merge API record |
+| SEC-12 | Exception and excluded controls remain binding after WP-03 | OPEN → future-standing, triggered at WP-03 closure | closure append |
+| LEGAL-1 | Complete the owner exception record with all §8.3/15.3 fields; preserve the ruling (SHA-256) | APPLIED | this entry + `DECISIONS.md`; ruling preservation copy |
+| LEGAL-2 | Apply the exact SEC-5 disposition and its correction; record the actual expiry state | APPLIED | SEC-5 disposition + correction above |
+| LEGAL-3 | Record the separate WP-03 OD-005 exception (CSV/WP-04 excluded) | APPLIED | OD-005 exception above |
+| LEGAL-4 | Append-only record-integrity correction for the six dash substitutions | APPLIED | `DECISIONS.md` correction note; six em-dashes restored to their `f61c8e0` bytes (net diff vs `f61c8e0`: additions only, 0 deletions) |
+| LEGAL-5 | Update canonical status records without rewriting history | APPLIED | `DEBT.md`, `ROADMAP.md`, `STATE.md`, `SESSION_LOG.md`, `PROJECT_MEMORY.md` appends |
+| LEGAL-6 | Enforce the exact WP-03 scope in the PR | APPLIED (manifest §1–§2) + OPEN verification at implementation review | PR diff review |
+| LEGAL-7 | Enforce format and clean-room contracts (V042 profile; two-entry STORE container; v2 envelope; no proprietary work; synthetic data) | APPLIED (manifest §2–§3) + OPEN at implementation review | implementation review + tests |
+| LEGAL-8 | Prevent unsupported compatibility/public claims; exact terminology | APPLIED (manifest §2, A9) + OPEN at implementation review | docs/UI diff review |
+| LEGAL-9 | Preserve security, privacy, licensing controls; no new dependency | OPEN → implementation-time | acceptance A10/A11 |
+| LEGAL-10 | Re-run G-S4-02 for the WP-03 delta; demonstrate G-S4-04's WP-03 half (FW+NW bridge suites; AC-03 extended) | OPEN → merge-time | new G-S4-02 entry |
+| LEGAL-11 | Preserve branch protection and expected-head-SHA control | OPEN → merge-time (baseline already captured, SEC-3) | pre-merge capture + merge event |
+| LEGAL-12 | Keep D30/SEC-5 and all excluded gates open; exception expires at closure | OPEN → future-standing | closure append |
+| ENG-1 | Complete G-S4-12 and NEW-D1; record the four reports, the unanimous result, the owner's approval, every condition disposition, the exact base/head | APPLIED | this entry (reports filed at `562b8d2`) |
+| ENG-2 | Restore literal append-only preservation in `DECISIONS.md` | APPLIED | six em-dashes restored to their `f61c8e0` bytes; `git diff f61c8e0..HEAD` now shows 0 deletions in both governance files |
+| ENG-3 | Complete the exception procedure: end event, retrospective-review trigger, residual risk, explicit non-waivers | APPLIED | DECISIONS exception-fields table |
+| ENG-4 | Bind the exact WP-03 scope; CSV excluded absent explicit owner inclusion + codec contract | APPLIED | manifest §1, §4, §7 |
+| ENG-5 | Record the implementation route before code; stop if G-T5/ADR-009 is implicated | APPLIED | manifest §3 (Dart format adapter; no new binding; no ABI/schema/envelope change) |
+| ENG-6 | Deterministic exact outputs: pinned export date + envelope `savedAt`; byte equality; no material difference normalized | OPEN → implementation-time | acceptance A2/A3/A13 |
+| ENG-7 | Close the real FW+NW gap; extend CI with FW-produced artifacts; D19 pins | OPEN → implementation-time | acceptance A2–A13; manifest §6 |
+| ENG-8 | Complete merge gate: 8 checks, G-S4-02 rerun, independent delta review, protections, owner merge decision | OPEN → merge-time | manifest §6 |
+| ENG-9 | Keep the exception bounded; D30 open; SEC-5 remains; credential never exposed | OPEN → future-standing | closure append |
+| ENG-10 | Charter-metadata discrepancy (root header says "provisional draft" while the adoption record ratified the same SHA-256 text as v1.0) — correct later in a separately authorized append-only pass; **not** under WP-03 | DEFERRED → future-standing, outside WP-03; the charter is **not** edited here and the ratification record (`docs/governance/CHARTER_ADOPTION.md`) is cited as the approval evidence | charter SHA-256 unchanged |
+| PROD-1 | Make the exception and SEC-5 disposition effective in this record, with the §8.3 fields, all four role results, the owner-approval mapping, and each condition's disposition | APPLIED | this entry |
+| PROD-2 | Restore strict append-only integrity in `DECISIONS.md` | APPLIED | restoration commit; diff additions-only |
+| PROD-3 | Record one owner-approved WP-03 scope manifest (operations/surfaces, contracts, seam, exclusions) | APPLIED | `docs/governance/WP03_SCOPE_ACCEPTANCE.md` §1–§3, §7 |
+| PROD-4 | Record the GAP-07/G-S4-04 closure limit (CAP-006/007/008 only; CAP-011 open) | APPLIED | manifest §4 |
+| PROD-5 | Publish the acceptance matrix before the first product-code change | APPLIED | manifest §5 (A1–A13, each with its test and CI job) |
+| PROD-6 | Record the smallest adequate architecture seam and affected-component analysis before implementation | APPLIED | manifest §3 (alternatives, impacts, rollback, materiality) |
+| PROD-7 | Implement only the manifest's operation/surface pairs; one menu entry per surface | OPEN → implementation-time | manifest §1 |
+| PROD-8 | Implement and wire every acceptance-matrix test into CI | OPEN → implementation-time | manifest §6 |
+| PROD-9 | Preserve WP-02 protections; synthetic data only | OPEN → implementation-time | acceptance A7/A10/A11 |
+| PROD-10 | Synchronize format and user-facing records without expanding claims | OPEN → implementation-time | `docs/formats/txf.md`, `docs/formats/tax-exchange-container.md` updates + A9 |
+| PROD-11 | Re-run G-S4-02 fresh for WP-03 (do not inherit WP-02's satisfaction) | OPEN → merge-time | new G-S4-02 entry |
+| PROD-12 | Preserve repository and merge protections; owner merge decision | OPEN → merge-time | pre-merge capture |
+| PROD-13 | Update closure records only from final evidence; keep D30/CAP-011/GAP-08 open; do not mark G-S4-04/MS-3 fully passed | OPEN → merge-time | closure append |
+| PROD-14 | The exception does not travel | OPEN → future-standing | closure append + later gates re-check scope/expiry |
+
+**Accepted non-waivers (all four reviewers):** release/tag requirements · branch
+protection · the 8 required CI checks · independent implementation review · security
+acceptance criteria · expected-head-SHA merge protection · future credential-security
+requirements · GPL-3.0-only · demo/non-filing limitations · T4 Session 2 NOT AUTHORIZED ·
+D4 UNSATISFIED · clean-room limits · the ratified charter byte-for-byte (SHA-256
+`43287AAD0AB36122C3C81E14CDF1E6F3D1C4A960E0714101CF7F1BAEE14A6B7B`) · the original working
+tree and all historical evidence.
+
+**Residual administrative risk (recorded, not mitigated).** D30 stays open; the existing
+PAT's admin-equivalent scope and disabled `enforce_admins` mean the compensating controls
+reduce accidental misuse but do not contain credential theft. No evidence of compromise was
+found (clean full-history secret scan; no credential value ever requested, printed,
+transmitted, or preserved) — and absence of a finding is not proof of absence. If compromise
+or disclosure evidence appears, that is a separate material security finding: stop, rotate,
+and re-review; the exception does not convert into remediation retroactively.
+
+**Next step (per this gate):** implement WP-03 under the manifest, obtain an independent
+implementation review, re-run G-S4-02 on the WP-03 PR, publish the eligible PR with all
+required checks and protections intact, and stop at the mandatory owner merge decision.
+
+
+---
+
+### 2026-12-13 — G-S4-12 commit references (append-only binding of the authorization-time conditions)
+
+The authorization-time conditions of the G-S4-12 record above are now bound to their
+commits (WORKFLOW §2: every condition is *applied* — with commit references — or rebutted
+in writing).
+
+| Record | Commit | Content |
+|---|---|---|
+| Panel's four initial reports (filed before any consolidation) | `562b8d2` | `harness/adversarial/reports/2026-12-13-g-s4-12-{security,legal,engineering,product}.md` — verbatim, unedited |
+| G-S4-12 gate record + exception + scope manifest | `60fe721` | the G-S4-12 entry above; the SEC-5 WP-03-only disposition and its correction; the OD-005 WP-03 exception; the NEW-D1 activation; the condition ledger; `docs/governance/WP03_SCOPE_ACCEPTANCE.md`; the canonical appends to `DECISIONS.md`, `DEBT.md`, `ROADMAP.md`, `STATE.md`, `SESSION_LOG.md`, `PROJECT_MEMORY.md` |
+| DECISIONS.md byte restoration (the six em-dashes → their `f61c8e0` bytes) | `60fe721` | applied together with the gate record; `git diff f61c8e0..HEAD -- harness/memory/DECISIONS.md harness/adversarial/CONSENSUS.md` now reports **additions only** (115/0 and 206/0), and `git diff --check` is clean |
+| Owner's S8-WP03-R2 ruling (verbatim preservation copy) | preservation package | SHA-256 `869D220E49C5278F243A94E312BA7E4E3C5EEA2D8E1402D0E80BB8188E0A9907` |
+| Fresh non-secret branch-protection baseline (ADV-SEC condition 3) | preservation package | captured 2026-12-13T09:18:27Z; SHA-256 `90039549BE7F6F0323DA3EBFD94AF77483EC52F4D7FD18B00FA6C08A208A5B94` |
+
+**Authorization-time conditions: APPLIED** (SEC-1..5, LEGAL-1..5, ENG-1..5, PROD-1..6).
+**Implementation-time, merge-time and future-standing conditions: OPEN** and remain tracked
+in the ledger above; they are closed only by the events named there (implementation
+commit references, the independent implementation review, the fresh G-S4-02 re-run, the
+merge record, and the WP-03 closure append).
+
+---
+
+## 2026-12-15 — G-S4-02 (WP-03) fresh re-run — technical acceptance evidence
+
+Fresh WP-03 G-S4-02 entry (WP-02 satisfaction is not inherited). PR #8
+`wp-03/od-s2-03-interop-parity`, base `f61c8e0f976761faad3fc3e1462d457e927ddd41`.
+Evidence head `4fee431`; GitHub run
+`49575213990` on that head: 8/8 required checks green. Test suites job
+`152651264153`: every step success — flutter pub get, pub supply-chain
+gate, flutter analyze, flutter test, npm ci, npm audit (critical),
+tsc --noEmit, store privacy, golden fixtures, wasm32 import-empty
+guard, wasm parity, TXF bridge, AI cascade/injection, tag guard,
+license check, cargo test --locked. No step skipped on the evidence head.
+
+### AC-10(a)-(e) (re-run for the WP-03 delta)
+
+Satisfied on the evidence head by the unchanged WP-02 suites running
+green in the Test suites job above (web privacy in
+`scripts/store_privacy_test.mjs`, native privacy in
+`clearfile/test/privacy_test.dart` via flutter test, pub supply-chain
+gate step). No WP-02 credential code changed in this PR
+(`git diff f61c8e0..HEAD` over pubspec/store/credential settings is empty).
+
+### A1-A13 (WP03_SCOPE_ACCEPTANCE.md §5)
+
+| ID | Disposition | Evidence |
+|---|---|---|
+| A1 | PASS | Linux/Windows/macOS/Android app jobs green, run 49575213990 |
+| A2 | PASS | Dart TXF == core reference except pinned A-line label; `txf_export_test.dart` + bridge `wp03-txf-parity`, CI green |
+| A3 | PASS | Dart container == `fixtures/wp03/expected-container.tax` byte-for-byte (2,039 bytes, SHA-256 `BB112072…AAA`); container number spelling now ECMAScript/Rust incl. 1e16/1e21/1e-7/1.5e22 (`4fee431` test) |
+| A4 | PASS | Dart inspector round-trip + bridge `wp03-container-roundtrip`; NW WASM reader accepted the actual Dart-produced container (3 W-2s, interest 120.25, student-loan 900) |
+| A5 | PASS | Bridge `wp03-nw-import-ui`; suite 15/15 groups in America/Los_Angeles and Pacific/Kiritimati; production-build browser run (Edge, 2026-12-15, evidence-head tree): cancellation, >5 MiB refusal, malformed refusal, warning, Keep, confirmed Replace |
+| A6 | PASS | One menu entry per surface (Flutter settings export tiles; NW File > Import TXF…), source-wiring assertions in the bridge suite |
+| A7 | PASS | Envelope/filing key-set pins in `tax_container_export_test.dart`; TXF subset pins; privacy suites green |
+| A8 | PASS | 5 MiB guard before read; core caps unchanged; read/parse/cancel failures distinguished in UI; stale-selection guard (`2fd6445`) |
+| A9 | PASS | Not-Intuit container disclosure before Flutter export; TXF demo-subset + verify-import text; NW dialog scopes to the demo importer subset and names the file |
+| A10 | PASS | WP-02 suites green in CI (above); no credential-code diff vs base |
+| A11 | PASS | gitleaks job green; pub supply-chain + license steps green; no dependency diff vs base |
+| A12 | PASS | D19 job green; 143 = 126 hand-written + 17 golden in README (row + run block), STATE.md, PROJECT_MEMORY.md |
+| A13 | PASS | Pinned clocks in Dart tests and bridge (scoped test clock; 2026-03-16 TXF date); no material field normalized away |
+
+### G-S4-12 implementation/merge conditions (commit references)
+
+- Data minimization (SEC-6): applied — key/consent absence and exact envelope/filing key sets pinned in Dart tests; writers serialize filing data only (`99a9932`).
+- Bounded honest I/O (SEC-7): applied — 5 MiB pre-read guard, distinct read/parse toasts, staged import replaced only on explicit confirmation naming the file, stale-selection invalidation, Flutter export failure vs cancellation distinguished (`99a9932`, `2fd6445`, `4fee431` confirming the counter lives in the TXF handler).
+- WP-02/license posture (SEC-8): applied — no credential or dependency diff vs base; suites green.
+- Eight checks + this re-run (SEC-9, ENG-8): applied on evidence head (run `49575213990`); to be re-confirmed on the head carrying this append.
+- Independent review (SEC-10, PROD-11): first isolated review BLOCK at `bfe1b5f`/`99a9932` (numeric parity beyond the fixture, stale selections, UI evidence; RE-test scope and mode drift also removed). Fresh isolated re-review (session `ses_d85a858d9ffe6Mw0nHfbtXg8I0`) at `4fee431`: **NON-BLOCK (code + scope)**, conditional only on this ledger append, the format-anchor fixes in the same docs commit (PROD-10: `docs/formats/txf.md` §5/§6, `docs/formats/tax-exchange-container.md` §5), and merge-time protections.
+- Expected-head merge (SEC-11, LEGAL-11): OPEN — mandatory owner merge decision; merge only the exact final head with expected-head-SHA protection, no override. `main` is protected (API `protected=true`, sha `f61c8e0`); detailed protection fields were not re-fetched (unauthenticated API 401) and are recorded here as not independently re-verified at this append; `enforce_admins=false` stands as recorded at G-S4-12 and is unchanged by this PR.
+- G-S4-04 limited: WP-03 half demonstrated (CAP-006/007/008; AC-03 extended per A1–A5). CAP-011 / GAP-08 / full G-S4-04 / MS-3 remain open, not passed.
+
+### Platform evidence recording (LEGAL-10 phrasing, dispositioned honestly)
+
+LEGAL-10's report phrasing "bridge suites green on Flutter web and
+native Windows" is **not** recorded as a pass. Per ENG verification-plan
+item 6 (record FW+NW byte parity "without claiming OS coverage that was
+not run") and manifest §5/§6, the recorded evidence is: (i) hygiene
+(ubuntu) `flutter analyze`/`flutter test` plus the Node/WASM bridge
+(15/15), chained through the shared golden — Dart writer equals the
+committed core golden in flutter test, live core/NW equals the same
+golden in the bridge, and the NW reader accepts the Dart artifact;
+(ii) the A1 OS lanes are the native-app lanes (Linux/Windows/macOS/
+Android app jobs), not Flutter runs; (iii) the local Edge/NW
+production-build UI evidence at (A5). Explicitly **not performed** at
+the evidence head: any Flutter-web-target run and any Windows-target
+Flutter run. Rationale recorded by the independent review: canonical
+gate text is FW+NW (surfaces, not OS targets); the byte-producing
+writers are pure Dart with no platform branches, and the file-picker
+save sits outside byte production.
+
+### Gate state
+
+Technical acceptance is complete on the evidence head subject to 8/8
+green on the head carrying this append. This entry stops at the
+mandatory owner merge decision; it does not merge. D30 stays OPEN
+(WP-03-only SEC-5 exception, expiring at WP-03 closure); OD-005 remains
+binding outside WP-03; T4 Session 2 NOT AUTHORIZED; D4 UNSATISFIED;
+CAP-011/GAP-08/G-S4-04-full remain not passed.
+
+---
+
+## 2026-12-15 — G-S4-02 supplemental (WP-03-KR) — Kilo findings disposition
+
+Append-only supplement to the WP-03 G-S4-02 entry above; no previous
+evidence is rewritten. Delta over accepted head `63cfdb0`:
+`137cac2` (KR-01), `179a35b` (KR-02), `36b8d44` (KR-03), `f03fa3f`
+(D19 count reconciliation). GitHub run `49594029262` on `f03fa3f`:
+8/8 required checks success — Test suites job `152720700260`
+(flutter analyze + flutter test incl. the new KR tests, tsc, privacy,
+goldens, wasm guards/parity, bridge, cargo), D19, RE tooling (blob
+checker in its post-KR-03 form), gitleaks, all four app lanes. The
+Kilo re-review completed successfully with no new threads beyond the
+original three, each dispositioned below and by reply on PR #8.
+
+- **KR-01 FIXED (`137cac2`).** `exportTxf` validates W-2 wages,
+  W-2 withholding, interest income and student-loan interest
+  unconditionally (`!isFinite` refuse) before any record is built, so
+  NaN/±infinity — incl. on the optional fields whose `> 0` emit test
+  NaN would silently fail — throws `ArgumentError`. The settings path
+  evaluates `exportTxf` inside its existing try/catch before
+  `exportBytes`, so refusal surfaces as the existing honest
+  "Could not export TXF." failure: no picker, no file, no success
+  toast. Model/persistence untouched; finite behavior incl. negative
+  zero preserved and pinned. Tests pin every field, the
+  decoded-return-data path (`TaxReturnData.fromJson`), and `-0.0`.
+- **KR-02 FIXED for the WP-03 Flutter writer (`179a35b`); Rust/NW
+  residual dispositioned, not changed.** A trimmed employer containing
+  embedded CR, LF or CRLF is refused (`ArgumentError`), never
+  sanitized; single-line/Unicode names pass verbatim and the
+  blank-employer (no-`466`) behavior is unchanged. The equivalent
+  defect is pre-existing in `core/src/txf.rs` `export_txf` (untouched
+  by WP-03; the NW pathway inherits it via WASM). It is out of this
+  manifest's scope (no core/adapter/signature changes) and a proper
+  fix needs an API decision, since `export_txf` returns an infallible
+  `String`. Proposed separate narrow authorization: validate in
+  `core/src/txf.rs` (`export_txf`/`ts_record`, refuse CR/LF employer;
+  consider the finite-money guard too), surface a typed error through
+  `src/lib/wasm/core.ts` `exportTxf` to the NW honest-failure path,
+  and pin refusal in `core/tests/txf_port.rs`. Until then, Flutter
+  deliberately diverges from the core only on invalid
+  multiline-employer inputs; A2/A3 parity fixtures (valid inputs) are
+  unaffected and remain green.
+- **KR-03 FIXED (`36b8d44`).** `fixtures/wp03/expected-txf.txt`
+  removed from the binary allow-list in
+  `scripts/check_binary_blobs.py`; the genuine binary container
+  exemption retained. Checker clean on the real tree; a synthetic
+  binary payload at the text path in a throwaway repo was REFUSED,
+  and text content there passed. Golden artifacts untouched.
+
+A8 reconfirmed and strengthened (invalid exports refuse before any
+picker/file). A11 reconfirmed and strengthened (narrower allow-list;
+gitleaks + blob jobs green). All other acceptance criteria unaffected:
+the guards are pure predicates and valid-input emission is unchanged
+byte-for-byte. D19 counts reconciled 143 -> 148 (131 hand-written +
+17 golden) in `f03fa3f`. Fresh isolated delta review of
+`63cfdb0..f03fa3f`: **NON-BLOCK**, no blocking items.
+
+Gate state unchanged: this supplement stops at the mandatory owner
+merge decision; it does not merge. D30 OPEN (WP-03-only SEC-5
+exception); OD-005 binding outside WP-03; T4 Session 2 NOT AUTHORIZED;
+D4 UNSATISFIED; CAP-011/GAP-08/G-S4-04-full not passed. The Rust/NW
+KR-02 residual above remains open under the proposed separate
+authorization and is not claimed closed by this supplement.

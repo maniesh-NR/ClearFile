@@ -1,0 +1,65 @@
+V042
+A ClearFile 2025 (web prototype)
+D 03/16/2026
+^
+TS
+N466
+C1
+L1
+PAcme Corp
+^
+TS
+N460
+C1
+L1
+$52500.50
+^
+TS
+N461
+C1
+L1
+$-6200.00
+^
+TS
+N466
+C2
+L1
+PBeta School District
+^
+TS
+N460
+C2
+L1
+$38200.00
+^
+TS
+N461
+C2
+L1
+$-3410.50
+^
+TS
+N460
+C3
+L1
+$1000.00
+^
+TS
+N461
+C3
+L1
+$0.00
+^
+TS
+N287
+C1
+L1
+$120.25
+PInterest income
+^
+TS
+N636
+C1
+L1
+$-900.00
+^

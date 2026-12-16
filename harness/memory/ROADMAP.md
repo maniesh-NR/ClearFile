@@ -970,3 +970,47 @@ mandatory agenda item at the next convened gate. **Clock after T2
 session 2 (same date): 1 of 2 working sessions elapsed** — if the next
 working session is not Stage-2 execution session 1 (or does not convene
 a gate with the slip on its agenda), the slippage becomes mandatory.
+
+
+---
+
+## WP-03 — TXF export + ClearFile exchange-container write parity (Flutter); NW TXF-import UI
+
+**Status: AUTHORIZED for development (WP-03 only), 2026-12-13 — NEW-D1 activated.**
+Gate: **G-S4-12 PASSED** (real four-role panel: ADV-SEC / ADV-LEGAL / ADV-ENG /
+ADV-PROD, unanimous PROCEED-WITH-CONDITIONS, no BLOCK) + the owner's S8-WP03-R2
+approval. The full gate record, the condition ledger and the SEC-5/OD-005 dispositions
+are in `adversarial/CONSENSUS.md` (2026-12-13); the panel's four initial reports are
+filed unedited in `adversarial/reports/2026-12-13-g-s4-12-*.md`.
+
+**Scope (bounded - the manifest is the contract):** `docs/governance/WP03_SCOPE_ACCEPTANCE.md`.
+Allowed operation/surface pairs: (OP-1) Flutter TXF export; (OP-2) Flutter
+ClearFile exchange-container write; (OP-3) NW TXF-import UI; (OP-4) bridge-suite
+parity tests. One menu entry per surface. TXF v042, the two-entry STORE-only exchange
+container, and return-envelope v2 are reused unchanged.
+
+**Implementation route:** a Dart format adapter on the Flutter side, constrained to the
+published specs and verified byte-for-byte against the Rust core's reference output.
+**No new Flutter-core binding, no ABI change, no envelope/schema change, no new
+dependency** (a Flutter-core binding is G-T5 work and is not authorized here).
+
+**Closure limits recorded:** WP-03 closes **CAP-006/CAP-007/CAP-008** only. **CAP-011**
+(the NW CSV codec) stays OPEN - it is canonically WP-04, which is not authorized. "GAP-07
+closed" means *closed per the recorded WP-03 limit*; GAP-08, MS-3 and G-S4-04's full
+criterion are **not** passed by this work package. AC-03 is *extended* (the acceptance
+matrix A1-A13 in the manifest), not replaced.
+
+**Still excluded and still binding:** every other work package (WP-04, WP-08, WP-12/13,
+WP-14), G-T5/T5, T4 Session 2 (NOT AUTHORIZED), D4 (UNSATISFIED), releases, tags, version
+events, platform retirement, architecture migration, proprietary-format writing or
+decryption, repository-security-setting changes, and the OD-005 maintenance freeze
+outside this WP-03 exception.
+
+**D30 / SEC-5:** D30 stays OPEN (PAT rotation/scope/expiry deferred by explicit owner
+decision; `enforce_admins` verified disabled; residual risk accepted for this bounded
+window only). SEC-5 remains in force for releases, tags, every other NEW-D1 freeze exit
+and future credential-security requirements.
+
+**Next:** implement WP-03 under the manifest, obtain an independent implementation
+review, re-run G-S4-02 for WP-03 (WP-02's satisfaction is not inherited), publish the
+eligible PR, and stop at the mandatory owner merge decision.

@@ -126,10 +126,10 @@ guessed", "non-V042 version and off-year export date produce notes",
 "unparsable amounts are skipped with a warning", the three hardening-cap
 tests, the empty-file edge) — 12 tests total.
 
-## 5. The writer profile (the web exporter)
+## 5. The writer profile
 
 `exportTxf` writes exactly this subset: the header (`V042`, `A ClearFile
-<year> (web prototype)`, `D` export date, `^`), then per W-2 (copy
+<year> (<program>)`, `D` export date, `^`), then per W-2 (copy
 C1, C2, …): an optional payer record `466` (format-2: text only, no `$` —
 emitted only when the employer is non-blank), the salary `460` (positive),
 the withholding `461` (**negative**, per the sign convention; a zero stays
@@ -138,9 +138,14 @@ student-loan interest (negative) when > 0. Every record carries explicit
 `C` and `L1`; the file ends with a trailing newline; an empty return
 exports the header only — still a valid TXF file.
 
+The `A` program label is informational (TXF §2) and is the one pinned
+difference between writers: the core/web writer emits `(web prototype)`
+and the Flutter writer emits `(Flutter app)`; every other byte is
+identical (WP-03 acceptance A2).
+
 The exported demo scope is disclosed in-app: only W-2
-wages/withholding/payers, interest and student-loan interest leave the web
-prototype, and the UI says to verify the import in the receiving software.
+wages/withholding/payers, interest and student-loan interest leave the
+app, and the UI says to verify the import in the receiving software.
 
 Verified by: `scripts/txf_taxfile_test.mjs` section 1 — the exporter is
 read back by an independent spec-shaped reader (`readTxf`) asserting the
@@ -154,9 +159,13 @@ cannot read is a bug, not a style choice").
 | Side | Module | Role |
 | --- | --- | --- |
 | Flutter | `clearfile/lib/io/txf_import.dart` (`parseTxf`, `TxfImportResult` / `TxfImportOutcome`) | the importer — the full §3 table |
-| Web | `src/lib/files/txf.ts` (`exportTxf`) | the exporter — the §5 subset |
-| CI bridge | `scripts/txf_taxfile_test.mjs` (txf section, 2 groups) | exporter↔spec-reader round-trip |
-| Dart suite | `clearfile/test/txf_import_test.dart` (12 tests) | importer grammar, mapping, honesty, caps |
+| Flutter | `clearfile/lib/io/txf_export.dart` (`exportTxf`) | the exporter — the §5 subset (Flutter twin of the core writer) |
+| Web | `core/src/txf.rs` (`export_txf`, via `src/lib/wasm/core.ts` `exportTxf`) | the exporter — the §5 subset |
+| CI bridge | `scripts/txf_taxfile_test.mjs` (15 groups, incl. `wp03-txf-parity`) | exporter↔spec-reader round-trip; live-core↔Flutter-artifact parity |
+| Dart suite | `clearfile/test/txf_import_test.dart` (12 tests) + `clearfile/test/txf_export_test.dart` | importer grammar, mapping, honesty, caps; exporter byte parity vs the core golden |
+
+The frozen TS artifact `src/lib/files/txf.ts` is retained byte-frozen
+(ADR-016) and is not a live writer.
 
 ## 7. Differential-analysis note (protocol Phase 3)
 

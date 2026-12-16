@@ -64,6 +64,24 @@ class ReturnFileIO {
     return uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
   }
 
+  /// Exports arbitrary bytes as a file with the given name and MIME type.
+  /// Returns the path written, or null when the user cancelled.
+  static Future<String?> exportBytes({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    required String dialogTitle,
+  }) async {
+    final uri = await FilePicker.saveFile(
+      fileName: fileName,
+      bytes: bytes,
+      mimeType: mimeType,
+      dialogTitle: dialogTitle,
+    );
+    if (uri == null) return null;
+    return uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
+  }
+
   /// Opens a return file and reports the outcome precisely (DEBT D1):
   /// cancelled / failed-with-reason / ok-with-migration-warnings — never a
   /// silent null. Accepts `.clearfile.json` envelopes (any version ≤ the

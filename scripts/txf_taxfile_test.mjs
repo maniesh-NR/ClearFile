@@ -54,7 +54,10 @@ const require = createRequire(import.meta.url)
 
 // --- compile the file modules (idempotent; tsc overwrites the outDir) ---
 // CommonJS emit so Node can resolve the extensionless intra-module imports.
-execFileSync('npx', ['tsc', '-p', 'scripts/tsconfig.files.json'], {
+execFileSync(process.execPath, [
+  path.join(root, 'node_modules', 'typescript', 'bin', 'tsc'),
+  '-p', 'scripts/tsconfig.files.json',
+], {
   cwd: root,
   stdio: 'inherit',
 })
@@ -429,4 +432,146 @@ function readTxf(text) {
   console.log('[cfr] v1 dependent-count clamp (shared edge fixture): OK')
 }
 
-console.log(`\n[txf_taxfile] ${passed}/11 groups passed`)
+/* ---------------- 4. WP-03 parity groups (NEW-D1) ----------------------- */
+
+const WP03_SAVED_AT = '2026-03-16T00:00:00Z'
+// exportTxf uses local calendar getters, so construct the local date.
+const WP03_EXPORT_DATE = new Date(2026, 2, 16, 12)
+function wp03Filing() {
+  return {
+    id: 'test-fixture',
+    displayName: 'Fixture return',
+    created: WP03_SAVED_AT,
+    modified: WP03_SAVED_AT,
+    taxYear: 2025,
+    filingStatus: 'single',
+    taxpayer65OrOlder: false,
+    spouse65OrOlder: false,
+    taxpayerBlind: false,
+    spouseBlind: false,
+    w2s: [
+      { employer: 'Acme Corp', wages: 52500.5, withholding: 6200 },
+      { employer: 'Beta School District', wages: 38200, withholding: 3410.5 },
+      { employer: '  ', wages: 1000, withholding: 0 },
+    ],
+    interestIncome: 120.25,
+    ordinaryDividends: 0,
+    qualifiedDividends: 0,
+    longTermCapitalGains: 0,
+    otherIncome: 0,
+    studentLoanInterest: 900,
+    deductionMethod: 'auto',
+    stateLocalIncomeOrSalesTax: 0,
+    realEstateTax: 0,
+    mortgageInterest: 0,
+    charitableCash: 0,
+    charitableNonCash: 0,
+    estimatedPayments: 0,
+    dependents: [],
+  }
+}
+
+// The production adapter deliberately keeps its original signature.
+// Scope the test clock to the synchronous export only; the original Date
+// constructor is restored even if the export throws. Match the precise
+// caller-supplied timestamp spelling of the independent core fixture.
+function exportWp03Container(filing) {
+  const RealDate = globalThis.Date
+  class PinnedDate extends RealDate {
+    constructor(...args) {
+      super(...(args.length ? args : [WP03_SAVED_AT]))
+      this.pinned = args.length === 0
+    }
+    toISOString() {
+      return this.pinned ? WP03_SAVED_AT : super.toISOString()
+    }
+    static now() {
+      return RealDate.parse(WP03_SAVED_AT)
+    }
+  }
+  globalThis.Date = PinnedDate
+  try {
+    return core.exportTaxContainer(filing)
+  } finally {
+    globalThis.Date = RealDate
+  }
+}
+
+// The Flutter golden tests independently compare the actual Flutter writers
+// with these Rust-generated references. CI runs Flutter before this script.
+const wp03TxfReference = readFileSync(path.join(root, 'fixtures/wp03/expected-txf.txt'), 'utf8')
+const wp03ContainerReference = readFileSync(path.join(root, 'fixtures/wp03/expected-container.tax'))
+
+{
+  const actual = exportTxf(wp03Filing(), WP03_EXPORT_DATE)
+  assert.equal(actual, wp03TxfReference, 'live core TXF differs from core reference')
+  passed += 1
+  console.log('[wp03-txf-parity] live core vs reference (also checked by Flutter): OK')
+}
+
+{
+  const actual = exportWp03Container(wp03Filing())
+  assert.deepEqual(Buffer.from(actual), wp03ContainerReference, 'container bytes differ')
+  passed += 1
+  console.log('[wp03-container-parity] live core vs reference (also checked by Flutter): OK')
+}
+
+{
+  // Read the exact reference bytes matched by the Flutter golden test,
+  // not a second invocation of the Rust writer. Cross-surface evidence
+  // requires the Flutter A3 test to pass on the same revision.
+  const a = analyzeTaxFile(new Uint8Array(wp03ContainerReference))
+  assert.equal(a.isZip, true)
+  assert.equal(a.clearfileContainer, true)
+  assert.equal(a.intuitModernContainer, false)
+  assert.ok(a.filing)
+  assert.equal(a.filing.taxYear, 2025)
+  assert.deepEqual(a.filing.w2s, wp03Filing().w2s)
+  assert.equal(a.filing.interestIncome, 120.25)
+  assert.equal(a.filing.studentLoanInterest, 900)
+  assert.deepEqual(a.entries.map(e => [e.name, e.method]), [
+    ['clearfile.json', 0], ['README.txt', 0],
+  ])
+  passed += 1
+  console.log('[wp03-container-roundtrip] reference matched by Flutter -> NW reader: OK')
+}
+
+{
+  const imported = core.importTxf(wp03TxfReference)
+  assert.equal(imported.displayName, 'Imported from TXF')
+  assert.equal(imported.input.taxYear, 2025)
+  assert.deepEqual(imported.input.w2s, [
+    { employer: 'Acme Corp', wages: 52500.5, withholding: 6200 },
+    { employer: 'Beta School District', wages: 38200, withholding: 3410.5 },
+    { employer: '', wages: 1000, withholding: 0 },
+  ])
+  assert.equal(imported.input.interestIncome, 120.25)
+  assert.equal(imported.input.studentLoanInterest, 900)
+  const yearWarning = 'TXF carries no tax-year field; the export date is 2026, so the return stays on 2025 — edit it after import.'
+  assert.deepEqual(imported.warnings, [yearWarning])
+  assert.deepEqual(imported.unknownCodes, [])
+
+  const unknown = core.importTxf(wp03TxfReference + 'TS\nN999999\nC1\nL1\n$1.00\n^\n')
+  assert.deepEqual(unknown.unknownCodes, [999999])
+  assert.deepEqual(unknown.warnings, [
+    yearWarning, 'Refnums present but not mapped by the demo scope: 999999.',
+  ])
+  for (const malformed of ['not a txf file', 'just some text', '']) {
+    assert.throws(() => core.importTxf(malformed), /No importable summary \(TS\) records were found/)
+  }
+
+  // Source-level UI wiring assertions complement the importer contract
+  // above and TypeScript checking. Cancellation must return before import.
+  const menu = readFileSync(path.join(root, 'src/components/clearfile/filemenu.tsx'), 'utf8')
+  assert.equal((menu.match(/Import TXF…/g) ?? []).length, 1)
+  assert.match(menu, /ref=\{txfInputRef\}/)
+  assert.match(menu, /onChange=\{\(e\) => void handleImportTxf\(e\)\}/)
+  assert.match(menu, /async function handleImportTxf[\s\S]*?if \(!file\) return[\s\S]*?importTxf\(text\)/)
+  assert.match(menu, /if \(file\.size > 5 \* 1024 \* 1024\)[\s\S]*?return[\s\S]*?await file\.text\(\)/)
+  assert.match(menu, /if \(selection !== txfSelection\.current\) return\s+try \{\s+setPendingTxf\(\{ name: file\.name, result: importTxf\(text\) \}\)/)
+  assert.match(menu, /<AlertDialogAction onClick=\{\(\) => \{[\s\S]*?loadFiling\(pendingTxf\.result\.input\)[\s\S]*?Replace return/)
+  passed += 1
+  console.log('[wp03-nw-import-ui] importer outcomes + static menu/cancellation wiring: OK')
+}
+assert.equal(passed, 15)
+console.log(`\n[txf_taxfile] ${passed}/15 groups passed`)

@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { useToast } from '@/hooks/use-toast'
 import { useClearFile, filingFromStore } from '@/lib/store'
-import { serializeCfr, parseCfr, downloadText, downloadBytes, CfrParseError, exportTxf, analyzeTaxFile, exportTaxContainer, type TaxAnalysis } from '@/lib/wasm/core'
+import { serializeCfr, parseCfr, downloadText, downloadBytes, CfrParseError, exportTxf, importTxf, analyzeTaxFile, exportTaxContainer, type TaxAnalysis } from '@/lib/wasm/core'
 
 export function FileMenu() {
   const { toast } = useToast()
@@ -21,9 +21,15 @@ export function FileMenu() {
 
   const cfrInputRef = React.useRef<HTMLInputElement>(null)
   const taxInputRef = React.useRef<HTMLInputElement>(null)
+  const txfInputRef = React.useRef<HTMLInputElement>(null)
+  const txfSelection = React.useRef(0)
   const [analysis, setAnalysis] = React.useState<TaxAnalysis | null>(null)
   const [analysisOpen, setAnalysisOpen] = React.useState(false)
   const [resetOpen, setResetOpen] = React.useState(false)
+  const [pendingTxf, setPendingTxf] = React.useState<{
+    name: string
+    result: ReturnType<typeof importTxf>
+  } | null>(null)
 
   function snapshot() {
     const s = useClearFile.getState()
@@ -92,6 +98,35 @@ export function FileMenu() {
     }
   }
 
+  async function handleImportTxf(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const selection = ++txfSelection.current
+    if (file.size > 5 * 1024 * 1024) {
+      toast({ title: 'TXF file is too large', description: 'Choose a TXF file of 5 MiB or less.', variant: 'destructive' })
+      return
+    }
+    let text: string
+    try {
+      text = await file.text()
+    } catch {
+      if (selection !== txfSelection.current) return
+      toast({ title: 'Could not read TXF file', variant: 'destructive' })
+      return
+    }
+    if (selection !== txfSelection.current) return
+    try {
+      setPendingTxf({ name: file.name, result: importTxf(text) })
+    } catch (err) {
+      toast({
+        title: 'Could not import TXF',
+        description: err instanceof Error ? err.message : 'Unexpected file contents.',
+        variant: 'destructive',
+      })
+    }
+  }
+
   return (
     <>
       <DropdownMenu>
@@ -121,6 +156,9 @@ export function FileMenu() {
           <DropdownMenuItem onClick={() => taxInputRef.current?.click()}>
             <FileSearch className="size-4" aria-hidden /> Analyze a .tax file…
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => txfInputRef.current?.click()}>
+            <FileUp className="size-4" aria-hidden /> Import TXF…
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setResetOpen(true)} className="text-md-error focus:text-md-error">
             <RotateCcw className="size-4" aria-hidden /> Start over (clear all)
@@ -142,6 +180,14 @@ export function FileMenu() {
         accept=".tax,.tax2026,.tax2025,.tax2024,application/octet-stream"
         className="hidden"
         onChange={(e) => void analyzeTax(e)}
+        aria-hidden
+      />
+      <input
+        ref={txfInputRef}
+        type="file"
+        accept=".txf,application/octet-stream"
+        className="hidden"
+        onChange={(e) => void handleImportTxf(e)}
         aria-hidden
       />
 
@@ -218,6 +264,26 @@ export function FileMenu() {
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={pendingTxf !== null} onOpenChange={(open) => { if (!open) setPendingTxf(null) }}>
+        <AlertDialogContent className="rounded-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Replace the current return with this TXF?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This replaces your current return with the fields supported by the TXF demo importer from {pendingTxf?.name}.
+              {pendingTxf?.result.warnings.length ? ` ${pendingTxf.result.warnings.join(' ')}` : ''}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep my return</AlertDialogCancel>
+            <AlertDialogAction onClick={() => {
+              if (!pendingTxf) return
+              loadFiling(pendingTxf.result.input)
+              toast({ title: 'TXF imported', description: `${pendingTxf.result.input.w2s.length} W-2 form(s) loaded.` })
+            }}>Replace return</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
         <AlertDialogContent className="rounded-3xl">

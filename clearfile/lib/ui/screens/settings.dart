@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -6,6 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../ai/disclosure.dart';
 import '../../ai/settings.dart';
 import '../app_state.dart';
+import '../../io/files.dart';
+import '../../io/txf_export.dart';
+import '../../io/tax_container_export.dart';
 
 /// Settings: AI assistant enablement, provider keys, the editable model
 /// chain, privacy, data management and the about section.
@@ -138,6 +143,20 @@ class SettingsScreen extends StatelessWidget {
                       subtitle: const Text('.clearfile.json - open format'),
                       enabled: state.current != null,
                       onTap: state.exportCurrent,
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.file_upload_outlined),
+                      title: const Text('Export as TXF (tax exchange)'),
+                      subtitle: const Text('.txf - wages, withholding, interest, student loan'),
+                      enabled: state.current != null,
+                      onTap: () => _exportTxf(context, state),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.file_upload_outlined),
+                      title: const Text('Export .tax container (experimental)'),
+                      subtitle: const Text('ClearFile open ZIP — not Intuit’s proprietary TurboTax .tax format'),
+                      enabled: state.current != null,
+                      onTap: () => _exportTaxContainer(context, state),
                     ),
                     ListTile(
                       leading: const Icon(Icons.delete_sweep_outlined),
@@ -388,6 +407,61 @@ class _ChainTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Exports the current return as a TXF (Tax Exchange Format) file.
+Future<void> _exportTxf(BuildContext context, AppState state) async {
+  final r = state.current;
+  if (r == null) return;
+  final String? destination;
+  try {
+    destination = await ReturnFileIO.exportBytes(
+      fileName: 'clearfile-${r.taxYear}.txf',
+      bytes: utf8.encode(exportTxf(r)),
+      mimeType: 'application/octet-stream',
+      dialogTitle: 'Export TXF',
+    );
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not export TXF.')),
+      );
+    }
+    return;
+  }
+  if (destination == null || !context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+        content: Text('TXF demo subset exported — verify the import in the receiving software.')),
+  );
+}
+
+/// Exports the current return as a ClearFile exchange container (.tax).
+Future<void> _exportTaxContainer(BuildContext context, AppState state) async {
+  final r = state.current;
+  if (r == null) return;
+  final String? destination;
+  try {
+    destination = await ReturnFileIO.exportBytes(
+      fileName: 'clearfile-${r.taxYear}-exchange.tax',
+      bytes: exportTaxContainer(r),
+      mimeType: 'application/octet-stream',
+      dialogTitle: 'Export .tax container',
+    );
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not export the ClearFile exchange container.')),
+      );
+    }
+    return;
+  }
+  if (destination == null || !context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+        content:
+            Text('ClearFile exchange container exported — not Intuit’s proprietary TurboTax .tax format.')),
+  );
 }
 
 Future<void> _openLink(BuildContext context, String url) async {
