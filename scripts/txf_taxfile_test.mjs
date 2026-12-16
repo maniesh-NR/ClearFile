@@ -604,12 +604,20 @@ const wp03ContainerReference = readFileSync(path.join(root, 'fixtures/wp03/expec
     assert.ok(out.includes('N461\nC1\nL1\n$0.00'), out)
     assert.ok(!out.includes('$-0.00'), out)
   }
-  // NW honest-failure wiring: export evaluated in try/catch (failure
-  // toast, no download) before downloadText is reached.
-  const menu = readFileSync(path.join(root, 'src/components/clearfile/filemenu.tsx'), 'utf8')
-  assert.match(menu, /function exportTxfAction\(\)[\s\S]*?try \{\s+text = exportTxf\(filing\)\s+\} catch \{[\s\S]*?Could not export TXF\./)
-  assert.match(menu, /downloadText\(`clearfile-/)
-  assert.match(menu, /`, text, 'application\/octet-stream'\)/)
+  // NW honest-failure wiring at BOTH export call sites: export evaluated
+  // in try/catch (destructive toast + return) before downloadText, so a
+  // refusal writes no file and cannot reach the success toast.
+  const honestFailure = /try \{\s+text = exportTxf\(filing\)\s+\} catch \{[\s\S]*?variant: 'destructive',\s+\}\)\s+return\s+\}/
+  for (const [label, file, fn] of [['filemenu', 'src/components/clearfile/filemenu.tsx', 'function exportTxfAction'], ['steps', 'src/components/clearfile/steps.tsx', 'function saveTxf']]) {
+    const src = readFileSync(path.join(root, file), 'utf8')
+    const start = src.indexOf(fn)
+    assert.ok(start >= 0, `${label}: export function present`)
+    const seg = src.slice(start, src.indexOf('\n  function ', start + 1) > start ? src.indexOf('\n  function ', start + 1) : undefined)
+    assert.match(seg, honestFailure, `${label} export failure wrap`)
+    assert.ok(seg.indexOf('downloadText(`clearfile-') > seg.indexOf('Could not export TXF.'), `${label}: download only after guarded export`)
+    assert.match(seg, /downloadText\(`clearfile-/, `${label} download`)
+    assert.match(seg, /`, text, 'application\/octet-stream'\)/, `${label} download text`)
+  }
   passed += 1
   console.log('[s9-txf-validation] NW non-finite + multiline refusal, valid edges unchanged: OK')
 }
