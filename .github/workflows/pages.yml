@@ -93,8 +93,21 @@ jobs:
           python-version: '3.12'
       - name: Install Playwright
         run: |
-          pip install playwright
+          pip install playwright pillow
           playwright install chromium
+      # S9-2P: the smoke job runs on a fresh runner — `needs: build` does
+      # not transfer files. Download the exact deployment artifact
+      # (upload-pages-artifact wraps a tar of clearfile/build/web's
+      # CONTENTS as the `github-pages` artifact) and extract it into the
+      # layout flutter_web_smoke.py asserts (clearfile/build/web).
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages-artifact
+      - name: Extract the deployment artifact into the smoke layout
+        run: |
+          mkdir -p build/web
+          tar -xf "${{ runner.temp }}/pages-artifact/artifact.tar" -C build/web
       - name: Run Flutter web smoke test
         run: python3 ../scripts/flutter_web_smoke.py
         env:
