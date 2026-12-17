@@ -147,6 +147,11 @@ The exported demo scope is disclosed in-app: only W-2
 wages/withholding/payers, interest and student-loan interest leave the
 app, and the UI says to verify the import in the receiving software.
 
+Both writers refuse non-finite monetary inputs and employer text with
+embedded CR/LF (Flutter KR-01/KR-02; Rust/NW S9-1) — a refusal, never a
+sanitization — and the apps surface it as the ordinary honest export
+failure. Valid-input output is unaffected.
+
 Verified by: `scripts/txf_taxfile_test.mjs` section 1 — the exporter is
 read back by an independent spec-shaped reader (`readTxf`) asserting the
 header shape, summary-only records, payer format-2 (no amounts), copy
@@ -161,7 +166,7 @@ cannot read is a bug, not a style choice").
 | Flutter | `clearfile/lib/io/txf_import.dart` (`parseTxf`, `TxfImportResult` / `TxfImportOutcome`) | the importer — the full §3 table |
 | Flutter | `clearfile/lib/io/txf_export.dart` (`exportTxf`) | the exporter — the §5 subset (Flutter twin of the core writer) |
 | Web | `core/src/txf.rs` (`export_txf`, via `src/lib/wasm/core.ts` `exportTxf`) | the exporter — the §5 subset |
-| CI bridge | `scripts/txf_taxfile_test.mjs` (15 groups, incl. `wp03-txf-parity`) | exporter↔spec-reader round-trip; live-core↔Flutter-artifact parity |
+| CI bridge | `scripts/txf_taxfile_test.mjs` (16 groups, incl. `wp03-txf-parity`, `s9-txf-validation`) | exporter↔spec-reader round-trip; live-core↔Flutter-artifact parity |
 | Dart suite | `clearfile/test/txf_import_test.dart` (12 tests) + `clearfile/test/txf_export_test.dart` | importer grammar, mapping, honesty, caps; exporter byte parity vs the core golden |
 
 The frozen TS artifact `src/lib/files/txf.ts` is retained byte-frozen

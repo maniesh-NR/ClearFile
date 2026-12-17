@@ -201,7 +201,7 @@ after a recycle run `bash scripts/fetch_flutter_sdk.sh`):
 
     cd clearfile && flutter analyze && flutter test    # 148/148 (131 + 17 golden)
     cd .. && npx tsc --noEmit                          # exit 0
-    node scripts/txf_taxfile_test.mjs                  # 15/15 groups (11 original + 4 wp03-*)
+    node scripts/txf_taxfile_test.mjs                  # 16/16 groups (11 original + 4 wp03-* + 1 s9-*)
     node scripts/web_parity_test.mjs                    # 17/17 fixtures
     python3 scripts/verify_golden_fixtures.py          # 17/17
     python3 scripts/flutter_web_smoke.py               # Flutter web smoke (successor to the retired web_smoke.py)

@@ -52,7 +52,7 @@ fn gen_wp03_txf_fixture() {
         dependents: vec![],
     };
 
-    let out = clearfile_core::txf::export_txf(&input, 3, 16, 2026);
+    let out = clearfile_core::txf::export_txf(&input, 3, 16, 2026).expect("valid export input");
     verify_or_regenerate("expected-txf.txt", out.as_bytes());
 }
 

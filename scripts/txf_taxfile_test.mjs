@@ -573,5 +573,53 @@ const wp03ContainerReference = readFileSync(path.join(root, 'fixtures/wp03/expec
   passed += 1
   console.log('[wp03-nw-import-ui] importer outcomes + static menu/cancellation wiring: OK')
 }
-assert.equal(passed, 15)
-console.log(`\n[txf_taxfile] ${passed}/15 groups passed`)
+
+{
+  // S9-1: NW-path TXF validation. Non-finite JS values never reach Rust
+  // as numbers (JSON marshaling nulls them), so the adapter refuses them
+  // itself; multiline employer text reaches Rust as a string and the
+  // core refuses it (FFI NULL -> CoreError). Valid edges unchanged.
+  const nonFinite = [
+    ['wages NaN', (f) => { f.w2s[0].wages = NaN }],
+    ['withholding +Infinity', (f) => { f.w2s[0].withholding = Infinity }],
+    ['interestIncome -Infinity', (f) => { f.interestIncome = -Infinity }],
+    ['studentLoanInterest NaN', (f) => { f.studentLoanInterest = NaN }],
+  ]
+  for (const [label, mutate] of nonFinite) {
+    const f = wp03Filing()
+    mutate(f)
+    assert.throws(() => exportTxf(f, WP03_EXPORT_DATE), /finite/, label)
+  }
+  for (const bad of ['Acme\nCorp', 'Acme\rCorp', 'Acme\r\nCorp', 'Acme\nTS\nN999\n$1.00\n^']) {
+    const f = wp03Filing()
+    f.w2s[0].employer = bad
+    assert.throws(() => exportTxf(f, WP03_EXPORT_DATE), /single line/, `employer ${JSON.stringify(bad)}`)
+  }
+  {
+    const f = wp03Filing()
+    f.w2s[0].employer = 'Zürich Ünïcödé — Café ☕'
+    f.w2s[0].withholding = -0
+    const out = exportTxf(f, WP03_EXPORT_DATE)
+    assert.ok(out.includes('PZürich Ünïcödé — Café ☕\n'), out)
+    assert.ok(out.includes('N461\nC1\nL1\n$0.00'), out)
+    assert.ok(!out.includes('$-0.00'), out)
+  }
+  // NW honest-failure wiring at BOTH export call sites: export evaluated
+  // in try/catch (destructive toast + return) before downloadText, so a
+  // refusal writes no file and cannot reach the success toast.
+  const honestFailure = /try \{\s+text = exportTxf\(filing\)\s+\} catch \{[\s\S]*?variant: 'destructive',\s+\}\)\s+return\s+\}/
+  for (const [label, file, fn] of [['filemenu', 'src/components/clearfile/filemenu.tsx', 'function exportTxfAction'], ['steps', 'src/components/clearfile/steps.tsx', 'function saveTxf']]) {
+    const src = readFileSync(path.join(root, file), 'utf8')
+    const start = src.indexOf(fn)
+    assert.ok(start >= 0, `${label}: export function present`)
+    const seg = src.slice(start, src.indexOf('\n  function ', start + 1) > start ? src.indexOf('\n  function ', start + 1) : undefined)
+    assert.match(seg, honestFailure, `${label} export failure wrap`)
+    assert.ok(seg.indexOf('downloadText(`clearfile-') > seg.indexOf('Could not export TXF.'), `${label}: download only after guarded export`)
+    assert.match(seg, /downloadText\(`clearfile-/, `${label} download`)
+    assert.match(seg, /`, text, 'application\/octet-stream'\)/, `${label} download text`)
+  }
+  passed += 1
+  console.log('[s9-txf-validation] NW non-finite + multiline refusal, valid edges unchanged: OK')
+}
+assert.equal(passed, 16)
+console.log(`\n[txf_taxfile] ${passed}/16 groups passed`)

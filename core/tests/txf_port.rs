@@ -10,7 +10,7 @@
 //! (the UTF-16 cap arithmetic, the bit-faithful `toFixed(2)`) and the
 //! export→import round-trip the annex demands.
 
-use clearfile_core::txf::{export_txf, parse_money, parse_txf, TxfParseError};
+use clearfile_core::txf::{export_txf, parse_money, parse_txf, TxfExportError, TxfParseError};
 use clearfile_core::{DeductionMethod, Dependent, FilingStatus, TaxReturnInput, W2Entry};
 
 // ---------------------------------------------------------------------------
@@ -120,7 +120,7 @@ fn export_sample() -> TaxReturnInput {
 
 #[test]
 fn mjs_txf_exporter_verified_against_spec_v042_structure() {
-    let out = export_txf(&export_sample(), 3, 16, 2026);
+    let out = export_txf(&export_sample(), 3, 16, 2026).expect("valid export input");
     let lines: Vec<&str> = out.split('\n').collect();
 
     // header per spec §VIII
@@ -195,7 +195,7 @@ fn mjs_txf_empty_return_edge_header_only_file() {
     filing.w2s.clear();
     filing.interest_income = 0.0;
     filing.student_loan_interest = 0.0;
-    let out = export_txf(&filing, 1, 15, 2026);
+    let out = export_txf(&filing, 1, 15, 2026).expect("valid export input");
     assert!(read_txf(&out).is_empty());
     assert_eq!(out.split('\n').next(), Some("V042"));
 }
@@ -468,7 +468,7 @@ fn port_extension_money_lines_match_ecmascript_to_fixed_2() {
         wages: 0.125, // half-to-even would print 0.12; ECMAScript prints 0.13
         withholding: 2.675, // the exact f64 is below the tie: 2.67 either way
     }];
-    let out = export_txf(&filing, 1, 1, 2026);
+    let out = export_txf(&filing, 1, 1, 2026).expect("valid export input");
     assert!(out.contains("$0.13"), "toFixed(2) tie-to-larger: {out}");
     assert!(out.contains("$-2.67"), "exact-value rounding: {out}");
     // A huge integer >= 2^53: both engines print the exact dyadic
@@ -479,7 +479,7 @@ fn port_extension_money_lines_match_ecmascript_to_fixed_2() {
         wages: 123456789012345680000.0,
         withholding: 0.0,
     }];
-    let out = export_txf(&huge, 1, 1, 2026);
+    let out = export_txf(&huge, 1, 1, 2026).expect("valid export input");
     assert!(out.contains("$123456789012345683968.00"), "exact dyadic expansion: {out}");
 }
 
@@ -491,7 +491,7 @@ fn port_extension_money_lines_match_ecmascript_to_fixed_2() {
 #[test]
 fn port_extension_export_import_round_trip_is_lossless_in_scope() {
     let original = export_sample();
-    let text = export_txf(&original, 3, 16, 2026);
+    let text = export_txf(&original, 3, 16, 2026).expect("valid export input");
     let result = parse_txf(&text).unwrap();
     let back = &result.return_data.input;
     assert_eq!(back.w2s.len(), 3);
@@ -514,4 +514,67 @@ fn port_extension_export_import_round_trip_is_lossless_in_scope() {
     let a = clearfile_core::compute_ty2025(&original);
     let b = clearfile_core::compute_ty2025(back);
     assert_eq!(a, b);
+}
+
+// S9-1 hardening: the exporter refuses non-finite money and multiline
+// employer text (the Rust/NW twins of the Flutter KR-01/KR-02 guards),
+// instead of emitting corrupt TXF or silently defaulting amounts.
+#[test]
+fn export_refuses_non_finite_money() {
+    let mut f = export_sample();
+    f.w2s[0].wages = f64::NAN;
+    assert_eq!(export_txf(&f, 3, 16, 2026), Err(TxfExportError::NonFiniteMoney("wages")));
+
+    let mut f = export_sample();
+    f.w2s[0].wages = f64::INFINITY;
+    assert_eq!(export_txf(&f, 3, 16, 2026), Err(TxfExportError::NonFiniteMoney("wages")));
+
+    let mut f = export_sample();
+    f.w2s[1].withholding = f64::NEG_INFINITY;
+    assert_eq!(export_txf(&f, 3, 16, 2026), Err(TxfExportError::NonFiniteMoney("withholding")));
+
+    // Optional fields: refused unconditionally (a NaN must not silently
+    // disappear through the `> 0` emit tests).
+    let mut f = export_sample();
+    f.interest_income = f64::NAN;
+    assert_eq!(export_txf(&f, 3, 16, 2026), Err(TxfExportError::NonFiniteMoney("interest income")));
+
+    let mut f = export_sample();
+    f.student_loan_interest = f64::INFINITY;
+    assert_eq!(export_txf(&f, 3, 16, 2026), Err(TxfExportError::NonFiniteMoney("student loan interest")));
+}
+
+#[test]
+fn export_refuses_multiline_employer() {
+    for bad in ["Acme\nCorp", "Acme\rCorp", "Acme\r\nCorp", "Acme\nTS\nN999\n$1.00\n^"] {
+        let mut f = export_sample();
+        f.w2s[0].employer = bad.to_owned();
+        assert_eq!(
+            export_txf(&f, 3, 16, 2026),
+            Err(TxfExportError::MultilineEmployer),
+            "employer {bad:?}"
+        );
+    }
+}
+
+#[test]
+fn export_valid_edges_unchanged() {
+    // Ordinary Unicode, edge whitespace (incl. CR/LF at the edges, which
+    // trims away), and the blank employer all export as before.
+    let mut f = export_sample();
+    f.w2s[0].employer = "  Zürich Ünïcödé — Café ☕  ".to_owned();
+    let out = export_txf(&f, 3, 16, 2026).expect("unicode employer exports");
+    assert!(out.contains("PZürich Ünïcödé — Café ☕\n"), "{out}");
+
+    let mut f = export_sample();
+    f.w2s[0].employer = "\nAcme Corp\n".to_owned();
+    let out = export_txf(&f, 3, 16, 2026).expect("edge newlines trim away");
+    assert!(out.contains("PAcme Corp\n"), "{out}");
+
+    // Negative-zero withholding stays a plain zero.
+    let mut f = export_sample();
+    f.w2s[0].withholding = -0.0;
+    let out = export_txf(&f, 3, 16, 2026).expect("negative zero is finite");
+    assert!(out.contains("N461\nC1\nL1\n$0.00"), "{out}");
+    assert!(!out.contains("-0.00"), "{out}");
 }

@@ -766,7 +766,18 @@ export function ResultsStep() {
     toast({ title: 'Return saved', description: 'Open .cfr file — keep it anywhere, reopen it here anytime.' })
   }
   function saveTxf() {
-    downloadText(`clearfile-${filing.taxYear}.txf`, exportTxf(filing), 'application/octet-stream')
+    let text: string
+    try {
+      text = exportTxf(filing)
+    } catch {
+      toast({
+        title: 'Could not export TXF.',
+        description: 'Check the amounts and employer names, then try again.',
+        variant: 'destructive',
+      })
+      return
+    }
+    downloadText(`clearfile-${filing.taxYear}.txf`, text, 'application/octet-stream')
     toast({
       title: 'TXF exported',
       description: 'Wages + withholding only (demo scope). Verify after import.',

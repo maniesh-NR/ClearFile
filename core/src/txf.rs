@@ -196,6 +196,41 @@ impl std::fmt::Display for TxfParseError {
 
 impl std::error::Error for TxfParseError {}
 
+/// Why a TXF export was refused (S9-1 hardening, mirroring the Flutter
+/// writer's KR-01/KR-02 refusals). The message is user-readable and
+/// surfaces through the FFI last-error channel; it names the field only
+/// — never the offending value or employer text.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum TxfExportError {
+    /// A monetary input the exporter consumes is NaN or ±infinity.
+    NonFiniteMoney(&'static str),
+    /// The (trimmed) employer name contains an embedded CR or LF, which
+    /// would corrupt the line-oriented record structure.
+    MultilineEmployer,
+}
+
+impl TxfExportError {
+    /// The user-readable message.
+    pub fn message(&self) -> String {
+        match self {
+            TxfExportError::NonFiniteMoney(field) => {
+                format!("TXF export requires a finite monetary value ({field}).")
+            }
+            TxfExportError::MultilineEmployer => {
+                "TXF payer name must be a single line.".to_owned()
+            }
+        }
+    }
+}
+
+impl std::fmt::Display for TxfExportError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.message())
+    }
+}
+
+impl std::error::Error for TxfExportError {}
+
 // ---------------------------------------------------------------------------
 // The results (txf_import.dart:32-42)
 // ---------------------------------------------------------------------------
@@ -783,7 +818,15 @@ fn count_ascii_digits(b: &[u8], i: &mut usize) -> usize {
 /// and formats `MM/DD/YYYY` with `padStart(2, '0')` (txf.ts:31-36); the
 /// core owns no clock, so the caller supplies (month, day, year) and the
 /// padding is ported verbatim (`{:02}` pads to two, keeps wider).
-pub fn export_txf(filing: &TaxReturnInput, month: u32, day: u32, year: i64) -> String {
+///
+/// Refuses (S9-1, mirroring the Flutter writer's KR-01/KR-02 guards):
+/// any consumed monetary input that is non-finite, validated
+/// unconditionally so an optional NaN cannot silently disappear through
+/// the `> 0` emit tests, and any trimmed employer containing an embedded
+/// CR/LF, which would corrupt the line-oriented record structure (the
+/// name is refused, never sanitized). Valid-input output is unchanged.
+pub fn export_txf(filing: &TaxReturnInput, month: u32, day: u32, year: i64) -> Result<String, TxfExportError> {
+    validate_export_input(filing)?;
     let mut lines: Vec<String> = vec![
         "V042".to_owned(),
         format!("A ClearFile {} (web prototype)", filing.tax_year),
@@ -808,7 +851,33 @@ pub fn export_txf(filing: &TaxReturnInput, month: u32, day: u32, year: i64) -> S
     }
     let mut out = lines.join("\n");
     out.push('\n');
-    out
+    Ok(out)
+}
+
+/// The export-input validation ([`export_txf`]'s refusals). Finite
+/// behavior is untouched, including negative zero.
+fn validate_export_input(filing: &TaxReturnInput) -> Result<(), TxfExportError> {
+    require_finite(filing.interest_income, "interest income")?;
+    require_finite(filing.student_loan_interest, "student loan interest")?;
+    for w2 in &filing.w2s {
+        require_finite(w2.wages, "wages")?;
+        require_finite(w2.withholding, "withholding")?;
+        // The emitted value is the trimmed employer; check exactly that
+        // (edge CR/LF trims away, as in the Flutter writer).
+        let employer = dart_trim(&w2.employer);
+        if employer.contains('\r') || employer.contains('\n') {
+            return Err(TxfExportError::MultilineEmployer);
+        }
+    }
+    Ok(())
+}
+
+fn require_finite(value: f64, field: &'static str) -> Result<(), TxfExportError> {
+    if value.is_finite() {
+        Ok(())
+    } else {
+        Err(TxfExportError::NonFiniteMoney(field))
+    }
 }
 
 /// One summary record (TS `tsRecord`, txf.ts:45-60): `TS`, `N<code>`,
