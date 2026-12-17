@@ -3385,7 +3385,6 @@ residual proceeds only under a future separate authorization.
 
 ---
 
-
 ## 2026-12-16 — Incident record (S9-0): direct-push closure commit — procedural deviation
 
 Append-only incident record under the owner S9 directive. It
@@ -3469,4 +3468,3 @@ the typed NW store); exotic separators (U+2028/U+2029/VT/FF) are not
 line boundaries under the repo grammar. D30 OPEN; OD-005 posture
 unchanged; T4 Session 2 NOT AUTHORIZED; D4 UNSATISFIED. This record
 stops at the owner merge decision for the S9-1 PR.
-
