@@ -3385,6 +3385,54 @@ residual proceeds only under a future separate authorization.
 
 ---
 
+
+## 2026-12-16 — Incident record (S9-0): direct-push closure commit — procedural deviation
+
+Append-only incident record under the owner S9 directive. It
+supplements — and does not alter — the WP-03 closure entry above,
+which recorded the merge and closure but did not disclose the push
+mechanism of its own commit.
+
+- **Affected commit:** `63f9591` on `main` — the WP-03 closure append
+  (`CONSENSUS.md`, +62 lines, records-only).
+- **Expected process:** SEC-4 (feature branch/PR only; no direct
+  `main` push; the sole recorded direct-push exception is the
+  WORKFLOW section-1 sandbox-backup flow) and the branch-protection
+  rules on `main` (pull request required, 8 required status checks,
+  strict up-to-date, conversation resolution — protection baseline
+  captured at the G-S4-12 entry). A governance closure record lands
+  via reviewed PR merged at the exact head.
+- **Actual mechanism:** direct `git push` of `63f9591` to `main`
+  under the admin-authenticated credential, accepted because
+  `enforce_admins` is disabled (the retained D30-4 posture). It was
+  neither a PR merge nor the sandbox-backup flow.
+- **Evidence:** the push server message, preserved in
+  `checkpoint-s8-wp03-m/merge-response.json`: "Bypassed rule
+  violations for refs/heads/main: Changes must be made through a
+  pull request. 8 of 8 required status checks are expected."
+- **Scope:** records-only — one documentation file appended; no code,
+  dependency, workflow, or protection change.
+- **Subsequent CI:** hygiene run `49705294950` on `63f9591` completed
+  8/8 success. This reduces uncertainty about the committed content;
+  it does not erase the procedural deviation.
+- **Owner disposition (S9):** the WP-03 implementation and the closure
+  record's substance are accepted and the commit is retained; the
+  direct-push mechanism is **not** classified as procedurally
+  compliant, and the deviation remains on record. No rewrite, revert,
+  or deletion of main history follows from this entry.
+- **D30 implications:** the push exercised exactly the
+  admin-bypass residual recorded under D30-4. D30 remains **OPEN**;
+  PAT rotation remains the standing owner-side mitigation; the
+  expired WP-03 SEC-5 exception neither covered nor covers this
+  mechanism. S9 authorizes no PAT or protection change.
+- **Prevention:** future governance closure records land via reviewed
+  PR only (independent review, 8/8 required checks on the exact head,
+  owner merge authorization). Direct pushes to protected `main` are
+  prohibited even where the credential technically permits them.
+  This incident record itself lands via PR (S9-0).
+
+---
+
 ## 2026-12-17 — S9-1 supplemental acceptance: Rust/NW TXF validation
 
 Append-only supplement for the bounded S9-1 maintenance package
@@ -3421,3 +3469,4 @@ the typed NW store); exotic separators (U+2028/U+2029/VT/FF) are not
 line boundaries under the repo grammar. D30 OPEN; OD-005 posture
 unchanged; T4 Session 2 NOT AUTHORIZED; D4 UNSATISFIED. This record
 stops at the owner merge decision for the S9-1 PR.
+
