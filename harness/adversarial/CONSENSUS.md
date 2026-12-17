@@ -3382,3 +3382,42 @@ posture outside the completed authorization. T4 Session 2 remains
 NOT AUTHORIZED; D4 UNSATISFIED; CAP-011 / GAP-08 / full G-S4-04 /
 MS-3 remain not passed. **WP-03 is CLOSED (merged).** The Rust/NW
 residual proceeds only under a future separate authorization.
+
+---
+
+## 2026-12-17 — S9-1 supplemental acceptance: Rust/NW TXF validation
+
+Append-only supplement for the bounded S9-1 maintenance package
+(PR on branch `s9-1-txf-validation-hardening` over `63f9591`).
+Classification: **maintenance under OD-005** — charter §1.4 declares
+maintenance mode to include "bug and security fixes with regression
+evidence"; this package refuses corrupt-output inputs in the existing
+published-format writers with no new functionality and unchanged
+valid-input bytes. No NEW-D1 renewal; no SEC-5 exception invoked.
+
+Probe (pre-change, live NW pathway): NaN/±infinity marshal to JSON
+`null`, Rust defaults them to 0 — W-2 amounts silently zeroed,
+optional 287/636 records silently omitted; employer CR/LF/CRLF and a
+forged-record payload were emitted verbatim (live injection). Rust
+validation alone was therefore insufficient on the NW path.
+
+Fixes: `314b105` — core `export_txf` returns
+`Result<String, TxfExportError>`; consumed money fields validated
+unconditionally (`is_finite`), trimmed-employer CR/LF refused (never
+sanitized); FFI propagates via the existing NULL+last-error channel,
+public ABI unchanged; goldens pass unmodified. `1ca8d88` — TS adapter
+finite pre-check (export-specific; shared marshaling untouched) and
+NW menu honest-failure toast; bridge `[s9-txf-validation]` (16/16).
+`511f604` — Review-step second export path wrapped identically
+(reviewer B1) and stale group count corrected (B2). Independent
+review: initial BLOCK on B1/B2 only, confirmed **NON-BLOCK** after
+fix (pins mutation-verified). Code-head CI run `49992386983` on
+`511f604`: 8/8 required checks success.
+
+Residuals recorded, not claimed fixed: genuine runtime
+`null`/non-number money values still default to 0 through tolerant
+readers (parity with the Dart null-fallback contract; unreachable via
+the typed NW store); exotic separators (U+2028/U+2029/VT/FF) are not
+line boundaries under the repo grammar. D30 OPEN; OD-005 posture
+unchanged; T4 Session 2 NOT AUTHORIZED; D4 UNSATISFIED. This record
+stops at the owner merge decision for the S9-1 PR.
